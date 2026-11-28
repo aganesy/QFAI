@@ -296,21 +296,14 @@ This changelog follows Keep a Changelog and Semantic Versioning.
     reads `| Term | Definition | Avoid | Context |`. A glossary the 1.x
     migration writes already has them.
 
-- **A free answer in another language no longer puts that language into a
-  deliberation record.** When the user answers in a language other than the
-  one the project keeps its documents in, the record's `Option 4 (other)` now
-  holds a translation marked `(translated from <language>)`, and the user's
-  original words stay out of the record. Before, the record had to quote the
-  answer word for word, and a project's repository-language check then failed
-  on it.
-
-- **A translated decision label and a translated free answer carry the same
-  marker.** The `qfai-sdd` decisions template now asks for
-  `(translated from <language>)` right after a translated option label, as the
-  deliberation record does after a translated free answer, instead of
-  `(translated)`. The marker stays in English in either file so that tools can
-  find it, and the record reference says in one sentence that a free answer is
-  quoted word for word and chooses `4` unless it needs translating.
+- **Translated Option 4 answers and decision labels share one marker.** A
+  deliberation record uses Option 4 for free answers and answers to questions
+  with no candidate values. It quotes an answer in the record's language word
+  for word. For an answer in another language, it records the translation
+  followed by `(translated from <language>)`, with the source language named in
+  English, and keeps the original words out of the entire record. The
+  `qfai-sdd` decisions template uses the same marker after a translated
+  option label. The marker stays in English in both files.
 
 - **The end-of-session feedback review reads review findings too.** Besides the
   session itself, it reads the findings reviewer sub-agents returned and the
@@ -744,8 +737,8 @@ session-review` command still reads local transcripts only.
   to the terminal.** A tab in a component's line now prints as a space, and
   every other control, format or lone surrogate character, such as an escape
   or a bidirectional override, prints as `\u{XXXX}` with its code point in
-  upper-case hex. Names, paths and free text in other scripts, and emoji, print
-  unchanged.
+  upper-case hex. Letters and single-code-point emoji print unchanged. A
+  zero-width joiner in an emoji sequence prints as `\u{200D}`.
 
 - **The component catalogue keeps a numeric prop in its place.** A prop named
   `1` used to move ahead of the other props under `variants`, in the written
