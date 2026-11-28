@@ -1727,6 +1727,20 @@ describe("cross-AI rules surface (.agents/rules/ master)", () => {
       ]) {
         expect(text).toMatch(clause);
       }
+      // A held-back finding's pull request is read only inside the private branch: the one
+      // sentence that reads it sits in the paragraph that opens that branch, after the
+      // paragraph that sends a no-question or non-private session away without a lookup.
+      const paragraphs = text.split(/\n\s*\n/).map((p) => p.replace(/\s+/g, " ").trim());
+      const readers = paragraphs.filter((p) =>
+        p.includes("reads that pull request's review comments"),
+      );
+      expect(readers).toHaveLength(1);
+      expect(readers[0]).toMatch(/^For other findings in that private branch,/);
+      const ban = paragraphs.findIndex((p) =>
+        p.includes("without looking up the finding or giving its details"),
+      );
+      expect(ban).toBeGreaterThan(-1);
+      expect(paragraphs.indexOf(readers[0] ?? "")).toBeGreaterThan(ban);
     });
 
     // QFAI:AC-0001-0231-07
