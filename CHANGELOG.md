@@ -289,8 +289,7 @@ This changelog follows Keep a Changelog and Semantic Versioning.
     glossary and the decision and open-question registers are not read), and
     a Context that `## Contexts` does not declare (`QFAI-STORY-023`).
   - In `verify` and `full`, a rejected synonym in the title of a JavaScript or
-    TypeScript test is also `QFAI-STORY-022`. The document and test-title checks
-    share a single glossary read and parse per validation run.
+    TypeScript test is also `QFAI-STORY-022`.
   - `validation.staleTerms` and its `QFAI-STORY-016` warning are unchanged.
   - Migration: add the Avoid and Context columns to the `## Terms` table of
     `01_policy/glossary.md`, leaving their cells empty, so that the header

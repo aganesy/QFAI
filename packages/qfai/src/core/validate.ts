@@ -16,11 +16,7 @@ import {
 import { readStoryTreeModel, type StoryTreeModel } from "./storyTree/tree.js";
 import { validateStoryTreeStructure } from "./validators/storyTreeStructure.js";
 import { validateDocumentSchema } from "./validators/documentSchema.js";
-import {
-  readGlossary,
-  validateGlossaryTerms,
-  validateGlossaryTestTitles,
-} from "./validators/glossaryTerms.js";
+import { validateGlossaryTerms, validateGlossaryTestTitles } from "./validators/glossaryTerms.js";
 import { validateStaleTerms } from "./validators/staleTerms.js";
 import { validateForbiddenIdentifiers } from "./validators/forbiddenIdentifiers.js";
 import {
@@ -735,8 +731,6 @@ async function runStoryProfileValidators(
   platformOption?: string,
   fileInScope?: (file: string) => boolean,
 ): Promise<Issue[]> {
-  let glossary: ReturnType<typeof readGlossary> | undefined;
-  const readGlossaryOnce = () => (glossary ??= readGlossary(root, config));
   // `standalone` is false in `verify` and `full`. They leave out the policy
   // placeholders, and leave the root DESIGN.md readiness gate to the prototyping
   // group, which runs it in the same profile.
@@ -747,9 +741,7 @@ async function runStoryProfileValidators(
     ...(await timed(timings, "diagram-budget", () => validateDiagramBudget(root, config))),
     ...(await timed(timings, "document-schema", () => validateDocumentSchema(root, config))),
     ...(await timed(timings, "stale-terms", () => validateStaleTerms(root, config, model))),
-    ...(await timed(timings, "glossary-terms", () =>
-      validateGlossaryTerms(root, config, model, readGlossaryOnce),
-    )),
+    ...(await timed(timings, "glossary-terms", () => validateGlossaryTerms(root, config, model))),
     ...(await timed(timings, "story-contract-index", () =>
       validateStoryTreeContractReferences(root, config, model),
     )),
@@ -833,7 +825,7 @@ async function runStoryProfileValidators(
           ...(await atdd()),
           ...(await tdd(false, false)),
           ...(await timed(timings, "glossary-test-titles", () =>
-            validateGlossaryTestTitles(root, config, readStoryTestsOnce, readGlossaryOnce),
+            validateGlossaryTestTitles(root, config, readStoryTestsOnce),
           )),
           // Whether a project with web screens checks them for accessibility at all. Only a
           // full scan reads both the UI contracts and every selected test file.
