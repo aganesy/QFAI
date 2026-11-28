@@ -419,7 +419,7 @@ describe("titles across an unclosed call or a line continuation", () => {
   });
 });
 
-describe("the follow-ups to the first release of the check", () => {
+describe("placeholders, link targets and each bodies", () => {
   // QFAI:EX-0001-0317-20
   it("reads no Avoid entry that holds no letter or digit", async () => {
     await put(glossaryFile, glossary([["customer", "A person who buys.", "-, —, n/a", ""]]));
@@ -476,6 +476,22 @@ describe("the follow-ups to the first release of the check", () => {
     );
     const found = await findings("verify", "QFAI-STORY-022");
     expect(found.map((item) => [item.file, item.loc?.line])).toEqual([["tests/a.test.ts", 5]]);
+
+    await put(
+      "tests/a.test.ts",
+      [
+        "it.each`",
+        "  a",
+        "  ${1}",
+        '`("row $a", () => {',
+        '  test("client");',
+        "});",
+        'it("client after", () => {});',
+        "",
+      ].join("\n"),
+    );
+    const tagged = await findings("verify", "QFAI-STORY-022");
+    expect(tagged.map((item) => [item.file, item.loc?.line])).toEqual([["tests/a.test.ts", 7]]);
   });
 
   // QFAI:EX-0001-0317-25
