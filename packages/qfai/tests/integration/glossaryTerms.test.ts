@@ -151,7 +151,7 @@ describe("a rejected synonym in a test title", () => {
       [
         'import { describe, it } from "vitest";',
         'describe("client sign-in", () => {',
-        '  it.skip("signs a customer in", () => {',
+        '  it("signs a customer in", () => {',
         "    // client",
         '    const who = "client";',
         "  });",
@@ -401,7 +401,7 @@ describe("a Playwright describe block", () => {
   });
 });
 
-describe("test calls the scan reads past", () => {
+describe("titles across an unclosed call or a line continuation", () => {
   // QFAI:EX-0001-0317-18
   it("reads titles after a call that never closes", async () => {
     await put(glossaryFile, glossary([customer]));
@@ -414,6 +414,78 @@ describe("test calls the scan reads past", () => {
   it("joins a title split by a line continuation", async () => {
     await put(glossaryFile, glossary([customer]));
     await put("tests/a.test.ts", ['it("cli\\', 'ent signs in", () => {});', ""].join("\n"));
+    const found = await findings("verify", "QFAI-STORY-022");
+    expect(found.map((item) => [item.file, item.loc?.line])).toEqual([["tests/a.test.ts", 1]]);
+  });
+});
+
+describe("the follow-ups to the first release of the check", () => {
+  // QFAI:EX-0001-0317-20
+  it("reads no Avoid entry that holds no letter or digit", async () => {
+    await put(glossaryFile, glossary([["customer", "A person who buys.", "-, —, n/a", ""]]));
+    await put(storyFile, "# US-0001-0001: Sign in\n\n## User Story\nA - B — C n/a.\n");
+    const found = await findings("sdd", "QFAI-STORY-022");
+    expect(found.map((item) => item.refs?.[0])).toEqual(["n/a"]);
+  });
+
+  // QFAI:EX-0001-0317-21
+  it("does not read a Markdown link target as prose", async () => {
+    await put(glossaryFile, glossary([customer]));
+    await put(
+      storyFile,
+      "# US-0001-0001: Sign in\n\n## User Story\nSee [the guide](../client/a.md).\n",
+    );
+    expect(await findings("sdd", "QFAI-STORY-022")).toEqual([]);
+  });
+
+  // QFAI:EX-0001-0317-22
+  it("reads a plain template-literal title and leaves one holding a substitution", async () => {
+    await put(glossaryFile, glossary([customer]));
+    await put(
+      "tests/a.test.ts",
+      ["it(`client a`, () => {});", "it(`client ${name}`, () => {});", ""].join("\n"),
+    );
+    const found = await findings("verify", "QFAI-STORY-022");
+    expect(found.map((item) => [item.file, item.loc?.line])).toEqual([["tests/a.test.ts", 1]]);
+  });
+
+  // QFAI:EX-0001-0317-23
+  it("still reports a document the --flow scope holds", async () => {
+    await signInTree();
+    await put(
+      `${specs}/02_business-flow/business-flow-0001/business-flow.md`,
+      "# BF-0001: Sign in\n",
+    );
+    const scoped = await findings("sdd", "QFAI-STORY-022", [], undefined, { flowIds: ["BF-0001"] });
+    expect(scoped.map((item) => item.file)).toContain(storyFile);
+  });
+
+  // QFAI:EX-0001-0317-24
+  it("skips a helper call inside an each table's test body", async () => {
+    await put(glossaryFile, glossary([customer]));
+    await put(
+      "tests/a.test.ts",
+      [
+        'it.each([1])("row %s", () => {',
+        "  const test = (name: string) => name;",
+        '  test("client");',
+        "});",
+        'it("client after", () => {});',
+        "",
+      ].join("\n"),
+    );
+    const found = await findings("verify", "QFAI-STORY-022");
+    expect(found.map((item) => [item.file, item.loc?.line])).toEqual([["tests/a.test.ts", 5]]);
+  });
+
+  // QFAI:EX-0001-0317-25
+  it.each([
+    ["CRLF", "\r\n"],
+    ["CR", "\r"],
+    ["U+2028", "\u2028"],
+  ])("joins a title split by a continuation before %s", async (_name, separator) => {
+    await put(glossaryFile, glossary([customer]));
+    await put("tests/a.test.ts", `it("cli\\${separator}ent signs in", () => {});\n`);
     const found = await findings("verify", "QFAI-STORY-022");
     expect(found.map((item) => [item.file, item.loc?.line])).toEqual([["tests/a.test.ts", 1]]);
   });
