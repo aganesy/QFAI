@@ -777,6 +777,9 @@ session-review` command still reads local transcripts only.
 - `qfai catalog components --brief` displays YAML infinities and `NaN` as
   `.inf`, `-.inf` and `.nan`, keeping them distinct from `null`.
 
+- Catalogue briefs reuse the YAML spellings for repeated non-finite numbers.
+  Large lists keep the same output with less formatting work.
+
 - Specification tables inside a list item's HTML comment block are ignored.
   Inline comments are removed only within their own table cells, preserving the
   boundaries and visible content of adjacent cells.
