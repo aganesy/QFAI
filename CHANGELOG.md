@@ -740,11 +740,9 @@ session-review` command still reads local transcripts only.
 
 ### Fixed
 
-- **The glossary's rejected-synonym check (`QFAI-STORY-022`) reads less that
-  is not a word.** An Avoid entry with no letter or digit, such as `-`, is no
-  longer a rejected word; a Markdown link target is not read as prose; and a
-  helper call inside the body of an `it.each` or `test.each` case is not read
-  as a test title.
+- **The rejected-synonym check avoids false reports.** It skips Avoid
+  entries with no letters or digits, ignores Markdown link targets, and
+  skips helper calls inside parameterized test callbacks.
 
 - **`qfai catalog components --brief` no longer sends nonprinting characters
   to the terminal.** A tab in a component's line now prints as a space, and
