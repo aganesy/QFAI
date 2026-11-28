@@ -735,7 +735,8 @@ async function runStoryProfileValidators(
   platformOption?: string,
   fileInScope?: (file: string) => boolean,
 ): Promise<Issue[]> {
-  const readGlossarySeparately = () => readGlossary(root, config);
+  let glossary: ReturnType<typeof readGlossary> | undefined;
+  const readGlossaryOnce = () => (glossary ??= readGlossary(root, config));
   // `standalone` is false in `verify` and `full`. They leave out the policy
   // placeholders, and leave the root DESIGN.md readiness gate to the prototyping
   // group, which runs it in the same profile.
@@ -747,7 +748,7 @@ async function runStoryProfileValidators(
     ...(await timed(timings, "document-schema", () => validateDocumentSchema(root, config))),
     ...(await timed(timings, "stale-terms", () => validateStaleTerms(root, config, model))),
     ...(await timed(timings, "glossary-terms", () =>
-      validateGlossaryTerms(root, config, model, readGlossarySeparately),
+      validateGlossaryTerms(root, config, model, readGlossaryOnce),
     )),
     ...(await timed(timings, "story-contract-index", () =>
       validateStoryTreeContractReferences(root, config, model),
@@ -832,7 +833,7 @@ async function runStoryProfileValidators(
           ...(await atdd()),
           ...(await tdd(false, false)),
           ...(await timed(timings, "glossary-test-titles", () =>
-            validateGlossaryTestTitles(root, config, readStoryTestsOnce, readGlossarySeparately),
+            validateGlossaryTestTitles(root, config, readStoryTestsOnce, readGlossaryOnce),
           )),
           // Whether a project with web screens checks them for accessibility at all. Only a
           // full scan reads both the UI contracts and every selected test file.
