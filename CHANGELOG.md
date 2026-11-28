@@ -296,6 +296,15 @@ This changelog follows Keep a Changelog and Semantic Versioning.
     reads `| Term | Definition | Avoid | Context |`. A glossary the 1.x
     migration writes already has them.
 
+- **Translated Option 4 answers and decision labels share one marker.** A
+  deliberation record uses Option 4 for free answers and answers to questions
+  with no candidate values. It quotes an answer in the record's language word
+  for word. For an answer in another language, it records the translation
+  followed by `(translated from <language>)`, with the source language named in
+  English, and keeps the original words out of the entire record. The
+  `qfai-sdd` decisions template uses the same marker after a translated
+  option label. The marker stays in English in both files.
+
 - **The end-of-session feedback review reads review findings too.** Besides the
   session itself, it reads the findings reviewer sub-agents returned and the
   inline review comments, review bodies and conversation comments on the pull
@@ -308,12 +317,15 @@ This changelog follows Keep a Changelog and Semantic Versioning.
   The `qfai session-review` counts only hint at what was loaded. A security
   finding is drafted only once its fix has reached the users it affects in
   production or their distribution channel, and a finding stays held back where
-  it is unknown whether the project releases or deploys. An unfixed one is named
-  to the user by a number alone; its class of defect and location are given only
-  where the message reaches the user alone, and otherwise the user is advised to
-  ask about it in this session where only they see the answer. No record of a
-  held-back finding is kept: a later session asks the user for its pull request
-  and finds it again in that pull request's review comments. The `qfai
+  it is unknown whether the project releases or deploys. The review gives an
+  unfixed finding a number. It gives the class of defect and location only
+  where the host shows the message reaches the user alone. A no-question final
+  report gives the number and advises the user to ask in a private session
+  where questions are allowed.
+  QFAI keeps no record of a held-back finding. A later session looks for it in
+  pull request review comments only where questions are allowed and the host
+  shows the user alone receives the answer. A finding only in a sub-agent's
+  report can be asked about only in the original session. The `qfai
 session-review` command still reads local transcripts only.
 - **`qfai-configure` checks its test globs before it writes them.** The
   sampling step now runs before the step that writes `qfai.config.yaml`, so a
@@ -720,6 +732,38 @@ session-review` command still reads local transcripts only.
   refresh the workflow, or leave it: the removed branch never ran. Closes #4670.
 
 ### Fixed
+
+- **`qfai catalog components --brief` no longer sends nonprinting characters
+  to the terminal.** A tab in a component's line now prints as a space, and
+  every other control, format or lone surrogate character, such as an escape
+  or a bidirectional override, prints as `\u{XXXX}` with its code point in
+  upper-case hex. Letters and single-code-point emoji print unchanged. A
+  zero-width joiner in an emoji sequence prints as `\u{200D}`.
+
+- **`qfai catalog components --brief` reports an invalid collection key once.**
+  The invalid-catalogue diagnostic includes the regeneration command.
+
+- **The component catalogue keeps a numeric prop in its place.** A prop named
+  `1` used to move ahead of the other props under `variants`, in the written
+  catalogue and in `--brief`. The written catalogue now follows the order
+  `props` lists, and `--brief` the order the catalogue writes.
+
+- **`qfai catalog components --brief` keeps each component on one line.** A
+  vertical tab, a form feed or U+0085 inside a value now prints as a space, as
+  a line feed already did.
+
+- **`qfai catalog components --brief` refuses a catalogue key it cannot print,
+  and keeps keys that print alike apart.** A catalogue with a mapping key that
+  is not a string, number or boolean, such as `? [p, q]` or `~`, used to print
+  its entry and now exits 1 with one line saying it is not a component
+  catalogue. Two keys that print alike, such as `1` and `"1"`, are now listed
+  separately instead of as one.
+
+- **`qfai catalog components` stops cleanly on an incomplete `typescript`.**
+  When the loaded package lacks `getLeadingCommentRanges` or
+  `getTrailingCommentRanges`, the command exits 1 with one line naming
+  `typescript` and the number of files, and writes no catalogue, instead of
+  failing part way through the scan.
 
 - **`qfai session-review` no longer lists the first typed turn as a
   correction.** Nothing precedes it to correct, and common phrasing in a first
