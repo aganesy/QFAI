@@ -3,7 +3,7 @@
  * brief that hands out screen work carries the catalogue's rules instead of restating them.
  */
 
-import { parse } from "yaml";
+import { parse, stringify } from "yaml";
 
 /** The keys a component's line leads with, before the rest in the catalogue's own order. */
 const LEADING_KEYS = ["pattern", "states", "props", "a11y"] as const;
@@ -105,7 +105,8 @@ function valueText(value: unknown): string | null {
     if (!isList && !(part instanceof Map)) {
       if (typeof part === "string") output.push(part);
       else if (part === null || typeof part === "number" || typeof part === "boolean") {
-        output.push(JSON.stringify(part));
+        const nonFiniteNumber = typeof part === "number" && !Number.isFinite(part);
+        output.push(nonFiniteNumber ? stringify(part).trimEnd() : JSON.stringify(part));
       } else return null;
       continue;
     }
