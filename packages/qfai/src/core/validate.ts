@@ -833,7 +833,7 @@ async function runStoryProfileValidators(
           ...(await atdd()),
           ...(await tdd(false, false)),
           ...(await timed(timings, "glossary-test-titles", () =>
-            validateGlossaryTestTitles(root, config, readStoryTestsOnce),
+            validateGlossaryTestTitles(root, config, readStoryTestsOnce, readGlossaryOnce),
           )),
           // Whether a project with web screens checks them for accessibility at all. Only a
           // full scan reads both the UI contracts and every selected test file.
