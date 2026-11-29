@@ -2,12 +2,18 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { defaultConfig } from "../../src/core/config.js";
 import type { ValidationProfile } from "../../src/core/types.js";
 import { validateProject } from "../../src/core/validate.js";
+import * as glossaryTerms from "../../src/core/validators/glossaryTerms.js";
 import { getInitAssetsDir } from "../../src/shared/assets.js";
+
+vi.mock("../../src/core/validators/glossaryTerms.js", async (importOriginal) => {
+  const actual = await importOriginal<typeof glossaryTerms>();
+  return { ...actual, readGlossary: vi.fn(actual.readGlossary) };
+});
 
 let root: string;
 const specs = ".qfai/spec";
@@ -164,6 +170,30 @@ describe("a rejected synonym in a test title", () => {
       [testFile, 2, ["client", "customer"]],
     ]);
     expect(await findings("sdd", "QFAI-STORY-022")).toEqual([]);
+  });
+});
+
+describe("sharing the glossary read across checks", () => {
+  // QFAI:AC-0001-0317-02
+  // QFAI:AC-0001-0317-03
+  it.each(["verify", "full"] as const)("reads the glossary once per %s run", async (profile) => {
+    await put(storyFile, "# US-0001-0001: Sign in\n\n## User Story\nThe client signs in.\n");
+    await put(testFile, 'it("client signs in", () => {});\n');
+    await put(glossaryFile, glossary([customer]));
+    const readGlossary = vi.mocked(glossaryTerms.readGlossary);
+    readGlossary.mockClear();
+
+    const issues = await findings(profile, "QFAI-STORY-022");
+    expect(issues.map(({ file }) => file).sort()).toEqual([storyFile, testFile]);
+    expect(issues.map(({ refs }) => refs)).toEqual([
+      ["client", "customer"],
+      ["client", "customer"],
+    ]);
+    expect(readGlossary).toHaveBeenCalledTimes(1);
+
+    await put(glossaryFile, glossary([["customer", "A person who buys.", "subscriber", ""]]));
+    expect(await findings(profile, "QFAI-STORY-022")).toEqual([]);
+    expect(readGlossary).toHaveBeenCalledTimes(2);
   });
 });
 
