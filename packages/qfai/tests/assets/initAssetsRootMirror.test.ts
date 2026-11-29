@@ -103,11 +103,14 @@ describe("init assets root mirror", () => {
     expect(initFiles.length).toBeGreaterThan(0);
 
     // `assistant/**` is the linked tree, and `link-assistant-tree --check`
-    // owns it. `waivers.yml` is seeded. Anything else is a shipped path with
-    // no route into this tree, and nobody would notice until an adopter did.
-    const SEEDED = new Set(["waivers.yml"]);
+    // owns it. The Markdownlint seed uses JSON, while this repository has a
+    // JSONC configuration with an additional rule override of its own.
+    const projectCopies = new Map([
+      ["waivers.yml", "waivers.yml"],
+      ["deliberation/.markdownlint.json", "deliberation/.markdownlint.jsonc"],
+    ]);
     const unaccounted = initFiles.filter(
-      (relative) => !relative.startsWith("assistant/") && !SEEDED.has(relative),
+      (relative) => !relative.startsWith("assistant/") && !projectCopies.has(relative),
     );
 
     expect(
@@ -115,8 +118,7 @@ describe("init assets root mirror", () => {
       "a shipped .qfai path is neither under the linked tree nor seeded — link it, seed it, or say here why it needs neither",
     ).toEqual([]);
 
-    // And the seeded ones are actually here, since nothing else checks that.
-    for (const relative of SEEDED) {
+    for (const relative of projectCopies.values()) {
       expect(
         await readOrNull(path.join(rootQfaiDir, relative)),
         `.qfai/${relative}`,
