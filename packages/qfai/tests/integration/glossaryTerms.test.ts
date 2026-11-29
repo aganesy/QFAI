@@ -445,6 +445,21 @@ describe("placeholders, link targets and each bodies", () => {
         "An invalid destination [guide](path client).",
         "See [the",
         "guide](client.md).",
+        "See [guide](<docs/\\>client.md>).",
+        "",
+        "Literal [guide",
+        " ",
+        "](client).",
+        "",
+        "| Heading | Other |",
+        "| --- | --- |",
+        "| [guide | ](client) |",
+        "| See [guide](client.md) | Good |",
+        "",
+        "See [the guide](",
+        "/client.md",
+        '    "client title")',
+        "The client stays in the next sentence.",
         "",
       ].join("\n"),
     );
@@ -454,6 +469,10 @@ describe("placeholders, link targets and each bodies", () => {
       [storyFile, 7],
       [storyFile, 8],
       [storyFile, 9],
+      [storyFile, 16],
+      [storyFile, 20],
+      [storyFile, 25],
+      [storyFile, 26],
     ]);
   });
 
