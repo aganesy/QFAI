@@ -40,7 +40,7 @@ async function lintUnder(
     argv: [pattern],
     logMessage: log,
     logError: log,
-    noRequire: true,
+    noImport: true,
   });
   return { exitCode, output: outputLog.join("\n") };
 }
@@ -73,7 +73,7 @@ describe("nested markdownlint config under .qfai/spec/", () => {
         argv: [".qfai/spec/**/*.md"],
         logMessage: logger.info,
         logError: logger.error,
-        noRequire: true,
+        noImport: true,
       });
 
       expect(exitCode, outputLog.join("\n")).toBe(0);

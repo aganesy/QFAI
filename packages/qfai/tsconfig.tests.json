@@ -710,6 +710,8 @@
     "tests/integration/init/upgradeStates.ts",
     "tests/integration/init/windowsParity.test.ts",
     "tests/integration/init/workflowPreconditionsNote.test.ts",
+    "tests/helpers/markdownlint-cli2.d.ts",
+    "tests/integration/specsMarkdownlintConfig.test.ts",
     "tests/integration/skills/qfaiPrototyping.confirmation.test.ts",
     "tests/integration/skills/qfaiPrototyping.restyleGuards.test.ts",
     "tests/integration/skills/qfaiPrototyping.variants.test.ts",
