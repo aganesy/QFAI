@@ -17,7 +17,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { runCliCaptured as cli } from "../helpers/cliCapture.js";
 
@@ -42,6 +42,18 @@ async function projectWith(files: Readonly<Record<string, string>>): Promise<str
     await writeFile(file, content, "utf-8");
   }
   return root;
+}
+
+async function briefWithoutWarnings(root: string): ReturnType<typeof cli> {
+  // Node can print an emitted warning after the in-process CLI capture has ended.
+  const warning = vi.spyOn(process, "emitWarning").mockImplementation(() => undefined);
+  try {
+    const brief = await cli(["catalog", "components", "--brief", "--root", root]);
+    expect(warning).not.toHaveBeenCalled();
+    return brief;
+  } finally {
+    warning.mockRestore();
+  }
 }
 
 /** Every file under the root with its text, so a run that writes nothing leaves it equal. */
@@ -87,6 +99,25 @@ const TOKENS_TEXT = JSON.stringify({
 
 // QFAI:AC-0001-0307-15
 describe("the brief made from the committed catalogue", () => {
+  // QFAI:EX-0001-0307-51
+  it("keeps non-finite YAML numbers distinct from null", async () => {
+    const root = await projectWith({
+      [CATALOG]: [
+        "components:",
+        "  - name: Page",
+        "    file: src/page.tsx",
+        "    limits: [.Inf, -.INF, .NaN, null, 2.5, false]",
+        "",
+      ].join("\n"),
+    });
+    const brief = await cli(["catalog", "components", "--brief", "--root", root]);
+    expect(brief.code).toBe(0);
+    expect(brief.err).toBe("");
+    expect(brief.out).toBe(
+      `Components in ${CATALOG}:\n- Page (src/page.tsx): limits: .inf, -.inf, .nan, null, 2.5, false\n`,
+    );
+  });
+
   // QFAI:EX-0001-0307-44
   it("prints one line per component and the design tokens, writing nothing", async () => {
     const root = await projectWith({
@@ -160,6 +191,62 @@ describe("the brief made from the committed catalogue", () => {
     expect(lines[2]).toContain("a11y: Enter activates it now;");
   });
 
+  // QFAI:EX-0001-0307-50
+  it.each([
+    { name: "a tab as a space", yaml: '"Enter\\tactivates"', shown: "a11y: Enter activates;" },
+    {
+      name: "an escape as its code point",
+      yaml: '"Enter\\e[31m"',
+      shown: "a11y: Enter\\u{001B}[31m;",
+    },
+    {
+      name: "a bidi override as its code point",
+      yaml: '"Enter\\u202Eok"',
+      shown: "a11y: Enter\\u{202E}ok;",
+    },
+    {
+      name: "a zero-width space as its code point",
+      yaml: '"En\\u200Bter"',
+      shown: "a11y: En\\u{200B}ter;",
+    },
+    {
+      name: "a lone surrogate as its code point",
+      yaml: '"En\\uD800ter"',
+      shown: "a11y: En\\u{D800}ter;",
+    },
+    {
+      name: "an astral format character as its five-digit code point",
+      yaml: '"En\\U000E0001ter"',
+      shown: "a11y: En\\u{E0001}ter;",
+    },
+  ])("prints $name on the component's line", async ({ yaml, shown }) => {
+    const root = await projectWith({
+      [CATALOG]: CATALOG_TEXT.replace(
+        "    a11y: APG button, Enter and Space activate",
+        `    a11y: ${yaml}`,
+      ),
+    });
+    const brief = await cli(["catalog", "components", "--brief", "--root", root]);
+    expect(brief.code).toBe(0);
+    expect(brief.err).toBe("");
+    const lines = brief.out.trimEnd().split("\n");
+    expect(lines).toHaveLength(3);
+    expect(lines[2]).toContain(shown);
+  });
+
+  // QFAI:EX-0001-0307-50
+  it("prints non-ASCII text and escapes an emoji sequence's zero-width joiner", async () => {
+    const root = await projectWith({
+      [CATALOG]: CATALOG_TEXT.replace("  - name: Page", "  - name: Bouton–Été 🎉 👨\u200D👩 x"),
+    });
+    const brief = await cli(["catalog", "components", "--brief", "--root", root]);
+    expect(brief.code).toBe(0);
+    expect(brief.err).toBe("");
+    const lines = brief.out.trimEnd().split("\n");
+    expect(lines).toHaveLength(3);
+    expect(lines[1]).toBe("- Bouton–Été 🎉 👨\\u{200D}👩 x (src/page.tsx)");
+  });
+
   // QFAI:EX-0001-0307-49
   it("prints a numeric variant prop where the catalogue writes it", async () => {
     const root = await projectWith({
@@ -215,16 +302,31 @@ describe("the brief made from the committed catalogue", () => {
   });
 
   // QFAI:EX-0001-0307-45
-  it("rejects a mapping key that is not a scalar in one line", async () => {
+  it.each([
+    { name: "a sequence key", yaml: "? [p, q]\n      : x" },
+    { name: "a null key", yaml: "~: x" },
+    { name: "a duplicate key", yaml: "repeated: first\n      repeated: second" },
+  ])("rejects $name with one diagnostic", async ({ yaml }) => {
+    const root = await projectWith({
+      [CATALOG]: `components:\n  - name: Page\n    file: src/page.tsx\n    notes:\n      ${yaml}\n`,
+    });
+    expect(await briefWithoutWarnings(root)).toEqual({
+      code: 1,
+      out: "",
+      err: `${CATALOG} is not a component catalogue. Run \`qfai catalog components\` and commit it.\n`,
+    });
+  });
+
+  it("prints catalogue content that YAML can read with a warning", async () => {
     const root = await projectWith({
       [CATALOG]:
-        "components:\n  - name: Page\n    file: src/page.tsx\n    notes:\n      ? [p, q]\n      : x\n",
+        "components:\n  - name: Page\n    file: src/page.tsx\n    notes: !unknown sample\n",
     });
-    const brief = await cli(["catalog", "components", "--brief", "--root", root]);
-    expect(brief.code).toBe(1);
-    expect(brief.out).toBe("");
-    expect(brief.err.trimEnd().split("\n")).toHaveLength(1);
-    expect(brief.err).toContain(`${CATALOG} is not a component catalogue`);
+    expect(await briefWithoutWarnings(root)).toEqual({
+      code: 0,
+      out: `Components in ${CATALOG}:\n- Page (src/page.tsx): notes: sample\n`,
+      err: "",
+    });
   });
 
   // QFAI:EX-0001-0307-49
@@ -236,6 +338,16 @@ describe("the brief made from the committed catalogue", () => {
     const brief = await cli(["catalog", "components", "--brief", "--root", root]);
     expect(brief.code).toBe(0);
     expect(brief.out).toContain("- Page (src/page.tsx): variants: 1: a, 1: b, x: c\n");
+  });
+
+  // QFAI:EX-0001-0307-49
+  it("separates component keys that print alike", async () => {
+    const root = await projectWith({
+      [CATALOG]: 'components:\n  - name: Page\n    file: src/page.tsx\n    1: [a]\n    "1": [b]\n',
+    });
+    const brief = await cli(["catalog", "components", "--brief", "--root", root]);
+    expect(brief.code).toBe(0);
+    expect(brief.out).toContain("- Page (src/page.tsx): 1: a; 1: b\n");
   });
 
   // QFAI:EX-0001-0307-45
