@@ -159,6 +159,7 @@ describe("qfai init run report", () => {
     }
   });
 
+  // QFAI:EX-0001-0021-20
   it.each([false, true])(
     "reports an existing deliberation config alongside an inherited config with force=%s",
     async (force) => {
