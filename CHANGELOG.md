@@ -289,7 +289,8 @@ This changelog follows Keep a Changelog and Semantic Versioning.
     glossary and the decision and open-question registers are not read), and
     a Context that `## Contexts` does not declare (`QFAI-STORY-023`).
   - In `verify` and `full`, a rejected synonym in the title of a JavaScript or
-    TypeScript test is also `QFAI-STORY-022`.
+    TypeScript test is also `QFAI-STORY-022`. The document and test-title checks
+    share a single glossary read and parse per validation run.
   - `validation.staleTerms` and its `QFAI-STORY-016` warning are unchanged.
   - Migration: add the Avoid and Context columns to the `## Terms` table of
     `01_policy/glossary.md`, leaving their cells empty, so that the header
@@ -732,6 +733,11 @@ session-review` command still reads local transcripts only.
   refresh the workflow, or leave it: the removed branch never ran. Closes #4670.
 
 ### Fixed
+
+- **The rejected-synonym check reads two more Markdown and test forms
+  correctly.** A reference definition's destination, such as
+  `[ref]: ../client/a.md`, is not read as prose, and a helper call inside an
+  `it.for` or `test.for` body is not read as a test title.
 
 - **The rejected-synonym check avoids false reports.** It skips Avoid
   entries with no letters or digits, ignores Markdown link targets, and
