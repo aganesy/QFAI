@@ -734,10 +734,15 @@ session-review` command still reads local transcripts only.
 
 ### Fixed
 
-- **New projects can lint multi-stage deliberation records.** `qfai init`
-  installs Markdownlint settings for `.qfai/deliberation/` so repeated
-  headings are allowed under different parents. Duplicate sibling headings
-  still raise MD024. Init keeps an existing settings file.
+- When a branch has merge conflicts only in test files, the operation reports
+  the branch, its pre-merge commit, the fetched base and the conflicting paths
+  to the test owner. The report no longer asks the planner to resolve test
+  conflicts through the story-tree maintenance route.
+
+- **New projects can lint multi-stage deliberation records.** For projects
+  without a local or inherited Markdownlint configuration, `qfai init`
+  installs settings for `.qfai/deliberation/` so repeated headings are allowed
+  under different parents. Duplicate sibling headings still raise MD024.
 
 - **The rejected-synonym check reads two more Markdown and test forms
   correctly.** A reference definition's destination, such as

@@ -140,6 +140,40 @@ describe("nested markdownlint config under .qfai/deliberation/", () => {
   const record = (subject: string) =>
     ["# Deliberation record: lint", "", "## Subject", "", subject, ""].join("\n");
 
+  // QFAI:EX-0001-0021-19
+  it.each([
+    { file: ".markdownlint-cli2.jsonc", contents: '{"config":{"MD013":false}}\n' },
+    { file: path.join(".qfai", ".markdownlint.json"), contents: '{"MD013":false}\n' },
+  ])(
+    "keeps the line-length rule inherited from $file when init runs",
+    async ({ file, contents }) => {
+      const tempRoot = await mkdtemp(path.join(os.tmpdir(), "qfai-init-parent-md-"));
+      try {
+        const adopterConfig = path.join(tempRoot, file);
+        await mkdir(path.dirname(adopterConfig), { recursive: true });
+        await writeFile(adopterConfig, contents, "utf-8");
+        await captureStdout(() =>
+          runInit({ dir: tempRoot, force: true, dryRun: false, yes: true }),
+        );
+
+        const recordsDir = path.join(tempRoot, ".qfai", "deliberation");
+        await mkdir(recordsDir, { recursive: true });
+        await writeFile(path.join(recordsDir, "20261113000000-lint.md"), record(overLongSubject));
+        const run = await lintUnder(tempRoot, ".qfai/deliberation/*.md");
+
+        expect(run.output).toContain("Linting: 1 file(s)");
+        expect(run.exitCode, run.output).toBe(0);
+        expect(await readFile(adopterConfig, "utf-8")).toBe(contents);
+        await expect(readFile(path.join(recordsDir, ".markdownlint.json"))).rejects.toHaveProperty(
+          "code",
+          "ENOENT",
+        );
+      } finally {
+        await removeTempTree(tempRoot);
+      }
+    },
+  );
+
   it("exempts a record's long prose line from MD013", async () => {
     const tempRoot = await mkdtemp(path.join(os.tmpdir(), "qfai-md-delib-"));
     try {

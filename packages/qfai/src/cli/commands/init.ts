@@ -453,7 +453,7 @@ export async function runInit(
     exclude: [
       "spec",
       ...STANDARD_ASSET_PATHS,
-      ...((await hasOtherDeliberationMarkdownlintConfig(destQfai))
+      ...((await hasDeliberationMarkdownlintConfig(destRoot, destQfai))
         ? [DELIBERATION_MARKDOWNLINT_SEED]
         : []),
     ],
@@ -1651,24 +1651,36 @@ async function pathExists(target: string): Promise<boolean> {
   }
 }
 
-/** A second config can take precedence over the adopter's settings in Markdownlint CLI2. */
-async function hasOtherDeliberationMarkdownlintConfig(destQfai: string): Promise<boolean> {
+/** A nested config can displace Markdownlint CLI2's inherited rules. */
+async function hasDeliberationMarkdownlintConfig(
+  destRoot: string,
+  destQfai: string,
+): Promise<boolean> {
   const directory = path.dirname(path.join(destQfai, DELIBERATION_MARKDOWNLINT_SEED));
-  if (!(await safeLstat(directory))?.isDirectory()) return false;
-  const files = await Promise.all(
-    [
-      ".markdownlint.jsonc",
-      ".markdownlint.yaml",
-      ".markdownlint.yml",
-      ".markdownlint.cjs",
-      ".markdownlint.mjs",
-      ".markdownlint-cli2.jsonc",
-      ".markdownlint-cli2.yaml",
-      ".markdownlint-cli2.cjs",
-      ".markdownlint-cli2.mjs",
-    ].map((name) => pathExists(path.join(directory, name))),
-  );
-  return files.some(Boolean);
+  const seedName = path.basename(DELIBERATION_MARKDOWNLINT_SEED);
+  const settings = [
+    seedName,
+    ".markdownlint.jsonc",
+    ".markdownlint.yaml",
+    ".markdownlint.yml",
+    ".markdownlint.cjs",
+    ".markdownlint.mjs",
+    ".markdownlint-cli2.jsonc",
+    ".markdownlint-cli2.yaml",
+    ".markdownlint-cli2.cjs",
+    ".markdownlint-cli2.mjs",
+  ];
+  for (const candidate of [destRoot, destQfai, directory]) {
+    if (candidate !== destRoot && !(await safeLstat(candidate))?.isDirectory()) break;
+    const present = await Promise.all(
+      settings
+        // The template copier already keeps a file at the exact seed path.
+        .filter((name) => candidate !== directory || name !== seedName)
+        .map((name) => pathExists(path.join(candidate, name))),
+    );
+    if (present.some(Boolean)) return true;
+  }
+  return false;
 }
 
 // ---------------------------------------------------------------------------
