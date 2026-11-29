@@ -102,8 +102,8 @@ export async function copyListedTemplateFiles(
   // A destination found there before the copy and one created by another writer during it are the
   // same outcome, so both are skipped and both are compared with the template.
   const skipExisting = async (file: string, dest: string): Promise<void> => {
-    skipped.push(dest);
     if ((await compareInstalled(file, dest)) === "different") kept.push(dest);
+    skipped.push(dest);
   };
 
   const conflictPolicy = options.conflictPolicy ?? "error";
@@ -134,18 +134,28 @@ export async function copyListedTemplateFiles(
       continue;
     }
     const dest = path.join(destRoot, relative);
-    const reportOnlyEntry = reportOnly.has(relative);
+    if (reportOnly.has(relative)) {
+      try {
+        if (
+          (await blockedAncestor(destRoot, dest)) === undefined &&
+          (await lstatOrUndefined(dest))?.isFile()
+        ) {
+          await skipExisting(file, dest);
+        }
+      } catch (error) {
+        if (!hasErrnoCode(error) || (error.code !== "EACCES" && error.code !== "EPERM"))
+          throw error;
+        refused.push(dest);
+      }
+      continue;
+    }
 
     // Asked before `shouldWrite`, which reads a destination it cannot reach as
     // occupied and would count it as skipped. `copyFile` follows a linked
     // directory above the destination, so the write would land wherever the
     // link points; a file above it leaves nowhere to write.
     if ((await blockedAncestor(destRoot, dest)) !== undefined) {
-      if (!reportOnlyEntry) refused.push(dest);
-      continue;
-    }
-    if (reportOnlyEntry) {
-      if ((await lstatOrUndefined(dest))?.isFile()) await skipExisting(file, dest);
+      refused.push(dest);
       continue;
     }
 
