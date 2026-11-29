@@ -21,6 +21,8 @@ export type CopyOptions = {
    * - They do not participate in conflict detection.
    */
   exclude?: string[];
+  /** Relative paths kept read-only even in force mode. Reachable regular files are reported as skipped. */
+  reportOnly?: readonly string[];
 };
 
 export type CopyResult = {
@@ -78,6 +80,7 @@ export async function copyListedTemplateFiles(
   const refused: string[] = [];
   const kept: string[] = [];
   const conflicts: string[] = [];
+  const reportOnly = new Set(options.reportOnly?.map(resolveTemplateDestinationRelativePath));
 
   const excludePrefixes = (options.exclude ?? [])
     .map((p) => p.replace(/^[\\/]+/, "").replace(/[\\/]+$/, ""))
@@ -108,7 +111,7 @@ export async function copyListedTemplateFiles(
   if (!options.force && conflictPolicy === "error") {
     for (const file of files) {
       const relative = resolveTemplateDestinationRelativePath(path.relative(sourceRoot, file));
-      if (isExcludedRelative(relative)) {
+      if (isExcludedRelative(relative) || reportOnly.has(relative)) {
         continue;
       }
       const dest = path.join(destRoot, relative);
@@ -131,13 +134,18 @@ export async function copyListedTemplateFiles(
       continue;
     }
     const dest = path.join(destRoot, relative);
+    const reportOnlyEntry = reportOnly.has(relative);
 
     // Asked before `shouldWrite`, which reads a destination it cannot reach as
     // occupied and would count it as skipped. `copyFile` follows a linked
     // directory above the destination, so the write would land wherever the
     // link points; a file above it leaves nowhere to write.
     if ((await blockedAncestor(destRoot, dest)) !== undefined) {
-      refused.push(dest);
+      if (!reportOnlyEntry) refused.push(dest);
+      continue;
+    }
+    if (reportOnlyEntry) {
+      if ((await lstatOrUndefined(dest))?.isFile()) await skipExisting(file, dest);
       continue;
     }
 

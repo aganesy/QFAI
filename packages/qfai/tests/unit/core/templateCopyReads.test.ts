@@ -172,6 +172,31 @@ describe("enumerating a large template subtree", () => {
 });
 
 describe("comparing an installed template", () => {
+  it.each([false, true])(
+    "reports existing read-only destinations and keeps missing ones absent with force=%s",
+    async (force) => {
+      const { source, dest, destFile } = await trees("template\n", "installed\n");
+      const missing = "missing.md";
+      await writeFile(path.join(source, missing), "missing template\n");
+      await writeFile(path.join(source, "other.md"), "ordinary template\n");
+
+      const result = await copyTemplateTree(source, dest, {
+        force,
+        dryRun: false,
+        reportOnly: ["doc.md", missing],
+      });
+
+      expect(result).toEqual({
+        copied: [path.join(dest, "other.md")],
+        skipped: [destFile],
+        refused: [],
+        kept: [destFile],
+      });
+      expect(await readFile(destFile, "utf-8")).toBe("installed\n");
+      await expect(readFile(path.join(dest, missing))).rejects.toHaveProperty("code", "ENOENT");
+    },
+  );
+
   it("reads each file once when only the line endings differ", async () => {
     const { source, dest, sourceFile, destFile } = await trees("a\nb\n", "a\r\nb\r\n");
 
