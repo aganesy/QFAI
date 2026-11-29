@@ -113,11 +113,19 @@ describe("nested markdownlint config under .qfai/deliberation/", () => {
       expect(duplicate.exitCode, duplicate.output).toBe(1);
       expect(duplicate.output).toContain("MD024");
 
-      const configPath = path.join(recordsDir, ".markdownlint.jsonc");
+      const configPath = path.join(recordsDir, ".markdownlint.json");
       const adopterConfig = '{"MD024": false}\n';
       await writeFile(configPath, adopterConfig, "utf-8");
       await captureStdout(() => runInit({ dir: tempRoot, force: true, dryRun: false, yes: true }));
       expect(await readFile(configPath, "utf-8")).toBe(adopterConfig);
+
+      await rm(configPath);
+      const yamlConfigPath = path.join(recordsDir, ".markdownlint.yaml");
+      await writeFile(yamlConfigPath, "MD024: false\n", "utf-8");
+      await captureStdout(() => runInit({ dir: tempRoot, force: true, dryRun: false, yes: true }));
+      await expect(readFile(configPath, "utf-8")).rejects.toHaveProperty("code", "ENOENT");
+      const kept = await lintUnder(tempRoot, pattern);
+      expect(kept.exitCode, kept.output).toBe(0);
     } finally {
       await removeTempTree(tempRoot);
     }

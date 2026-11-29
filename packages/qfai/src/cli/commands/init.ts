@@ -129,6 +129,8 @@ const STANDARD_ASSET_PATHS: readonly string[] = REFRESHED_ASSISTANT_LAYERS.map(
   (layer) => `assistant/${layer}`,
 );
 
+const DELIBERATION_MARKDOWNLINT_SEED = path.join("deliberation", ".markdownlint.json");
+
 /**
  * Printed when the run wrote skill, step, agent, rule or hook files, a Codex agent profile, a
  * rule master or an agent entry point. A running agent session keeps the text it loaded at start,
@@ -448,7 +450,13 @@ export async function runInit(
     force: false,
     dryRun: options.dryRun,
     conflictPolicy: "skip",
-    exclude: ["spec", ...STANDARD_ASSET_PATHS],
+    exclude: [
+      "spec",
+      ...STANDARD_ASSET_PATHS,
+      ...((await hasOtherDeliberationMarkdownlintConfig(destQfai))
+        ? [DELIBERATION_MARKDOWNLINT_SEED]
+        : []),
+    ],
   });
   const storyTreeResult = oldSpecLayout
     ? {
@@ -1641,6 +1649,26 @@ async function pathExists(target: string): Promise<boolean> {
     }
     throw err;
   }
+}
+
+/** A second config can take precedence over the adopter's settings in Markdownlint CLI2. */
+async function hasOtherDeliberationMarkdownlintConfig(destQfai: string): Promise<boolean> {
+  const directory = path.dirname(path.join(destQfai, DELIBERATION_MARKDOWNLINT_SEED));
+  if (!(await safeLstat(directory))?.isDirectory()) return false;
+  const files = await Promise.all(
+    [
+      ".markdownlint.jsonc",
+      ".markdownlint.yaml",
+      ".markdownlint.yml",
+      ".markdownlint.cjs",
+      ".markdownlint.mjs",
+      ".markdownlint-cli2.jsonc",
+      ".markdownlint-cli2.yaml",
+      ".markdownlint-cli2.cjs",
+      ".markdownlint-cli2.mjs",
+    ].map((name) => pathExists(path.join(directory, name))),
+  );
+  return files.some(Boolean);
 }
 
 // ---------------------------------------------------------------------------
