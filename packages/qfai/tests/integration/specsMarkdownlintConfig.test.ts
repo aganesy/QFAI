@@ -121,8 +121,10 @@ describe("nested markdownlint config under .qfai/deliberation/", () => {
 
       await rm(configPath);
       const yamlConfigPath = path.join(recordsDir, ".markdownlint.yaml");
-      await writeFile(yamlConfigPath, "MD024: false\n", "utf-8");
+      const adopterYamlConfig = "# Keep the project's headings\nMD024: false\n";
+      await writeFile(yamlConfigPath, adopterYamlConfig, "utf-8");
       await captureStdout(() => runInit({ dir: tempRoot, force: true, dryRun: false, yes: true }));
+      expect(await readFile(yamlConfigPath, "utf-8")).toBe(adopterYamlConfig);
       await expect(readFile(configPath, "utf-8")).rejects.toHaveProperty("code", "ENOENT");
       const kept = await lintUnder(tempRoot, pattern);
       expect(kept.exitCode, kept.output).toBe(0);
