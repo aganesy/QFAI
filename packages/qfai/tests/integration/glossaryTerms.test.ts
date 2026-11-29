@@ -629,6 +629,32 @@ describe("reference definitions and for tables", () => {
     }
   });
 
+  // QFAI:EX-0001-0317-29
+  it("scans nested test titles only in a group with the exact describe modifier", async () => {
+    await put(glossaryFile, glossary([customer]));
+    await put(
+      "tests/a.test.ts",
+      [
+        'test.describe("group", () => {',
+        '  it("client grouped", () => {});',
+        "});",
+        'test.describe$("extension", () => {',
+        '  it("client nested", () => {});',
+        "});",
+        'test.$describe("extension", () => {',
+        '  it("client nested", () => {});',
+        "});",
+        'it("client outside", () => {});',
+        "",
+      ].join("\n"),
+    );
+    const found = await findings("verify", "QFAI-STORY-022");
+    expect(found.map((item) => [item.file, item.loc?.line])).toEqual([
+      ["tests/a.test.ts", 2],
+      ["tests/a.test.ts", 10],
+    ]);
+  });
+
   // QFAI:EX-0001-0317-27
   it("skips a helper call inside an it.for or test.for body", async () => {
     await put(glossaryFile, glossary([customer]));
