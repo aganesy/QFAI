@@ -19,8 +19,8 @@ const REGISTER_FILES = new Set(["decisions.md", "open-questions.md"]);
 const TEST_EXTENSIONS = new Set([".ts", ".tsx", ".mts", ".cts", ".js", ".jsx", ".mjs", ".cjs"]);
 
 /**
- * A test-declaring call, with any modifier chain, up to its opening parenthesis. A chain holding
- * `each` is left out: its first call takes the table, and the title belongs to the second.
+ * A test-declaring call, with any modifier chain, up to its opening parenthesis. The caller
+ * handles `each` and `for` separately because their first call receives the rows.
  */
 const TEST_CALL =
   /(?<![\p{L}\p{N}_$.])(describe|it|test|suite)((?:\s*\.\s*[A-Za-z_$][\w$]*)*)\s*\(/gu;
@@ -31,18 +31,22 @@ const TEST_CALL =
  */
 const TABLE_CHAIN = /(?<![\w$])(?:each|for)(?![\w$])/;
 
+/** A modifier chain that groups tests, such as `test.describe`, whose call is no test body. */
+const DESCRIBE_CHAIN = /(?<![\w$])describe(?![\w$])/;
+
 /**
- * The test body of an `it.each` or `test.each` case: the call after the table, `it.each(rows)(...)`,
- * or, for a tagged-template table, the call the pattern stopped at. Null for anything else.
+ * The body of an `it` or `test` case using `each` or `for`. For calls such as `it.for(rows)(...)`
+ * and `test.for(rows)(...)`, the body follows the rows. With a tagged `each` table, the matched
+ * call already holds the body. Returns null when there is no complete test body.
  */
-function eachBody(
+function tableBody(
   source: string,
   masked: string,
   call: RegExpMatchArray & { index: number },
   open: number,
 ): [number, number] | null {
   if (call[1] !== "it" && call[1] !== "test") return null;
-  if (!TABLE_CHAIN.test(call[2] ?? "") || /\bdescribe\b/.test(call[2] ?? "")) return null;
+  if (!TABLE_CHAIN.test(call[2] ?? "") || DESCRIBE_CHAIN.test(call[2] ?? "")) return null;
   const chainEnd = call.index + call[1].length + (call[2] ?? "").length;
   const tagged = source.charAt(skipBlank(source, chainEnd)) === "`";
   let bodyOpen = open;
@@ -464,11 +468,11 @@ export async function validateGlossaryTestTitles(
       // `test.describe(...)` groups tests and is no test body; only a test case's call is one.
       const table = TABLE_CHAIN.test(call[2] ?? "");
       const testCase =
-        (call[1] === "it" || call[1] === "test") && !table && !/\bdescribe\b/.test(call[2] ?? "");
+        (call[1] === "it" || call[1] === "test") && !table && !DESCRIBE_CHAIN.test(call[2] ?? "");
       const close = testCase ? closingParen(masked, open) : -1;
       if (close >= 0) bodies.push([open, close]);
-      const each = eachBody(content, masked, call, open);
-      if (each) bodies.push(each);
+      const tableRange = tableBody(content, masked, call, open);
+      if (tableRange) bodies.push(tableRange);
       if (table) continue;
       // The mask blanks strings and comments alike, so what comes before the title is read from
       // the source, not the masked text.

@@ -649,3 +649,25 @@ describe("reference definitions and for tables", () => {
     expect(found.map((item) => [item.file, item.loc?.line])).toEqual([["tests/a.test.ts", 7]]);
   });
 });
+
+describe("a modifier that only contains each, for or describe", () => {
+  // QFAI:EX-0001-0317-28
+  it("is no table or describe chain, so its title is read", async () => {
+    await put(glossaryFile, glossary([customer]));
+    await put(
+      "tests/a.test.ts",
+      [
+        'it.each$("client a", () => {});',
+        'it.$for("client b", () => {});',
+        'test.describe$("client c", () => {});',
+        "",
+      ].join("\n"),
+    );
+    const found = await findings("verify", "QFAI-STORY-022");
+    expect(found.map((item) => [item.file, item.loc?.line])).toEqual([
+      ["tests/a.test.ts", 1],
+      ["tests/a.test.ts", 2],
+      ["tests/a.test.ts", 3],
+    ]);
+  });
+});
