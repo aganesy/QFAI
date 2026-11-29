@@ -19,6 +19,10 @@ import { describe, expect, it } from "vitest";
 
 import { main as markdownlintCli2Main } from "markdownlint-cli2";
 
+import { runInit } from "../helpers/legacyInit.js";
+import { captureStdout } from "../helpers/stdout.js";
+import { removeTempTree } from "../helpers/tempTree.js";
+
 const repoRoot = path.resolve(process.cwd(), "..", "..");
 const rootCli2Config = path.join(repoRoot, ".markdownlint-cli2.jsonc");
 const specsDirConfig = path.join(repoRoot, ".qfai", "spec", ".markdownlint.jsonc");
@@ -80,6 +84,45 @@ describe("nested markdownlint config under .qfai/spec/", () => {
 });
 
 describe("nested markdownlint config under .qfai/deliberation/", () => {
+  // QFAI:EX-0001-0021-18
+  it("allows repeated stage headings in a freshly initialized deliberation directory", async () => {
+    const tempRoot = await mkdtemp(path.join(os.tmpdir(), "qfai-init-delib-lint-"));
+    try {
+      await captureStdout(() => runInit({ dir: tempRoot, force: false, dryRun: false, yes: true }));
+      const recordsDir = path.join(tempRoot, ".qfai", "deliberation");
+      const recordPath = path.join(recordsDir, "20261113000000-lint.md");
+      const record = [
+        "# Deliberation record",
+        "## qfai-run",
+        "### Interview",
+        "### Agent decisions",
+        "## qfai-implement",
+        "### Interview",
+        "### Agent decisions",
+      ].join("\n\n");
+      await mkdir(recordsDir, { recursive: true });
+      await writeFile(recordPath, `${record}\n`, "utf-8");
+
+      const pattern = ".qfai/deliberation/*.md";
+      const clean = await lintUnder(tempRoot, pattern);
+      expect(clean.output).toContain("Linting: 1 file(s)");
+      expect(clean.exitCode, clean.output).toBe(0);
+
+      await writeFile(recordPath, `${record}\n\n### Agent decisions\n`, "utf-8");
+      const duplicate = await lintUnder(tempRoot, pattern);
+      expect(duplicate.exitCode, duplicate.output).toBe(1);
+      expect(duplicate.output).toContain("MD024");
+
+      const configPath = path.join(recordsDir, ".markdownlint.jsonc");
+      const adopterConfig = '{"MD024": false}\n';
+      await writeFile(configPath, adopterConfig, "utf-8");
+      await captureStdout(() => runInit({ dir: tempRoot, force: true, dryRun: false, yes: true }));
+      expect(await readFile(configPath, "utf-8")).toBe(adopterConfig);
+    } finally {
+      await removeTempTree(tempRoot);
+    }
+  });
+
   // A deliberation record passes QFAI-DELIB-001 on its layout alone, and once
   // committed its prose may not be edited, so a long Subject line must not fail
   // the lint.
