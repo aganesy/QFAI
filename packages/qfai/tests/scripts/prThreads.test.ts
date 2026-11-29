@@ -107,7 +107,12 @@ function isRestWrite(args: readonly string[]): boolean {
       const method = value?.toUpperCase();
       return method === undefined ? hasPayload : method !== "GET" && method !== "HEAD";
     }
-    if (REST_PAYLOAD_FLAGS.has(flag)) hasPayload = true;
+    const payloadFlag = flag.startsWith("--") ? flag.split("=", 1)[0] : flag.slice(0, 2);
+    if (payloadFlag && REST_PAYLOAD_FLAGS.has(payloadFlag)) {
+      const value =
+        flag === payloadFlag ? args[index + 1] : flag.slice(payloadFlag.length).replace(/^=/u, "");
+      if (value) hasPayload = true;
+    }
     if (API_VALUE_FLAGS.has(flag)) index++;
   }
   return hasPayload;
@@ -401,6 +406,28 @@ describe("retrying a deferral that stopped part way", () => {
     calls.list.push(restWrite, restRead, graphqlWrite, graphqlRead);
 
     expect(deferralWrites()).toEqual([restWrite.join(" "), graphqlWrite.join(" ")]);
+  });
+
+  it("counts attached REST payloads unless an explicit method makes the call read-only", () => {
+    const endpoint = "repos/example/project/issues/40/comments";
+    const writes = [
+      "--field=count=1",
+      "--raw-field=body=example",
+      "--input=body.json",
+      "-Fcount=1",
+      "-F=count=1",
+      "-fbody=example",
+      "-f=body=example",
+    ].map((payload) => ["gh", "api", endpoint, payload]);
+    calls.list.push(
+      ...writes,
+      ["gh", "api", endpoint, "--input=body.json", "--method=GET"],
+      ["gh", "api", endpoint, "-XHEAD", "--field=count=1"],
+      ["gh", "api", endpoint, "--input="],
+      ["gh", "api", endpoint, "--input", ""],
+    );
+
+    expect(deferralWrites()).toEqual(writes.map((write) => write.join(" ")));
   });
 
   const answer = (isResolved: boolean, replies: string[]): string =>
