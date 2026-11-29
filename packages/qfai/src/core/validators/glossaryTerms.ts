@@ -25,6 +25,31 @@ const TEST_EXTENSIONS = new Set([".ts", ".tsx", ".mts", ".cts", ".js", ".jsx", "
 const TEST_CALL =
   /(?<![\p{L}\p{N}_$.])(describe|it|test|suite)((?:\s*\.\s*[A-Za-z_$][\w$]*)*)\s*\(/gu;
 
+/**
+ * The test body of an `it.each` or `test.each` case: the call after the table, `it.each(rows)(...)`,
+ * or, for a tagged-template table, the call the pattern stopped at. Null for anything else.
+ */
+function eachBody(
+  source: string,
+  masked: string,
+  call: RegExpMatchArray & { index: number },
+  open: number,
+): [number, number] | null {
+  if (call[1] !== "it" && call[1] !== "test") return null;
+  if (!/\beach\b/.test(call[2] ?? "") || /\bdescribe\b/.test(call[2] ?? "")) return null;
+  const chainEnd = call.index + call[1].length + (call[2] ?? "").length;
+  const tagged = source.charAt(skipBlank(source, chainEnd)) === "`";
+  let bodyOpen = open;
+  if (!tagged) {
+    const tableClose = closingParen(masked, open);
+    if (tableClose < 0) return null;
+    bodyOpen = skipBlank(source, tableClose + 1);
+    if (masked.charAt(bodyOpen) !== "(") return null;
+  }
+  const bodyClose = closingParen(masked, bodyOpen);
+  return bodyClose < 0 ? null : [bodyOpen, bodyClose];
+}
+
 /** The index of the parenthesis that closes the one at `open`, in text with strings blanked. */
 function closingParen(masked: string, open: number): number {
   let depth = 0;
@@ -114,7 +139,8 @@ function synonymsOf(glossary: Glossary): Synonym[] {
   const synonyms: Synonym[] = [];
   for (const row of glossary.rows) {
     for (const word of row.avoid.split(",").map((value) => value.trim())) {
-      if (word.length === 0 || row.term.length === 0) continue;
+      // A placeholder such as `-` or `—` names no word, so it is not an Avoid entry.
+      if (!/[\p{L}\p{N}]/u.test(word) || row.term.length === 0) continue;
       synonyms.push({ word, term: row.term, pattern: wordPattern(word, "giu") });
     }
   }
@@ -204,6 +230,35 @@ function blankCodeSpans(text: string): string {
   return text.replace(/(?<!`)(`+)(?!`)[^\n]*?(?<!`)\1(?!`)/g, (span) => " ".repeat(span.length));
 }
 
+/** Keep destination-only lines nonblank until the spec block mask has classified them. */
+async function glossaryProse(markdown: string): Promise<string> {
+  // CommonMark replaces literal NUL with U+FFFD. Reserve NUL to mark parsed destinations.
+  const text = markdown.replaceAll("\0", "\uFFFD");
+  if (!text.includes("](")) return blankCodeSpans(maskNonSpecRegions(text));
+
+  const [{ parse, postprocess, preprocess }, { gfmTable }] = await Promise.all([
+    import("micromark"),
+    import("micromark-extension-gfm-table"),
+  ]);
+  const events = postprocess(
+    parse({ extensions: [gfmTable()] })
+      .document()
+      .write(preprocess()(text, undefined, true)),
+  );
+  const bomLength = text.startsWith("\uFEFF") ? 1 : 0;
+  const parts: string[] = [];
+  let previousEnd = 0;
+  for (const [event, token] of events) {
+    if (event !== "enter" || token.type !== "resourceDestination") continue;
+    const start = token.start.offset + bomLength;
+    const end = token.end.offset + bomLength;
+    parts.push(text.slice(previousEnd, start), text.slice(start, end).replace(/[^\r\n]/g, "\0"));
+    previousEnd = end;
+  }
+  parts.push(text.slice(previousEnd));
+  return blankCodeSpans(maskNonSpecRegions(parts.join("")).replaceAll("\0", " "));
+}
+
 /**
  * Reports a word a glossary row lists under Avoid where a story-tree document states it in
  * prose, and a row whose Context the glossary's `## Contexts` table does not declare. The
@@ -262,7 +317,7 @@ export async function validateGlossaryTerms(
       path.isAbsolute(fromRecords);
     if (!outsideRecords) continue;
     const relative = path.relative(root, file).split(path.sep).join("/");
-    const prose = blankCodeSpans(maskNonSpecRegions(await readFile(file, "utf8")));
+    const prose = await glossaryProse(await readFile(file, "utf8"));
     for (const hit of synonymHits(prose, synonyms, terms)) {
       issues.push(rejectedSynonym(relative, hit.line, hit.synonym, "states"));
     }
@@ -390,6 +445,8 @@ export async function validateGlossaryTestTitles(
         (call[1] === "it" || call[1] === "test") && !/\b(?:describe|each)\b/.test(call[2] ?? "");
       const close = testCase ? closingParen(masked, open) : -1;
       if (close >= 0) bodies.push([open, close]);
+      const each = eachBody(content, masked, call, open);
+      if (each) bodies.push(each);
       if (/\beach\b/.test(call[2] ?? "")) continue;
       // The mask blanks strings and comments alike, so what comes before the title is read from
       // the source, not the masked text.

@@ -65,6 +65,8 @@
     "@jackchuka/mdschema": "0.16.0",
     "fast-glob": "^3.3.2",
     "jsdom": "^29.1.1",
+    "micromark": "4.0.2",
+    "micromark-extension-gfm-table": "2.1.1",
     "yaml": "^2.5.1"
   },
   "optionalDependencies": {
