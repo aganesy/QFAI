@@ -21,6 +21,8 @@ export type CopyOptions = {
    * - They do not participate in conflict detection.
    */
   exclude?: string[];
+  /** Relative paths kept read-only even in force mode. Reachable regular files are reported as skipped. */
+  reportOnly?: readonly string[];
 };
 
 export type CopyResult = {
@@ -33,10 +35,8 @@ export type CopyResult = {
   refused: string[];
   /**
    * The skipped destinations, among those a copy without `force` found already there or saw
-   * another writer create during the copy, whose content is not known to be the template's: it
-   * differs, or the destination could not be read to compare (a file with no read permission, a
-   * FIFO, a device). A later release's template can differ from the one the project holds, and
-   * these are the files only `force` brings up to date.
+   * another writer create during the copy, whose content differs from the template or could not
+   * be compared. Also includes report-only files, whose contents are never compared.
    */
   kept: string[];
 };
@@ -78,6 +78,7 @@ export async function copyListedTemplateFiles(
   const refused: string[] = [];
   const kept: string[] = [];
   const conflicts: string[] = [];
+  const reportOnly = new Set(options.reportOnly?.map(resolveTemplateDestinationRelativePath));
 
   const excludePrefixes = (options.exclude ?? [])
     .map((p) => p.replace(/^[\\/]+/, "").replace(/[\\/]+$/, ""))
@@ -108,7 +109,7 @@ export async function copyListedTemplateFiles(
   if (!options.force && conflictPolicy === "error") {
     for (const file of files) {
       const relative = resolveTemplateDestinationRelativePath(path.relative(sourceRoot, file));
-      if (isExcludedRelative(relative)) {
+      if (isExcludedRelative(relative) || reportOnly.has(relative)) {
         continue;
       }
       const dest = path.join(destRoot, relative);
@@ -131,6 +132,22 @@ export async function copyListedTemplateFiles(
       continue;
     }
     const dest = path.join(destRoot, relative);
+    if (reportOnly.has(relative)) {
+      try {
+        if (
+          (await blockedAncestor(destRoot, dest)) === undefined &&
+          (await lstatOrUndefined(dest))?.isFile()
+        ) {
+          skipped.push(dest);
+          kept.push(dest);
+        }
+      } catch (error) {
+        if (!hasErrnoCode(error) || (error.code !== "EACCES" && error.code !== "EPERM"))
+          throw error;
+        refused.push(dest);
+      }
+      continue;
+    }
 
     // Asked before `shouldWrite`, which reads a destination it cannot reach as
     // occupied and would count it as skipped. `copyFile` follows a linked

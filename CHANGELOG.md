@@ -744,6 +744,11 @@ session-review` command still reads local transcripts only.
   installs settings for `.qfai/deliberation/` so repeated headings are allowed
   under different parents. Duplicate sibling headings still raise MD024.
 
+- **Verbose init reports existing deliberation Markdownlint settings.** If a
+  project has Markdownlint settings both in a parent directory and at
+  `.qfai/deliberation/.markdownlint.json`, `qfai init --verbose` lists the
+  deliberation file under skipped paths and keeps both files.
+
 - **The rejected-synonym check reads two more Markdown and test forms
   correctly.** A reference definition's destination, such as
   `[ref]: ../client/a.md`, is not read as prose, and a helper call inside an

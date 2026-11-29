@@ -31,6 +31,7 @@ const { reads, boundedReads, reader } = vi.hoisted(() => ({
 }));
 
 const largeTree = vi.hoisted(() => ({ directory: "", destination: "" }));
+const inspectionFault = vi.hoisted(() => ({ target: "", code: "" }));
 const LARGE_TEMPLATE_COUNT = 200_000;
 const missingDestination = Object.assign(new Error("The fixture destination is absent."), {
   code: "ENOENT",
@@ -53,6 +54,13 @@ vi.mock("node:fs/promises", async () => {
   return {
     ...actual,
     lstat: (...args: Parameters<FsPromises["lstat"]>) => {
+      if (args[0] === inspectionFault.target) {
+        return Promise.reject(
+          Object.assign(new Error("The fixture destination cannot be inspected."), {
+            code: inspectionFault.code,
+          }),
+        );
+      }
       if (
         largeTree.destination !== "" &&
         typeof args[0] === "string" &&
@@ -95,6 +103,7 @@ beforeEach(() => {
   reads.clear();
   boundedReads.length = 0;
   reader.refuses = false;
+  inspectionFault.target = "";
 });
 
 afterEach(async () => {
@@ -172,6 +181,66 @@ describe("enumerating a large template subtree", () => {
 });
 
 describe("comparing an installed template", () => {
+  it.each(["EACCES", "EPERM"])(
+    "reports %s for a read-only destination and continues copying other files",
+    async (code) => {
+      const { source, dest, destFile } = await trees("template\n", "installed\n");
+      await writeFile(path.join(source, "other.md"), "ordinary template\n");
+      inspectionFault.target = destFile;
+      inspectionFault.code = code;
+
+      const result = await copyTemplateTree(source, dest, {
+        ...plain,
+        reportOnly: ["doc.md"],
+      });
+
+      expect(result).toEqual({
+        copied: [path.join(dest, "other.md")],
+        skipped: [],
+        refused: [destFile],
+        kept: [],
+      });
+      expect(await readFile(destFile, "utf-8")).toBe("installed\n");
+    },
+  );
+
+  it("propagates unexpected I/O errors for a read-only destination", async () => {
+    const { source, dest, destFile } = await trees("template\n", "installed\n");
+    inspectionFault.target = destFile;
+    inspectionFault.code = "EIO";
+
+    await expect(
+      copyTemplateTree(source, dest, { ...plain, reportOnly: ["doc.md"] }),
+    ).rejects.toHaveProperty("code", "EIO");
+  });
+
+  it.each([false, true])(
+    "reports existing read-only destinations and keeps missing ones absent with force=%s",
+    async (force) => {
+      const { source, dest, sourceFile, destFile } = await trees("installed\n", "installed\n");
+      const missing = "missing.md";
+      await writeFile(path.join(source, missing), "missing template\n");
+      await writeFile(path.join(source, "other.md"), "ordinary template\n");
+
+      const result = await copyTemplateTree(source, dest, {
+        force,
+        dryRun: false,
+        reportOnly: ["doc.md", missing],
+      });
+
+      expect(result).toEqual({
+        copied: [path.join(dest, "other.md")],
+        skipped: [destFile],
+        refused: [],
+        kept: [destFile],
+      });
+      expect(reads.get(sourceFile) ?? 0).toBe(0);
+      expect(boundedReads).toEqual([]);
+      expect(await readFile(destFile, "utf-8")).toBe("installed\n");
+      await expect(readFile(path.join(dest, missing))).rejects.toHaveProperty("code", "ENOENT");
+    },
+  );
+
   it("reads each file once when only the line endings differ", async () => {
     const { source, dest, sourceFile, destFile } = await trees("a\nb\n", "a\r\nb\r\n");
 
