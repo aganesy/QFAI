@@ -108,7 +108,7 @@ function glossaryPath(root: string, config: QfaiConfig): string {
   return path.join(resolvePath(root, config, "specsDir"), "01_policy", "glossary.md");
 }
 
-async function readGlossary(root: string, config: QfaiConfig): Promise<Glossary | null> {
+export async function readGlossary(root: string, config: QfaiConfig): Promise<Glossary | null> {
   const absolute = glossaryPath(root, config);
   let text: string;
   try {
@@ -283,8 +283,9 @@ export async function validateGlossaryTerms(
   root: string,
   config: QfaiConfig,
   model?: StoryTreeModel,
+  loadGlossary: () => Promise<Glossary | null> = () => readGlossary(root, config),
 ): Promise<Issue[]> {
-  const glossary = await readGlossary(root, config);
+  const glossary = await loadGlossary();
   if (glossary === null) return [];
   const issues: Issue[] = [];
   for (const row of glossary.rows) {
@@ -426,8 +427,9 @@ export async function validateGlossaryTestTitles(
   root: string,
   config: QfaiConfig,
   readStoryTests: () => Promise<StoryTestScan>,
+  loadGlossary: () => Promise<Glossary | null> = () => readGlossary(root, config),
 ): Promise<Issue[]> {
-  const glossary = await readGlossary(root, config);
+  const glossary = await loadGlossary();
   const synonyms = glossary === null ? [] : synonymsOf(glossary);
   if (glossary === null || synonyms.length === 0) return [];
   const terms = termPatterns(glossary);
