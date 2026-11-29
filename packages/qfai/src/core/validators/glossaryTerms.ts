@@ -19,8 +19,8 @@ const REGISTER_FILES = new Set(["decisions.md", "open-questions.md"]);
 const TEST_EXTENSIONS = new Set([".ts", ".tsx", ".mts", ".cts", ".js", ".jsx", ".mjs", ".cjs"]);
 
 /**
- * A test-declaring call, with any modifier chain, up to its opening parenthesis. A chain holding
- * `each` is left out: its first call takes the table, and the title belongs to the second.
+ * A test-declaring call, with any modifier chain, up to its opening parenthesis. The caller
+ * handles `each` and `for` separately because their first call receives the rows.
  */
 const TEST_CALL =
   /(?<![\p{L}\p{N}_$.])(describe|it|test|suite)((?:\s*\.\s*[A-Za-z_$][\w$]*)*)\s*\(/gu;
@@ -35,9 +35,9 @@ const TABLE_CHAIN = /(?<![\w$])(?:each|for)(?![\w$])/;
 const DESCRIBE_CHAIN = /(?<![\w$])describe(?![\w$])/;
 
 /**
- * The test body of an `each` or `for` case of `it` or `test`: the call after the table, as in
- * `it.each(rows)(...)` or `it.for(rows)(...)`,
- * or, for a tagged-template table, the call the pattern stopped at. Null for anything else.
+ * The body of an `it` or `test` case using `each` or `for`. For calls such as `it.for(rows)(...)`
+ * and `test.for(rows)(...)`, the body follows the rows. With a tagged `each` table, the matched
+ * call already holds the body. Returns null when there is no complete test body.
  */
 function tableBody(
   source: string,
@@ -112,7 +112,7 @@ function glossaryPath(root: string, config: QfaiConfig): string {
   return path.join(resolvePath(root, config, "specsDir"), "01_policy", "glossary.md");
 }
 
-async function readGlossary(root: string, config: QfaiConfig): Promise<Glossary | null> {
+export async function readGlossary(root: string, config: QfaiConfig): Promise<Glossary | null> {
   const absolute = glossaryPath(root, config);
   let text: string;
   try {
@@ -287,8 +287,9 @@ export async function validateGlossaryTerms(
   root: string,
   config: QfaiConfig,
   model?: StoryTreeModel,
+  loadGlossary: () => Promise<Glossary | null> = () => readGlossary(root, config),
 ): Promise<Issue[]> {
-  const glossary = await readGlossary(root, config);
+  const glossary = await loadGlossary();
   if (glossary === null) return [];
   const issues: Issue[] = [];
   for (const row of glossary.rows) {
@@ -430,8 +431,9 @@ export async function validateGlossaryTestTitles(
   root: string,
   config: QfaiConfig,
   readStoryTests: () => Promise<StoryTestScan>,
+  loadGlossary: () => Promise<Glossary | null> = () => readGlossary(root, config),
 ): Promise<Issue[]> {
-  const glossary = await readGlossary(root, config);
+  const glossary = await loadGlossary();
   const synonyms = glossary === null ? [] : synonymsOf(glossary);
   if (glossary === null || synonyms.length === 0) return [];
   const terms = termPatterns(glossary);
@@ -461,8 +463,8 @@ export async function validateGlossaryTestTitles(
         (call[1] === "it" || call[1] === "test") && !table && !DESCRIBE_CHAIN.test(call[2] ?? "");
       const close = testCase ? closingParen(masked, open) : -1;
       if (close >= 0) bodies.push([open, close]);
-      const tableCase = tableBody(content, masked, call, open);
-      if (tableCase) bodies.push(tableCase);
+      const tableRange = tableBody(content, masked, call, open);
+      if (tableRange) bodies.push(tableRange);
       if (table) continue;
       // The mask blanks strings and comments alike, so what comes before the title is read from
       // the source, not the masked text.
