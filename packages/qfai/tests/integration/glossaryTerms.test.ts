@@ -554,9 +554,36 @@ describe("reference definitions and for tables", () => {
     await put(glossaryFile, glossary([customer]));
     await put(
       storyFile,
-      "# US-0001-0001: Sign in\n\n## User Story\nSee [the guide][ref].\n\n[ref]: ../client/a.md\n",
+      [
+        "# US-0001-0001: Sign in",
+        "",
+        "## User Story",
+        "See [the guide][ref] and [the list][item].",
+        "",
+        "[ref]: ../client/a.md",
+        "",
+        "> [quoted]: ../client/b.md",
+        "",
+        "- [item]: ../client/c.md",
+        "",
+        "The client reads it.",
+        "",
+      ].join("\n"),
     );
-    expect(await findings("sdd", "QFAI-STORY-022")).toEqual([]);
+    const found = await findings("sdd", "QFAI-STORY-022");
+    expect(found.map((item) => [item.file, item.loc?.line])).toEqual([[storyFile, 12]]);
+
+    for (const definition of [
+      "> [quoted]: ../client/b.md",
+      "- [item]: ../client/c.md",
+      "[a\\]b]: ../client/d.md",
+    ]) {
+      await put(
+        storyFile,
+        `# US-0001-0001: Sign in\n\n## User Story\nSee [the guide][a].\n\n${definition}\n`,
+      );
+      expect(await findings("sdd", "QFAI-STORY-022"), definition).toEqual([]);
+    }
   });
 
   // QFAI:EX-0001-0317-27

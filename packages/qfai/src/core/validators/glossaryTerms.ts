@@ -29,7 +29,7 @@ const TEST_CALL =
  * A modifier chain that takes a table first: `each` and Vitest's `for`. Its first call takes the
  * rows, and its test body and title belong to the call after it.
  */
-const TABLE_CHAIN = /\b(?:each|for)\b/;
+const TABLE_CHAIN = /(?<![\w$])(?:each|for)(?![\w$])/;
 
 /**
  * The test body of an `it.each` or `test.each` case: the call after the table, `it.each(rows)(...)`,
@@ -240,7 +240,9 @@ function blankCodeSpans(text: string): string {
 async function glossaryProse(markdown: string): Promise<string> {
   // CommonMark replaces literal NUL with U+FFFD. Reserve NUL to mark parsed destinations.
   const text = markdown.replaceAll("\0", "\uFFFD");
-  if (!text.includes("](") && !/^ {0,3}\[[^\]\n]+\]:/m.test(text)) {
+  // A link's text closes with `](`, and a reference definition's label with `]:` on the same
+  // line in any container, so a document holding neither needs no parse.
+  if (!text.includes("](") && !text.includes("]:")) {
     return blankCodeSpans(maskNonSpecRegions(text));
   }
 
