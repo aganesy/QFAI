@@ -734,6 +734,11 @@ session-review` command still reads local transcripts only.
 
 ### Fixed
 
+- **New projects can lint multi-stage deliberation records.** `qfai init`
+  installs Markdownlint settings for `.qfai/deliberation/` so repeated
+  headings are allowed under different parents. Duplicate sibling headings
+  still raise MD024. Init keeps an existing settings file.
+
 - **The rejected-synonym check reads two more Markdown and test forms
   correctly.** A reference definition's destination, such as
   `[ref]: ../client/a.md`, is not read as prose, and a helper call inside an
