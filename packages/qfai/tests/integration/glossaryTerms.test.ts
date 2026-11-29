@@ -547,3 +547,62 @@ describe("placeholders, link targets and each bodies", () => {
     expect(found.map((item) => [item.file, item.loc?.line])).toEqual([["tests/a.test.ts", 1]]);
   });
 });
+
+describe("reference definitions and for tables", () => {
+  // QFAI:EX-0001-0317-26
+  it("does not read a reference definition's destination as prose", async () => {
+    await put(glossaryFile, glossary([customer]));
+    await put(
+      storyFile,
+      [
+        "# US-0001-0001: Sign in",
+        "",
+        "## User Story",
+        "See [the guide][ref] and [the list][item].",
+        "",
+        "[ref]: ../client/a.md",
+        "",
+        "> [quoted]: ../client/b.md",
+        "",
+        "- [item]: ../client/c.md",
+        "",
+        "The client reads it.",
+        "",
+      ].join("\n"),
+    );
+    const found = await findings("sdd", "QFAI-STORY-022");
+    expect(found.map((item) => [item.file, item.loc?.line])).toEqual([[storyFile, 12]]);
+
+    for (const definition of [
+      "> [quoted]: ../client/b.md",
+      "- [item]: ../client/c.md",
+      "[a\\]b]: ../client/d.md",
+    ]) {
+      await put(
+        storyFile,
+        `# US-0001-0001: Sign in\n\n## User Story\nSee [the guide][a].\n\n${definition}\n`,
+      );
+      expect(await findings("sdd", "QFAI-STORY-022"), definition).toEqual([]);
+    }
+  });
+
+  // QFAI:EX-0001-0317-27
+  it("skips a helper call inside an it.for or test.for body", async () => {
+    await put(glossaryFile, glossary([customer]));
+    await put(
+      "tests/a.test.ts",
+      [
+        'it.for([1])("row %s", () => {',
+        '  test("client");',
+        "});",
+        'test.for([1])("row %s", () => {',
+        '  test("client");',
+        "});",
+        'it("client after", () => {});',
+        "",
+      ].join("\n"),
+    );
+    const found = await findings("verify", "QFAI-STORY-022");
+    expect(found.map((item) => [item.file, item.loc?.line])).toEqual([["tests/a.test.ts", 7]]);
+  });
+});
