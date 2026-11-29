@@ -453,7 +453,7 @@ export async function runInit(
     exclude: [
       "spec",
       ...STANDARD_ASSET_PATHS,
-      ...((await hasDeliberationMarkdownlintConfig(destRoot, destQfai))
+      ...((await shouldExcludeDeliberationMarkdownlintSeed(destRoot, destQfai))
         ? [DELIBERATION_MARKDOWNLINT_SEED]
         : []),
     ],
@@ -1652,11 +1652,17 @@ async function pathExists(target: string): Promise<boolean> {
 }
 
 /** A nested config can displace Markdownlint CLI2's inherited rules. */
-async function hasDeliberationMarkdownlintConfig(
+async function shouldExcludeDeliberationMarkdownlintSeed(
   destRoot: string,
   destQfai: string,
 ): Promise<boolean> {
-  const directory = path.dirname(path.join(destQfai, DELIBERATION_MARKDOWNLINT_SEED));
+  const seed = path.join(destQfai, DELIBERATION_MARKDOWNLINT_SEED);
+  if ((await blockedAncestor(destRoot, seed)) === undefined && (await safeLstat(seed))?.isFile()) {
+    // The create-only copier reports this file as skipped without writing to it.
+    return false;
+  }
+
+  const directory = path.dirname(seed);
   const seedName = path.basename(DELIBERATION_MARKDOWNLINT_SEED);
   const settings = [
     seedName,
