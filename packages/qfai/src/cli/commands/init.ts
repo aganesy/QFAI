@@ -834,7 +834,8 @@ async function mastersHoldingShippedText(rootAssets: string, destRoot: string): 
 function reportRefusedWrites(refused: readonly string[], destRoot: string): void {
   for (const dest of refused) {
     warn(
-      `WARN: ${formatReportPath(path.relative(destRoot, dest))} was not written. Check whether a directory or special entry occupies the destination, or a symbolic link or non-directory blocks a parent path.`,
+      `WARN: ${formatReportPath(path.relative(destRoot, dest))} was not written. Check whether a directory or special entry occupies the destination, or a symbolic link or non-directory blocks a parent path.` +
+        " Also check access permissions.",
     );
   }
 }
@@ -1531,8 +1532,8 @@ type ReportRun = {
 
 /**
  * The paths a `--force` dry run skips, each after its state: `identical` where the file already
- * holds what init would write, `kept` where it differs and stays as it is (a create-only file the
- * project changed, a file init merges into, or one it refused to write).
+ * holds what init would write. `kept` marks unchanged files whose contents differ or were not
+ * compared, such as a create-only file the project changed or a file init refused to write.
  */
 function listSkippedStates(relativePaths: string[], identical: ReadonlySet<string>): void {
   for (const relative of relativePaths) {

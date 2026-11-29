@@ -35,10 +35,8 @@ export type CopyResult = {
   refused: string[];
   /**
    * The skipped destinations, among those a copy without `force` found already there or saw
-   * another writer create during the copy, whose content is not known to be the template's: it
-   * differs, or the destination could not be read to compare (a file with no read permission, a
-   * FIFO, a device). A later release's template can differ from the one the project holds, and
-   * these are the files only `force` brings up to date.
+   * another writer create during the copy, whose content differs from the template or could not
+   * be compared. Also includes report-only files, whose contents are never compared.
    */
   kept: string[];
 };
@@ -102,8 +100,8 @@ export async function copyListedTemplateFiles(
   // A destination found there before the copy and one created by another writer during it are the
   // same outcome, so both are skipped and both are compared with the template.
   const skipExisting = async (file: string, dest: string): Promise<void> => {
-    if ((await compareInstalled(file, dest)) === "different") kept.push(dest);
     skipped.push(dest);
+    if ((await compareInstalled(file, dest)) === "different") kept.push(dest);
   };
 
   const conflictPolicy = options.conflictPolicy ?? "error";
@@ -140,7 +138,8 @@ export async function copyListedTemplateFiles(
           (await blockedAncestor(destRoot, dest)) === undefined &&
           (await lstatOrUndefined(dest))?.isFile()
         ) {
-          await skipExisting(file, dest);
+          skipped.push(dest);
+          kept.push(dest);
         }
       } catch (error) {
         if (!hasErrnoCode(error) || (error.code !== "EACCES" && error.code !== "EPERM"))

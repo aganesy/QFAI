@@ -217,7 +217,7 @@ describe("comparing an installed template", () => {
   it.each([false, true])(
     "reports existing read-only destinations and keeps missing ones absent with force=%s",
     async (force) => {
-      const { source, dest, destFile } = await trees("template\n", "installed\n");
+      const { source, dest, sourceFile, destFile } = await trees("installed\n", "installed\n");
       const missing = "missing.md";
       await writeFile(path.join(source, missing), "missing template\n");
       await writeFile(path.join(source, "other.md"), "ordinary template\n");
@@ -234,6 +234,8 @@ describe("comparing an installed template", () => {
         refused: [],
         kept: [destFile],
       });
+      expect(reads.get(sourceFile) ?? 0).toBe(0);
+      expect(boundedReads).toEqual([]);
       expect(await readFile(destFile, "utf-8")).toBe("installed\n");
       await expect(readFile(path.join(dest, missing))).rejects.toHaveProperty("code", "ENOENT");
     },
