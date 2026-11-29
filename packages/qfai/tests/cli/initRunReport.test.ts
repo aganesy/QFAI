@@ -159,6 +159,35 @@ describe("qfai init run report", () => {
     }
   });
 
+  it.each([false, true])(
+    "reports an existing deliberation config alongside an inherited config with force=%s",
+    async (force) => {
+      const root = await mkdtemp(path.join(os.tmpdir(), "qfai-init-report-"));
+      try {
+        const parentConfig = path.join(root, ".markdownlint-cli2.jsonc");
+        const parentContents = '{"config":{"MD013":false}}\n';
+        const records = path.join(root, ".qfai", "deliberation");
+        const deliberationConfig = path.join(records, ".markdownlint.json");
+        const deliberationContents = '{"MD024":false}\n';
+        await mkdir(records, { recursive: true });
+        await writeFile(parentConfig, parentContents, "utf-8");
+        await writeFile(deliberationConfig, deliberationContents, "utf-8");
+
+        const output = await captureStdout(() =>
+          runInit({ dir: root, force, dryRun: false, yes: true, verbose: true }),
+        );
+
+        expect(await readFile(parentConfig, "utf-8")).toBe(parentContents);
+        expect(await readFile(deliberationConfig, "utf-8")).toBe(deliberationContents);
+        expect(pathsUnder(output, "  skipped paths:")).toContain(
+          ".qfai/deliberation/.markdownlint.json",
+        );
+      } finally {
+        await rm(root, { recursive: true, force: true });
+      }
+    },
+  );
+
   // `collectTemplateFiles()` accumulates `readdir()` results, whose order no
   // filesystem guarantees, so an unsorted list makes the preview undiffable
   // against another checkout and churns snapshots with no change in content.
