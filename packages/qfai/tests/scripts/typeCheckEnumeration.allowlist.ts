@@ -132,7 +132,6 @@ export const TYPE_CHECK_UNENUMERATED: readonly string[] = [
   "tests/integration/spec0013ActivePointerSurfaceType.test.ts",
   "tests/integration/spec0015GovernanceAndHandoff.test.ts",
   "tests/integration/specAutoDiscovery.test.ts",
-  "tests/integration/specsMarkdownlintConfig.test.ts",
   "tests/integration/validators/autopilotPolicy.test.ts",
   "tests/integration/validators/handoffSchemaDrift.test.ts",
   "tests/integration/validators/skillManifestDrift.test.ts",
