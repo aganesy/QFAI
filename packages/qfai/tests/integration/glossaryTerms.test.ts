@@ -440,11 +440,21 @@ describe("placeholders, link targets and each bodies", () => {
         "See [the guide](../client/a.md).",
         "A literal ](client) notation.",
         "See [the guide](../assets/(draft)/client.md).",
+        "An escaped opening bracket \\[guide](client).",
+        "An escaped closing bracket [guide\\](client).",
+        "An invalid destination [guide](path client).",
+        "See [the",
+        "guide](client.md).",
         "",
       ].join("\n"),
     );
     const found = await findings("sdd", "QFAI-STORY-022");
-    expect(found.map((item) => [item.file, item.loc?.line])).toEqual([[storyFile, 5]]);
+    expect(found.map((item) => [item.file, item.loc?.line])).toEqual([
+      [storyFile, 5],
+      [storyFile, 7],
+      [storyFile, 8],
+      [storyFile, 9],
+    ]);
   });
 
   // QFAI:EX-0001-0317-22
