@@ -35,9 +35,9 @@ const TABLE_CHAIN = /(?<![\w$])(?:each|for)(?![\w$])/;
 const DESCRIBE_CHAIN = /(?<![\w$])describe(?![\w$])/;
 
 /**
- * The body of an `it` or `test` case using `each` or `for`. For calls such as `it.for(rows)(...)`
- * and `test.for(rows)(...)`, the body follows the rows. With a tagged `each` table, the matched
- * call already holds the body. Returns null when there is no complete test body.
+ * The body of an `it` or `test` call already matched as using `each` or `for`. For calls such
+ * as `it.for(rows)(...)` and `test.for(rows)(...)`, the body follows the rows. With a tagged
+ * `each` table, the matched call already holds the body. Returns null if the body is incomplete.
  */
 function tableBody(
   source: string,
@@ -46,7 +46,7 @@ function tableBody(
   open: number,
 ): [number, number] | null {
   if (call[1] !== "it" && call[1] !== "test") return null;
-  if (!TABLE_CHAIN.test(call[2] ?? "") || DESCRIBE_CHAIN.test(call[2] ?? "")) return null;
+  if (DESCRIBE_CHAIN.test(call[2] ?? "")) return null;
   const chainEnd = call.index + call[1].length + (call[2] ?? "").length;
   const tagged = source.charAt(skipBlank(source, chainEnd)) === "`";
   let bodyOpen = open;
@@ -465,15 +465,16 @@ export async function validateGlossaryTestTitles(
     for (const call of masked.matchAll(TEST_CALL)) {
       const open = call.index + call[0].length - 1;
       if (bodies.some(([from, to]) => from < call.index && call.index < to)) continue;
+      if (TABLE_CHAIN.test(call[2] ?? "")) {
+        const tableRange = tableBody(content, masked, call, open);
+        if (tableRange) bodies.push(tableRange);
+        continue;
+      }
       // `test.describe(...)` groups tests and is no test body; only a test case's call is one.
-      const table = TABLE_CHAIN.test(call[2] ?? "");
       const testCase =
-        (call[1] === "it" || call[1] === "test") && !table && !DESCRIBE_CHAIN.test(call[2] ?? "");
+        (call[1] === "it" || call[1] === "test") && !DESCRIBE_CHAIN.test(call[2] ?? "");
       const close = testCase ? closingParen(masked, open) : -1;
       if (close >= 0) bodies.push([open, close]);
-      const tableRange = tableBody(content, masked, call, open);
-      if (tableRange) bodies.push(tableRange);
-      if (table) continue;
       // The mask blanks strings and comments alike, so what comes before the title is read from
       // the source, not the masked text.
       const title = literalAt(content, skipBlank(content, call.index + call[0].length));

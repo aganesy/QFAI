@@ -734,6 +734,11 @@ session-review` command still reads local transcripts only.
 
 ### Fixed
 
+- When a branch has merge conflicts only in test files, the operation reports
+  the branch, its pre-merge commit, the fetched base and the conflicting paths
+  to the test owner. The report no longer asks the planner to resolve test
+  conflicts through the story-tree maintenance route.
+
 - **New projects can lint multi-stage deliberation records.** `qfai init`
   installs Markdownlint settings for `.qfai/deliberation/` so repeated
   headings are allowed under different parents. Duplicate sibling headings
