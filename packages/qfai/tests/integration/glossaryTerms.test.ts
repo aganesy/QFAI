@@ -175,8 +175,11 @@ describe("a rejected synonym in a test title", () => {
 
 describe("sharing the glossary read across checks", () => {
   it.each(["verify", "full"] as const)("reads the glossary once per %s run", async (profile) => {
-    await put(storyFile, "# US-0001-0001: Sign in\n\n## User Story\nThe client signs in.\n");
-    await put(testFile, 'it("client signs in", () => {});\n');
+    await put(
+      storyFile,
+      "# US-0001-0001: Sign in\n\n## User Story\nThe client and subscriber sign in.\n",
+    );
+    await put(testFile, 'it("client and subscriber sign in", () => {});\n');
     await put(glossaryFile, glossary([customer]));
     const readGlossary = vi.mocked(glossaryTerms.readGlossary);
     const { readGlossary: readFromDisk } = await vi.importActual<typeof glossaryTerms>(
@@ -197,7 +200,12 @@ describe("sharing the glossary read across checks", () => {
     ]);
     expect(readGlossary).toHaveBeenCalledTimes(1);
 
-    expect(await findings(profile, "QFAI-STORY-022")).toEqual([]);
+    const refreshedIssues = await findings(profile, "QFAI-STORY-022");
+    expect(refreshedIssues.map(({ file }) => file).sort()).toEqual([storyFile, testFile]);
+    expect(refreshedIssues.map(({ refs }) => refs)).toEqual([
+      ["subscriber", "customer"],
+      ["subscriber", "customer"],
+    ]);
     expect(readGlossary).toHaveBeenCalledTimes(2);
   });
 });

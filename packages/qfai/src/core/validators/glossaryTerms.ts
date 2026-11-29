@@ -74,9 +74,17 @@ function closingParen(masked: string, open: number): number {
 
 type Synonym = { word: string; term: string; pattern: RegExp };
 
-type GlossaryRow = { term: string; avoid: string; context: string };
+type GlossaryRow = {
+  readonly term: string;
+  readonly avoid: string;
+  readonly context: string;
+};
 
-type Glossary = { file: string; rows: GlossaryRow[]; contexts: Set<string> | null };
+type Glossary = {
+  readonly file: string;
+  readonly rows: readonly GlossaryRow[];
+  readonly contexts: ReadonlySet<string> | null;
+};
 
 function wordPattern(word: string, flags: string): RegExp {
   const escaped = word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+");
