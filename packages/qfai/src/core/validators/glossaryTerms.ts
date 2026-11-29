@@ -26,6 +26,12 @@ const TEST_CALL =
   /(?<![\p{L}\p{N}_$.])(describe|it|test|suite)((?:\s*\.\s*[A-Za-z_$][\w$]*)*)\s*\(/gu;
 
 /**
+ * A modifier chain that takes a table first: `each` and Vitest's `for`. Its first call takes the
+ * rows, and its test body and title belong to the call after it.
+ */
+const TABLE_CHAIN = /\b(?:each|for)\b/;
+
+/**
  * The test body of an `it.each` or `test.each` case: the call after the table, `it.each(rows)(...)`,
  * or, for a tagged-template table, the call the pattern stopped at. Null for anything else.
  */
@@ -36,7 +42,7 @@ function eachBody(
   open: number,
 ): [number, number] | null {
   if (call[1] !== "it" && call[1] !== "test") return null;
-  if (!/\beach\b/.test(call[2] ?? "") || /\bdescribe\b/.test(call[2] ?? "")) return null;
+  if (!TABLE_CHAIN.test(call[2] ?? "") || /\bdescribe\b/.test(call[2] ?? "")) return null;
   const chainEnd = call.index + call[1].length + (call[2] ?? "").length;
   const tagged = source.charAt(skipBlank(source, chainEnd)) === "`";
   let bodyOpen = open;
@@ -234,7 +240,9 @@ function blankCodeSpans(text: string): string {
 async function glossaryProse(markdown: string): Promise<string> {
   // CommonMark replaces literal NUL with U+FFFD. Reserve NUL to mark parsed destinations.
   const text = markdown.replaceAll("\0", "\uFFFD");
-  if (!text.includes("](")) return blankCodeSpans(maskNonSpecRegions(text));
+  if (!text.includes("](") && !/^ {0,3}\[[^\]\n]+\]:/m.test(text)) {
+    return blankCodeSpans(maskNonSpecRegions(text));
+  }
 
   const [{ parse, postprocess, preprocess }, { gfmTable }] = await Promise.all([
     import("micromark"),
@@ -249,7 +257,10 @@ async function glossaryProse(markdown: string): Promise<string> {
   const parts: string[] = [];
   let previousEnd = 0;
   for (const [event, token] of events) {
-    if (event !== "enter" || token.type !== "resourceDestination") continue;
+    // An inline link's destination, and a reference definition's, is a path or address, not prose.
+    const destination =
+      token.type === "resourceDestination" || token.type === "definitionDestination";
+    if (event !== "enter" || !destination) continue;
     const start = token.start.offset + bomLength;
     const end = token.end.offset + bomLength;
     parts.push(text.slice(previousEnd, start), text.slice(start, end).replace(/[^\r\n]/g, "\0"));
@@ -439,13 +450,14 @@ export async function validateGlossaryTestTitles(
       const open = call.index + call[0].length - 1;
       if (bodies.some(([from, to]) => from < call.index && call.index < to)) continue;
       // `test.describe(...)` groups tests and is no test body; only a test case's call is one.
+      const table = TABLE_CHAIN.test(call[2] ?? "");
       const testCase =
-        (call[1] === "it" || call[1] === "test") && !/\b(?:describe|each)\b/.test(call[2] ?? "");
+        (call[1] === "it" || call[1] === "test") && !table && !/\bdescribe\b/.test(call[2] ?? "");
       const close = testCase ? closingParen(masked, open) : -1;
       if (close >= 0) bodies.push([open, close]);
       const each = eachBody(content, masked, call, open);
       if (each) bodies.push(each);
-      if (/\beach\b/.test(call[2] ?? "")) continue;
+      if (table) continue;
       // The mask blanks strings and comments alike, so what comes before the title is read from
       // the source, not the masked text.
       const title = literalAt(content, skipBlank(content, call.index + call[0].length));
