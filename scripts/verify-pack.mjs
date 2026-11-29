@@ -228,6 +228,19 @@ const qfaiDir = path.join(outputDir, ".qfai");
 if (!existsSync(qfaiDir)) {
   throw new Error("init did not generate .qfai directory.");
 }
+
+const deliberationLintConfig = path.join("deliberation", ".markdownlint.json");
+const seededLintConfig = path.join(qfaiDir, deliberationLintConfig);
+if (!lstatSync(seededLintConfig, { throwIfNoEntry: false })?.isFile()) {
+  throw new Error("init from the npm tarball did not seed .qfai/deliberation/.markdownlint.json.");
+}
+const sourceLintConfig = path.join(pkgDir, "assets", "init", ".qfai", deliberationLintConfig);
+if (!readFileSync(seededLintConfig).equals(readFileSync(sourceLintConfig))) {
+  throw new Error(
+    "init seeded .qfai/deliberation/.markdownlint.json with bytes that differ from the source template.",
+  );
+}
+
 mkdirSync(path.join(outputDir, "src"), { recursive: true });
 mkdirSync(path.join(outputDir, "tests"), { recursive: true });
 // Per-directory .gitignore removed; entries now appended to root .gitignore

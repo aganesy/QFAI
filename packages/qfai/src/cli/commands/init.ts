@@ -129,6 +129,8 @@ const STANDARD_ASSET_PATHS: readonly string[] = REFRESHED_ASSISTANT_LAYERS.map(
   (layer) => `assistant/${layer}`,
 );
 
+const DELIBERATION_MARKDOWNLINT_SEED = path.join("deliberation", ".markdownlint.json");
+
 /**
  * Printed when the run wrote skill, step, agent, rule or hook files, a Codex agent profile, a
  * rule master or an agent entry point. A running agent session keeps the text it loaded at start,
@@ -448,7 +450,13 @@ export async function runInit(
     force: false,
     dryRun: options.dryRun,
     conflictPolicy: "skip",
-    exclude: ["spec", ...STANDARD_ASSET_PATHS],
+    exclude: [
+      "spec",
+      ...STANDARD_ASSET_PATHS,
+      ...((await hasDeliberationMarkdownlintConfig(destRoot, destQfai))
+        ? [DELIBERATION_MARKDOWNLINT_SEED]
+        : []),
+    ],
   });
   const storyTreeResult = oldSpecLayout
     ? {
@@ -1641,6 +1649,38 @@ async function pathExists(target: string): Promise<boolean> {
     }
     throw err;
   }
+}
+
+/** A nested config can displace Markdownlint CLI2's inherited rules. */
+async function hasDeliberationMarkdownlintConfig(
+  destRoot: string,
+  destQfai: string,
+): Promise<boolean> {
+  const directory = path.dirname(path.join(destQfai, DELIBERATION_MARKDOWNLINT_SEED));
+  const seedName = path.basename(DELIBERATION_MARKDOWNLINT_SEED);
+  const settings = [
+    seedName,
+    ".markdownlint.jsonc",
+    ".markdownlint.yaml",
+    ".markdownlint.yml",
+    ".markdownlint.cjs",
+    ".markdownlint.mjs",
+    ".markdownlint-cli2.jsonc",
+    ".markdownlint-cli2.yaml",
+    ".markdownlint-cli2.cjs",
+    ".markdownlint-cli2.mjs",
+  ];
+  for (const candidate of [destRoot, destQfai, directory]) {
+    if (candidate !== destRoot && !(await safeLstat(candidate))?.isDirectory()) break;
+    const present = await Promise.all(
+      settings
+        // The template copier already keeps a file at the exact seed path.
+        .filter((name) => candidate !== directory || name !== seedName)
+        .map((name) => pathExists(path.join(candidate, name))),
+    );
+    if (present.some(Boolean)) return true;
+  }
+  return false;
 }
 
 // ---------------------------------------------------------------------------
