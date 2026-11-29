@@ -429,13 +429,22 @@ describe("placeholders, link targets and each bodies", () => {
   });
 
   // QFAI:EX-0001-0317-21
-  it("does not read a Markdown link target as prose", async () => {
+  it("reads literal link notation and skips only actual Markdown link destinations", async () => {
     await put(glossaryFile, glossary([customer]));
     await put(
       storyFile,
-      "# US-0001-0001: Sign in\n\n## User Story\nSee [the guide](../client/a.md).\n",
+      [
+        "# US-0001-0001: Sign in",
+        "",
+        "## User Story",
+        "See [the guide](../client/a.md).",
+        "A literal ](client) notation.",
+        "See [the guide](../assets/(draft)/client.md).",
+        "",
+      ].join("\n"),
     );
-    expect(await findings("sdd", "QFAI-STORY-022")).toEqual([]);
+    const found = await findings("sdd", "QFAI-STORY-022");
+    expect(found.map((item) => [item.file, item.loc?.line])).toEqual([[storyFile, 5]]);
   });
 
   // QFAI:EX-0001-0317-22
