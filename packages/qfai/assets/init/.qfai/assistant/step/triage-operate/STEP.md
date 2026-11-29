@@ -97,10 +97,12 @@ extraction naming the artifacts that change, so the decision rules route it
 again. Change nothing to make the operation pass. List each follow-up in the
 final report, since no close step follows.
 
-When every conflicting path on a branch belongs to the `tests` artifact,
-report `needs-change` and hand the conflict to the owner of the affected tests.
-Give the branch, its pre-merge commit, the fetched base commit and the
-conflicting paths. Emit no conflict-resolution extraction for that branch.
+Apply this handoff to a single-branch operation and to each affected branch in
+a multi-branch operation. When every conflicting path on a branch belongs to
+the `tests` artifact, report `needs-change` and hand the conflict to the owner
+of the affected tests. Give the branch, its pre-merge commit, the fetched base
+commit and the conflicting paths. Emit no conflict-resolution extraction for
+that branch.
 
 For a request to take one base change into several branches, first check each
 branch with `git merge-tree --write-tree <branch> <base>`, which leaves

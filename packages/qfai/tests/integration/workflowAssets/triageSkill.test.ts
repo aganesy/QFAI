@@ -326,6 +326,16 @@ describe("a question answered without a change", () => {
     );
   });
 
+  // QFAI:EX-0001-0220-65
+  it("hands off a single branch with test-only conflicts without replanning", async () => {
+    const paragraphs = sectionOf(await step("triage-operate"), "## Procedure")
+      .split(/\r?\n[ \t]*\r?\n/)
+      .map(flat);
+    expect(paragraphs).toContain(
+      "Apply this handoff to a single-branch operation and to each affected branch in a multi-branch operation. When every conflicting path on a branch belongs to the `tests` artifact, report `needs-change` and hand the conflict to the owner of the affected tests. Give the branch, its pre-merge commit, the fetched base commit and the conflicting paths. Emit no conflict-resolution extraction for that branch.",
+    );
+  });
+
   it("limits the skill's register cleanup exception to the named operation", async () => {
     const skill = await readShipped(SKILL);
     const gate = sectionOf(skill, "### Reviewer Gate");
