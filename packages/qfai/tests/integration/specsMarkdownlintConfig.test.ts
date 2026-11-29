@@ -11,7 +11,7 @@
  * nested override, and assert zero violations.
  */
 
-import { mkdtemp, mkdir, writeFile, copyFile, rm } from "node:fs/promises";
+import { mkdtemp, mkdir, writeFile, copyFile, readFile, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 
