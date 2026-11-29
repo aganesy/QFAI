@@ -230,51 +230,95 @@ function blankCodeSpans(text: string): string {
   return text.replace(/(?<!`)(`+)(?!`)[^\n]*?(?<!`)\1(?!`)/g, (span) => " ".repeat(span.length));
 }
 
+/** Whether the character at `index` is escaped by an odd run of backslashes before it. */
+function escaped(text: string, index: number): boolean {
+  let count = 0;
+  for (let at = index - 1; at >= 0 && text.charAt(at) === "\\"; at -= 1) count += 1;
+  return count % 2 === 1;
+}
+
 /**
- * The destination of each inline Markdown link blanked: a path or address is not prose. A
- * destination opens after the `](` that closes a link's text, an earlier `[` on the line, and
- * closes at the parenthesis that balances its own, so `(draft)` inside a path stays blanked and a
- * `](` in prose that no `[` opened is read as prose.
+ * The end, exclusive, of an inline link's destination and optional title that start at `open`,
+ * the `(` after a link's text, and where the destination itself ends. Null when the text there is
+ * no valid destination, as CommonMark reads one: `<...>` on one line, or a bare destination with
+ * no space or control character and balanced parentheses, then an optional quoted title and `)`.
+ */
+function linkDestination(
+  text: string,
+  open: number,
+): { destinationEnd: number; close: number } | null {
+  let at = open + 1;
+  while (text.charAt(at) === " " || text.charAt(at) === "\t") at += 1;
+  let destinationEnd: number;
+  if (text.charAt(at) === "<") {
+    let index = at + 1;
+    while (index < text.length && text.charAt(index) !== ">") {
+      if (text.charAt(index) === "\n" || (text.charAt(index) === "<" && !escaped(text, index)))
+        return null;
+      index += 1;
+    }
+    if (index >= text.length) return null;
+    destinationEnd = index + 1;
+  } else {
+    let depth = 0;
+    let index = at;
+    for (; index < text.length; index += 1) {
+      const char = text.charAt(index);
+      if (/[\s\p{Cc}]/u.test(char)) break;
+      if (escaped(text, index)) continue;
+      if (char === "(") depth += 1;
+      else if (char === ")") {
+        if (depth === 0) break;
+        depth -= 1;
+      }
+    }
+    if (depth !== 0) return null;
+    destinationEnd = index;
+  }
+  let index = destinationEnd;
+  while (text.charAt(index) === " " || text.charAt(index) === "\t") index += 1;
+  const quote = text.charAt(index);
+  if (index > destinationEnd && (quote === '"' || quote === "'" || quote === "(")) {
+    const closing = quote === "(" ? ")" : quote;
+    index += 1;
+    while (index < text.length && !(text.charAt(index) === closing && !escaped(text, index))) {
+      index += 1;
+    }
+    if (index >= text.length) return null;
+    index += 1;
+    while (text.charAt(index) === " " || text.charAt(index) === "\t") index += 1;
+  }
+  return text.charAt(index) === ")" ? { destinationEnd, close: index } : null;
+}
+
+/**
+ * The destination of each inline Markdown link blanked: a path or address is not prose. One
+ * forward pass pairs each unescaped `]` with the unescaped `[` that opened it, across the lines of
+ * a paragraph; a `](` no `[` opened, an escaped bracket and an invalid destination are read as
+ * prose, and a link's title stays prose.
  */
 function blankLinkTargets(text: string): string {
   const out = text.split("");
-  for (let index = text.indexOf("]("); index >= 0; index = text.indexOf("](", index + 2)) {
-    if (!opensLinkText(text, index)) continue;
-    let depth = 0;
-    let close = -1;
-    for (let at = index + 1; at < text.length && text.charAt(at) !== "\n"; at += 1) {
-      const char = text.charAt(at);
-      if (char === "\\") {
-        at += 1;
-        continue;
-      }
-      if (char === "(") depth += 1;
-      else if (char === ")") {
-        depth -= 1;
-        if (depth === 0) {
-          close = at;
-          break;
-        }
-      }
+  const opens: number[] = [];
+  for (let index = 0; index < text.length; index += 1) {
+    const char = text.charAt(index);
+    if (char === "\n" && text.charAt(index + 1) === "\n") opens.length = 0;
+    if ((char !== "[" && char !== "]") || escaped(text, index)) continue;
+    if (char === "[") {
+      opens.push(index);
+      continue;
     }
-    if (close < 0) continue;
-    for (let at = index + 2; at < close; at += 1) out[at] = " ";
+    if (opens.pop() === undefined || text.charAt(index + 1) !== "(") continue;
+    const link = linkDestination(text, index + 1);
+    if (link === null) continue;
+    for (let at = index + 2; at < link.destinationEnd; at += 1) {
+      if (out[at] !== "\n") out[at] = " ";
+    }
+    // A link's text cannot hold another link, so the brackets before it close.
+    opens.length = 0;
+    index = link.close;
   }
   return out.join("");
-}
-
-/** Whether the `]` at `index` closes link text: a `[` opens it earlier on the same line. */
-function opensLinkText(text: string, index: number): boolean {
-  let depth = 0;
-  for (let at = index; at >= 0 && text.charAt(at) !== "\n"; at -= 1) {
-    const char = text.charAt(at);
-    if (char === "]") depth += 1;
-    else if (char === "[") {
-      depth -= 1;
-      if (depth === 0) return true;
-    }
-  }
-  return false;
 }
 
 /**
