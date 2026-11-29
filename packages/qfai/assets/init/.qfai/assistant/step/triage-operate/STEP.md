@@ -91,19 +91,25 @@ instruction allows creating it without the search. The report names the issue
 matched or created.
 
 An operation that needs a tracked file to change, such as a conflict outside the
-registers to resolve or a failing check to fix, stops here: report the outcome `needs-change` with an
-extraction of the request as the change it needs, naming the artifacts that
-change, so the decision rules route it again. Change nothing to make the
-operation pass. List each follow-up in the final report, since no close step
-follows.
+registers to resolve or a failing check to fix, stops here. Use the test handoff
+below when it applies. For any other change, report `needs-change` with an
+extraction naming the artifacts that change, so the decision rules route it
+again. Change nothing to make the operation pass. List each follow-up in the
+final report, since no close step follows.
+
+When every conflicting path on a branch belongs to the `tests` artifact,
+report `needs-change` and hand the conflict to the owner of the affected tests.
+Give the branch, its pre-merge commit, the fetched base commit and the
+conflicting paths. Emit no conflict-resolution extraction for that branch.
 
 For a request to take one base change into several branches, first check each
 branch with `git merge-tree --write-tree <branch> <base>`, which leaves
 refs, the index and the working tree unchanged. A branch that merges cleanly, or whose only conflicts lie in
 `decisions.md`, its pages or `open-questions.md`, is a branch update the user
 asked for: update it here as an operation, merged and pushed only as the
-instruction names. A branch with any other conflict is not an operation: report `needs-change` with
-one extraction for each such branch,
+instruction names. Use the test handoff above for a branch with only test
+conflicts. For each other conflicted branch, report `needs-change` with one
+extraction,
 `{ intent: order, qualifiers: [meaning-preserving] }` naming the artifacts of
 its conflicting paths, so the decision rules plan `resolve-conflicts` for
 each. The session runs them one after another, and a blocked run does not stop
