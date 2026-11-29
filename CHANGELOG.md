@@ -733,6 +733,10 @@ session-review` command still reads local transcripts only.
 
 ### Fixed
 
+- **The rejected-synonym check avoids false reports.** It skips Avoid
+  entries with no letters or digits, ignores Markdown link targets, and
+  skips helper calls inside parameterized test callbacks.
+
 - **`qfai catalog components --brief` no longer sends nonprinting characters
   to the terminal.** A tab in a component's line now prints as a space, and
   every other control, format or lone surrogate character, such as an escape
