@@ -1573,9 +1573,6 @@ describe("qfai-maintain", () => {
     );
     const operate = flat(await readShipped("step/triage-operate/STEP.md"));
     expect(operate).toContain(
-      "Use the test handoff below when it applies. For any other change, report `needs-change` with an extraction naming the artifacts that change",
-    );
-    expect(operate).toContain(
       "When every conflicting path on a branch belongs to the `tests` artifact, report `needs-change` and hand the conflict to the owner of the affected tests. Give the branch, its pre-merge commit, the fetched base commit and the conflicting paths. Emit no conflict-resolution extraction for that branch.",
     );
     expect(operate).toContain(

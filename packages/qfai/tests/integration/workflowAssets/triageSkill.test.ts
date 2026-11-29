@@ -311,8 +311,9 @@ describe("a question answered without a change", () => {
     const operate = await step("triage-operate");
     const procedure = flat(sectionOf(operate, "## Procedure"));
     expect(procedure).toMatch(/user's own instruction, or a project policy, names the\s*operation/);
-    expect(procedure).toMatch(
-      /needs a tracked file to change.*report the outcome `needs-change` with an extraction of the request as the change it needs, naming the artifacts that change, so the decision rules route it again/,
+    expect(procedure).toMatch(/needs a tracked file to change.*stops here\./);
+    expect(procedure).toContain(
+      "Use the test handoff below when it applies. For any other change, report `needs-change` with an extraction naming the artifacts that change, so the decision rules route it again.",
     );
     expect(procedure).toMatch(/Change nothing to make the operation pass/);
     expect(procedure).toMatch(
