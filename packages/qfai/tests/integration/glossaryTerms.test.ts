@@ -174,14 +174,23 @@ describe("a rejected synonym in a test title", () => {
 });
 
 describe("sharing the glossary read across checks", () => {
-  // QFAI:AC-0001-0317-02
-  // QFAI:AC-0001-0317-03
   it.each(["verify", "full"] as const)("reads the glossary once per %s run", async (profile) => {
-    await put(storyFile, "# US-0001-0001: Sign in\n\n## User Story\nThe client signs in.\n");
-    await put(testFile, 'it("client signs in", () => {});\n');
+    await put(
+      storyFile,
+      "# US-0001-0001: Sign in\n\n## User Story\nThe client and subscriber sign in.\n",
+    );
+    await put(testFile, 'it("client and subscriber sign in", () => {});\n');
     await put(glossaryFile, glossary([customer]));
     const readGlossary = vi.mocked(glossaryTerms.readGlossary);
+    const { readGlossary: readFromDisk } = await vi.importActual<typeof glossaryTerms>(
+      "../../src/core/validators/glossaryTerms.js",
+    );
     readGlossary.mockClear();
+    readGlossary.mockImplementationOnce(async (...args) => {
+      const snapshot = await readFromDisk(...args);
+      await put(glossaryFile, glossary([["customer", "A person who buys.", "subscriber", ""]]));
+      return snapshot;
+    });
 
     const issues = await findings(profile, "QFAI-STORY-022");
     expect(issues.map(({ file }) => file).sort()).toEqual([storyFile, testFile]);
@@ -191,8 +200,12 @@ describe("sharing the glossary read across checks", () => {
     ]);
     expect(readGlossary).toHaveBeenCalledTimes(1);
 
-    await put(glossaryFile, glossary([["customer", "A person who buys.", "subscriber", ""]]));
-    expect(await findings(profile, "QFAI-STORY-022")).toEqual([]);
+    const refreshedIssues = await findings(profile, "QFAI-STORY-022");
+    expect(refreshedIssues.map(({ file }) => file).sort()).toEqual([storyFile, testFile]);
+    expect(refreshedIssues.map(({ refs }) => refs)).toEqual([
+      ["subscriber", "customer"],
+      ["subscriber", "customer"],
+    ]);
     expect(readGlossary).toHaveBeenCalledTimes(2);
   });
 });
@@ -616,6 +629,32 @@ describe("reference definitions and for tables", () => {
     }
   });
 
+  // QFAI:EX-0001-0317-29
+  it("scans nested test titles only in a group with the exact describe modifier", async () => {
+    await put(glossaryFile, glossary([customer]));
+    await put(
+      "tests/a.test.ts",
+      [
+        'test.describe("group", () => {',
+        '  it("client grouped", () => {});',
+        "});",
+        'test.describe$("extension", () => {',
+        '  it("client nested", () => {});',
+        "});",
+        'test.$describe("extension", () => {',
+        '  it("client nested", () => {});',
+        "});",
+        'it("client outside", () => {});',
+        "",
+      ].join("\n"),
+    );
+    const found = await findings("verify", "QFAI-STORY-022");
+    expect(found.map((item) => [item.file, item.loc?.line])).toEqual([
+      ["tests/a.test.ts", 2],
+      ["tests/a.test.ts", 10],
+    ]);
+  });
+
   // QFAI:EX-0001-0317-27
   it("skips a helper call inside an it.for or test.for body", async () => {
     await put(glossaryFile, glossary([customer]));
@@ -634,5 +673,27 @@ describe("reference definitions and for tables", () => {
     );
     const found = await findings("verify", "QFAI-STORY-022");
     expect(found.map((item) => [item.file, item.loc?.line])).toEqual([["tests/a.test.ts", 7]]);
+  });
+});
+
+describe("a modifier that only contains each, for or describe", () => {
+  // QFAI:EX-0001-0317-28
+  it("is no table or describe chain, so its title is read", async () => {
+    await put(glossaryFile, glossary([customer]));
+    await put(
+      "tests/a.test.ts",
+      [
+        'it.each$("client a", () => {});',
+        'it.$for("client b", () => {});',
+        'test.describe$("client c", () => {});',
+        "",
+      ].join("\n"),
+    );
+    const found = await findings("verify", "QFAI-STORY-022");
+    expect(found.map((item) => [item.file, item.loc?.line])).toEqual([
+      ["tests/a.test.ts", 1],
+      ["tests/a.test.ts", 2],
+      ["tests/a.test.ts", 3],
+    ]);
   });
 });
