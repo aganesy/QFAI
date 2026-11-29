@@ -32,8 +32,8 @@ const TEST_CALL =
 const TABLE_CHAIN = /(?<![\w$])(?:each|for)(?![\w$])/;
 
 /**
- * The test body of an `it.each` or `test.each` case: the call after the table, `it.each(rows)(...)`,
- * or, for a tagged-template table, the call the pattern stopped at. Null for anything else.
+ * Find the test body of a call already matched as using `each` or `for`. The body follows the
+ * rows, or is in the matched call for a tagged table. Return null if no test body is complete.
  */
 function eachBody(
   source: string,
@@ -42,7 +42,7 @@ function eachBody(
   open: number,
 ): [number, number] | null {
   if (call[1] !== "it" && call[1] !== "test") return null;
-  if (!TABLE_CHAIN.test(call[2] ?? "") || /\bdescribe\b/.test(call[2] ?? "")) return null;
+  if (/\bdescribe\b/.test(call[2] ?? "")) return null;
   const chainEnd = call.index + call[1].length + (call[2] ?? "").length;
   const tagged = source.charAt(skipBlank(source, chainEnd)) === "`";
   let bodyOpen = open;
@@ -453,15 +453,16 @@ export async function validateGlossaryTestTitles(
     for (const call of masked.matchAll(TEST_CALL)) {
       const open = call.index + call[0].length - 1;
       if (bodies.some(([from, to]) => from < call.index && call.index < to)) continue;
+      if (TABLE_CHAIN.test(call[2] ?? "")) {
+        const body = eachBody(content, masked, call, open);
+        if (body) bodies.push(body);
+        continue;
+      }
       // `test.describe(...)` groups tests and is no test body; only a test case's call is one.
-      const table = TABLE_CHAIN.test(call[2] ?? "");
       const testCase =
-        (call[1] === "it" || call[1] === "test") && !table && !/\bdescribe\b/.test(call[2] ?? "");
+        (call[1] === "it" || call[1] === "test") && !/\bdescribe\b/.test(call[2] ?? "");
       const close = testCase ? closingParen(masked, open) : -1;
       if (close >= 0) bodies.push([open, close]);
-      const each = eachBody(content, masked, call, open);
-      if (each) bodies.push(each);
-      if (table) continue;
       // The mask blanks strings and comments alike, so what comes before the title is read from
       // the source, not the masked text.
       const title = literalAt(content, skipBlank(content, call.index + call[0].length));
