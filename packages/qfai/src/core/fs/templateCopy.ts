@@ -31,6 +31,7 @@ export type CopyResult = {
   /**
    * Destinations not written because an entry above them is a link or not a directory, or, under
    * `force`, because the destination itself is a directory, a FIFO, a socket or a device.
+   * Also includes report-only destinations whose inspection fails with `EACCES` or `EPERM`.
    */
   refused: string[];
   /**
