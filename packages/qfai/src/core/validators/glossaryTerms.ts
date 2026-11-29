@@ -31,6 +31,9 @@ const TEST_CALL =
  */
 const TABLE_CHAIN = /(?<![\w$])(?:each|for)(?![\w$])/;
 
+/** A modifier chain that groups tests, such as `test.describe`, whose call is no test body. */
+const DESCRIBE_CHAIN = /(?<![\w$])describe(?![\w$])/;
+
 /**
  * The body of an `it` or `test` case using `each` or `for`. For calls such as `it.for(rows)(...)`
  * and `test.for(rows)(...)`, the body follows the rows. With a tagged `each` table, the matched
@@ -43,7 +46,7 @@ function tableBody(
   open: number,
 ): [number, number] | null {
   if (call[1] !== "it" && call[1] !== "test") return null;
-  if (!TABLE_CHAIN.test(call[2] ?? "") || /\bdescribe\b/.test(call[2] ?? "")) return null;
+  if (!TABLE_CHAIN.test(call[2] ?? "") || DESCRIBE_CHAIN.test(call[2] ?? "")) return null;
   const chainEnd = call.index + call[1].length + (call[2] ?? "").length;
   const tagged = source.charAt(skipBlank(source, chainEnd)) === "`";
   let bodyOpen = open;
@@ -457,7 +460,7 @@ export async function validateGlossaryTestTitles(
       // `test.describe(...)` groups tests and is no test body; only a test case's call is one.
       const table = TABLE_CHAIN.test(call[2] ?? "");
       const testCase =
-        (call[1] === "it" || call[1] === "test") && !table && !/\bdescribe\b/.test(call[2] ?? "");
+        (call[1] === "it" || call[1] === "test") && !table && !DESCRIBE_CHAIN.test(call[2] ?? "");
       const close = testCase ? closingParen(masked, open) : -1;
       if (close >= 0) bodies.push([open, close]);
       const tableRange = tableBody(content, masked, call, open);
