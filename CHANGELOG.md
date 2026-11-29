@@ -734,6 +734,11 @@ session-review` command still reads local transcripts only.
 
 ### Fixed
 
+- **The rejected-synonym check reads two more Markdown and test forms
+  correctly.** A reference definition's destination, such as
+  `[ref]: ../client/a.md`, is not read as prose, and a helper call inside an
+  `it.for` or `test.for` body is not read as a test title.
+
 - **The rejected-synonym check avoids false reports.** It skips Avoid
   entries with no letters or digits, ignores Markdown link targets, and
   skips helper calls inside parameterized test callbacks.
