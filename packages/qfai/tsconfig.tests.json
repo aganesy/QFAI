@@ -702,6 +702,8 @@
     "tests/integration/init/agentRestartNote.test.ts",
     "tests/integration/init/entryInstallSet.test.ts",
     "tests/integration/init/entryTemplateLint.test.ts",
+    "tests/helpers/markdownlint-cli2.d.ts",
+    "tests/integration/specsMarkdownlintConfig.test.ts",
     "tests/integration/init/installCheckHook.test.ts",
     "tests/integration/init/managedGitignoreBlock.test.ts",
     "tests/integration/init/modeLine.test.ts",
