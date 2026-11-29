@@ -230,13 +230,51 @@ function blankCodeSpans(text: string): string {
   return text.replace(/(?<!`)(`+)(?!`)[^\n]*?(?<!`)\1(?!`)/g, (span) => " ".repeat(span.length));
 }
 
-/** The target of each inline Markdown link blanked: a path or address is not prose. */
+/**
+ * The destination of each inline Markdown link blanked: a path or address is not prose. A
+ * destination opens after the `](` that closes a link's text, an earlier `[` on the line, and
+ * closes at the parenthesis that balances its own, so `(draft)` inside a path stays blanked and a
+ * `](` in prose that no `[` opened is read as prose.
+ */
 function blankLinkTargets(text: string): string {
-  return text.replace(
-    /(\]\()([^)\n]*)(\))/g,
-    (_link, open: string, target: string, close: string) =>
-      `${open}${" ".repeat(target.length)}${close}`,
-  );
+  const out = text.split("");
+  for (let index = text.indexOf("]("); index >= 0; index = text.indexOf("](", index + 2)) {
+    if (!opensLinkText(text, index)) continue;
+    let depth = 0;
+    let close = -1;
+    for (let at = index + 1; at < text.length && text.charAt(at) !== "\n"; at += 1) {
+      const char = text.charAt(at);
+      if (char === "\\") {
+        at += 1;
+        continue;
+      }
+      if (char === "(") depth += 1;
+      else if (char === ")") {
+        depth -= 1;
+        if (depth === 0) {
+          close = at;
+          break;
+        }
+      }
+    }
+    if (close < 0) continue;
+    for (let at = index + 2; at < close; at += 1) out[at] = " ";
+  }
+  return out.join("");
+}
+
+/** Whether the `]` at `index` closes link text: a `[` opens it earlier on the same line. */
+function opensLinkText(text: string, index: number): boolean {
+  let depth = 0;
+  for (let at = index; at >= 0 && text.charAt(at) !== "\n"; at -= 1) {
+    const char = text.charAt(at);
+    if (char === "]") depth += 1;
+    else if (char === "[") {
+      depth -= 1;
+      if (depth === 0) return true;
+    }
+  }
+  return false;
 }
 
 /**

@@ -436,6 +436,13 @@ describe("placeholders, link targets and each bodies", () => {
       "# US-0001-0001: Sign in\n\n## User Story\nSee [the guide](../client/a.md).\n",
     );
     expect(await findings("sdd", "QFAI-STORY-022")).toEqual([]);
+
+    await put(
+      storyFile,
+      "# US-0001-0001: Sign in\n\n## User Story\nSee [guide](../assets/(draft)/client.md).\nA literal ](client) notation.\n",
+    );
+    const found = await findings("sdd", "QFAI-STORY-022");
+    expect(found.map((item) => [item.file, item.loc?.line])).toEqual([[storyFile, 5]]);
   });
 
   // QFAI:EX-0001-0317-22
