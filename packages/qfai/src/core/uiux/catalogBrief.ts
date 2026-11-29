@@ -8,6 +8,12 @@ import { parse } from "yaml";
 /** The keys a component's line leads with, before the rest in the catalogue's own order. */
 const LEADING_KEYS = ["pattern", "states", "props", "a11y"] as const;
 
+const NON_FINITE_YAML_NUMBERS = new Map([
+  [Number.POSITIVE_INFINITY, ".inf"],
+  [Number.NEGATIVE_INFINITY, "-.inf"],
+  [Number.NaN, ".nan"],
+]);
+
 /**
  * The brief's component lines for a catalogue text `readCatalog` has read. Every key of an entry
  * other than `name` and `file` is shown, so a key the catalogue gains later appears unchanged: a
@@ -22,7 +28,7 @@ export function componentBriefLines(catalogText: string, catalogPath: string): s
     // the other refuses too, and only the brief's own key and value checks refuse more. Accepted
     // because sharing one parse changes the read result every catalogue check consumes; a
     // second caller needing the mapping form lifts it.
-    parsed = parse(catalogText, { mapAsMap: true });
+    parsed = parse(catalogText, { mapAsMap: true, logLevel: "error" });
   } catch {
     return null;
   }
@@ -78,6 +84,7 @@ function printable(line: string): string {
   return line
     .replace(/\r\n|[\r\n\t\v\f\u0085\u2028\u2029]/g, " ")
     .replace(/[\p{Cc}\p{Cf}\p{Cs}]/gu, (char) => {
+      // The character class always matches a nonempty string.
       const hex = (char.codePointAt(0) ?? 0).toString(16).toUpperCase().padStart(4, "0");
       return `\\u{${hex}}`;
     });
@@ -104,7 +111,8 @@ function valueText(value: unknown): string | null {
     if (!isList && !(part instanceof Map)) {
       if (typeof part === "string") output.push(part);
       else if (part === null || typeof part === "number" || typeof part === "boolean") {
-        output.push(JSON.stringify(part));
+        const yamlNumber = typeof part === "number" ? NON_FINITE_YAML_NUMBERS.get(part) : undefined;
+        output.push(yamlNumber ?? JSON.stringify(part));
       } else return null;
       continue;
     }
