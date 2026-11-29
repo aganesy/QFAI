@@ -430,11 +430,11 @@ describe("placeholders, link targets and each bodies", () => {
 
   // QFAI:EX-0001-0317-21
   it("reads literal link notation and skips only actual Markdown link destinations", async () => {
-    await put(glossaryFile, glossary([customer]));
+    await put(glossaryFile, glossary([customer, ["marker", "A sample marker.", "z", ""]]));
     await put(
       storyFile,
       [
-        "# US-0001-0001: Sign in",
+        "\uFEFF# US-0001-0001: Sign in",
         "",
         "## User Story",
         "See [the guide](../client/a.md).",
@@ -460,8 +460,10 @@ describe("placeholders, link targets and each bodies", () => {
         "/client.md",
         '    "client title")',
         "The client stays in the next sentence.",
+        "See [the short link](./z).",
+        "Read z in the body.",
         "",
-      ].join("\n"),
+      ].join("\r\n"),
     );
     const found = await findings("sdd", "QFAI-STORY-022");
     expect(found.map((item) => [item.file, item.loc?.line])).toEqual([
@@ -473,6 +475,7 @@ describe("placeholders, link targets and each bodies", () => {
       [storyFile, 20],
       [storyFile, 25],
       [storyFile, 26],
+      [storyFile, 28],
     ]);
   });
 
