@@ -43,6 +43,8 @@ flowchart TD
 - `jsdom`
   - Gives the diagram lane a DOM to render Mermaid in, to check each diagram parses.
   - Parses the HTML, Vue and Svelte UI source the plain-text check reads.
+- `micromark` and `micromark-extension-gfm-table`
+  - Locate inline link destinations in spec prose and GFM tables for the glossary check.
 - `typescript`
   - Optional and the adopter's own: qfai does not install it.
   - Parses the `.tsx` and `.jsx` UI source the plain-text check reads. It is resolved from the project root and loaded only when such a file is selected, so it runs code from the adopter's `node_modules`.

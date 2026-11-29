@@ -246,6 +246,12 @@ importers:
       jsdom:
         specifier: ^29.1.1
         version: 29.1.1
+      micromark:
+        specifier: 4.0.2
+        version: 4.0.2(supports-color@7.2.0)
+      micromark-extension-gfm-table:
+        specifier: 2.1.1
+        version: 2.1.1
       yaml:
         specifier: ^2.5.1
         version: 2.9.1

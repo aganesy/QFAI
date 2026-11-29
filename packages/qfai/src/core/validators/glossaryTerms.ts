@@ -230,95 +230,33 @@ function blankCodeSpans(text: string): string {
   return text.replace(/(?<!`)(`+)(?!`)[^\n]*?(?<!`)\1(?!`)/g, (span) => " ".repeat(span.length));
 }
 
-/** Whether the character at `index` is escaped by an odd run of backslashes before it. */
-function escaped(text: string, index: number): boolean {
-  let count = 0;
-  for (let at = index - 1; at >= 0 && text.charAt(at) === "\\"; at -= 1) count += 1;
-  return count % 2 === 1;
-}
+/** Keep destination-only lines nonblank until the spec block mask has classified them. */
+async function glossaryProse(markdown: string): Promise<string> {
+  // CommonMark replaces literal NUL with U+FFFD. Reserve NUL to mark parsed destinations.
+  const text = markdown.replaceAll("\0", "\uFFFD");
+  if (!text.includes("](")) return blankCodeSpans(maskNonSpecRegions(text));
 
-/**
- * The end, exclusive, of an inline link's destination and optional title that start at `open`,
- * the `(` after a link's text, and where the destination itself ends. Null when the text there is
- * no valid destination, as CommonMark reads one: `<...>` on one line, or a bare destination with
- * no space or control character and balanced parentheses, then an optional quoted title and `)`.
- */
-function linkDestination(
-  text: string,
-  open: number,
-): { destinationEnd: number; close: number } | null {
-  let at = open + 1;
-  while (text.charAt(at) === " " || text.charAt(at) === "\t") at += 1;
-  let destinationEnd: number;
-  if (text.charAt(at) === "<") {
-    let index = at + 1;
-    while (index < text.length && text.charAt(index) !== ">") {
-      if (text.charAt(index) === "\n" || (text.charAt(index) === "<" && !escaped(text, index)))
-        return null;
-      index += 1;
-    }
-    if (index >= text.length) return null;
-    destinationEnd = index + 1;
-  } else {
-    let depth = 0;
-    let index = at;
-    for (; index < text.length; index += 1) {
-      const char = text.charAt(index);
-      if (/[\s\p{Cc}]/u.test(char)) break;
-      if (escaped(text, index)) continue;
-      if (char === "(") depth += 1;
-      else if (char === ")") {
-        if (depth === 0) break;
-        depth -= 1;
-      }
-    }
-    if (depth !== 0) return null;
-    destinationEnd = index;
+  const [{ parse, postprocess, preprocess }, { gfmTable }] = await Promise.all([
+    import("micromark"),
+    import("micromark-extension-gfm-table"),
+  ]);
+  const events = postprocess(
+    parse({ extensions: [gfmTable()] })
+      .document()
+      .write(preprocess()(text, undefined, true)),
+  );
+  const bomLength = text.startsWith("\uFEFF") ? 1 : 0;
+  const parts: string[] = [];
+  let previousEnd = 0;
+  for (const [event, token] of events) {
+    if (event !== "enter" || token.type !== "resourceDestination") continue;
+    const start = token.start.offset + bomLength;
+    const end = token.end.offset + bomLength;
+    parts.push(text.slice(previousEnd, start), text.slice(start, end).replace(/[^\r\n]/g, "\0"));
+    previousEnd = end;
   }
-  let index = destinationEnd;
-  while (text.charAt(index) === " " || text.charAt(index) === "\t") index += 1;
-  const quote = text.charAt(index);
-  if (index > destinationEnd && (quote === '"' || quote === "'" || quote === "(")) {
-    const closing = quote === "(" ? ")" : quote;
-    index += 1;
-    while (index < text.length && !(text.charAt(index) === closing && !escaped(text, index))) {
-      index += 1;
-    }
-    if (index >= text.length) return null;
-    index += 1;
-    while (text.charAt(index) === " " || text.charAt(index) === "\t") index += 1;
-  }
-  return text.charAt(index) === ")" ? { destinationEnd, close: index } : null;
-}
-
-/**
- * The destination of each inline Markdown link blanked: a path or address is not prose. One
- * forward pass pairs each unescaped `]` with the unescaped `[` that opened it, across the lines of
- * a paragraph; a `](` no `[` opened, an escaped bracket and an invalid destination are read as
- * prose, and a link's title stays prose.
- */
-function blankLinkTargets(text: string): string {
-  const out = text.split("");
-  const opens: number[] = [];
-  for (let index = 0; index < text.length; index += 1) {
-    const char = text.charAt(index);
-    if (char === "\n" && text.charAt(index + 1) === "\n") opens.length = 0;
-    if ((char !== "[" && char !== "]") || escaped(text, index)) continue;
-    if (char === "[") {
-      opens.push(index);
-      continue;
-    }
-    if (opens.pop() === undefined || text.charAt(index + 1) !== "(") continue;
-    const link = linkDestination(text, index + 1);
-    if (link === null) continue;
-    for (let at = index + 2; at < link.destinationEnd; at += 1) {
-      if (out[at] !== "\n") out[at] = " ";
-    }
-    // A link's text cannot hold another link, so the brackets before it close.
-    opens.length = 0;
-    index = link.close;
-  }
-  return out.join("");
+  parts.push(text.slice(previousEnd));
+  return blankCodeSpans(maskNonSpecRegions(parts.join("")).replaceAll("\0", " "));
 }
 
 /**
@@ -378,9 +316,7 @@ export async function validateGlossaryTerms(
       path.isAbsolute(fromRecords);
     if (!outsideRecords) continue;
     const relative = path.relative(root, file).split(path.sep).join("/");
-    const prose = blankLinkTargets(
-      blankCodeSpans(maskNonSpecRegions(await readFile(file, "utf8"))),
-    );
+    const prose = await glossaryProse(await readFile(file, "utf8"));
     for (const hit of synonymHits(prose, synonyms, terms)) {
       issues.push(rejectedSynonym(relative, hit.line, hit.synonym, "states"));
     }
