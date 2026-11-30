@@ -662,6 +662,12 @@ session-review` command still reads local transcripts only.
   0.15.7 to 0.16.0. Both versions declare the same `postinstall` script, which
   downloads the checker's platform binary.
 
+- **QFAI depends on `micromark` 4.0.3 and `micromark-extension-gfm-table`
+  2.1.1.** The glossary check that `qfai validate` runs uses them to find link
+  destinations in specification prose and GFM tables. Both are new runtime
+  dependencies, pinned to exact versions; neither was a dependency of 2.5.0.
+  Neither declares an install script.
+
 - **UI research and design close gaps a redesign exposed.**
   - The product-surface reviewer also checks built screens against the
     _Components_, _Layout and composition_ and _Displacement_ anti-patterns,
