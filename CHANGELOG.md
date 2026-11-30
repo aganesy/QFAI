@@ -4,6 +4,8 @@ This changelog follows Keep a Changelog and Semantic Versioning.
 
 ## [Unreleased]
 
+## [2.6.0] - 2026-11-30
+
 ### Added
 
 - **A domain-language step settles the request's terms before the interview
