@@ -176,19 +176,19 @@ function incompleteSources(register: Register): Issue[] {
       source.type === "primary" || source.type === "secondary"
         ? ["locator", "observed"]
         : ["url", "published"];
-    const required = source.package === undefined ? located : [...located, "version"];
+    const required = presentField(source.package, false) ? [...located, "version"] : located;
     for (const field of required) {
       if (presentField(source[field], DATE_FIELDS.has(field))) continue;
       issues.push(
         issue(
           "QFAI-URES-003",
-          `The UI research register source \`${source.id}\` has no \`${field}\`.`,
+          `The UI research register source \`${source.id}\` has no \`${field}\` written as a string.`,
           "warning",
           FILE,
           RULE,
           undefined,
           "canonical",
-          "Record where the source is and when it is from: `url` and `published` for a published page, `locator` and `observed` for primary or secondary evidence, each date as YYYY-MM-DD, and the `version` of a `package` it records.",
+          "Record where the source is and when it is from: `url` and `published` for a published page, `locator` and `observed` for primary or secondary evidence, each date as YYYY-MM-DD, and the `version` of a `package` it records, each a quoted string where YAML would read a number.",
         ),
       );
     }

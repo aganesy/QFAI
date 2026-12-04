@@ -123,8 +123,8 @@ Then read the UI research register, `.qfai/catalog/ui-research.yaml`, as
 gap whose screen type or component is the `subject` of an entry is covered by
 that entry while each of its cited sources that records a `package` matches
 the version the project pins in its breaking part, as the protocol's Version
-Rule reads it. An entry with a source that
-no longer matches covers nothing, and its subject stays a gap.
+Rule reads it. An entry with a source that no longer matches, or whose
+package the project pins nowhere, covers nothing, and its subject stays a gap.
 
 With one gap or more, run `.qfai/assistant/rule/research-first-protocol.md`
 before the session, scoped to UI and to the gaps alone: it researches no

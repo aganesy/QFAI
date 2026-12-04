@@ -157,7 +157,7 @@ describe("qfai-prototyping in a workflow run", () => {
 
   // QFAI:AC-0001-0204-06
   // QFAI:EX-0001-0204-07
-  it("builds and reviews each lineage from the UI research the grill applied for it", async () => {
+  it("passes no UI research when no gap-check line names a register entry", async () => {
     const findings = await section(LOOP_STEP, "## UI research findings");
     expect(findings).toContain(
       "The loop passes on the `finding` of each finding whose `action` is `adopt`, and nothing else from the entry. A `reject` or `defer` finding, such as one that contradicts root `DESIGN.md` or one nobody verified, reaches neither role, even where it shares a source with an adopted one.",
@@ -208,7 +208,7 @@ describe("the UI research register in the shipped guidance", () => {
       "is covered by that entry while each of its cited sources that records a `package` matches the version the project pins in its breaking part, as the protocol's Version Rule reads it.",
     );
     expect(grill).toContain(
-      "An entry with a source that no longer matches covers nothing, and its subject stays a gap.",
+      "An entry with a source that no longer matches, or whose package the project pins nowhere, covers nothing, and its subject stays a gap.",
     );
     const register = await section(PROTOCOL, "## UI research register");
     expect(register).toContain("as the [Version Rule](#version-rule) reads it");
@@ -322,7 +322,24 @@ describe("the UI research register in the shipped guidance", () => {
   it("writes a rejected typography finding as a Don't point and rejected or deferred UI findings to the register", async () => {
     expect(flat(await readShipped(DESIGN_STEP))).toContain("its **Do** and **Don't**");
     const write = await section(DESIGN_STEP, "## Write the register entries");
-    expect(write).toContain("a UI research brief, which may also be deferred");
-    expect(write).toContain("with its `action` and the sources the record gives for it");
+    expect(write).toContain(
+      "the findings of a visual reference survey, which are adopted or rejected, or of a UI research brief, which may also be deferred",
+    );
+    expect(write).toContain(
+      "a section-pattern finding under the screen type it serves, with its `action` and the sources the record gives for it",
+    );
+    expect(write).toContain(
+      "Colour, typography and motion findings, which only the survey records, are points of `DESIGN.md` only.",
+    );
+  });
+
+  // QFAI:EX-0001-0319-18
+  it("writes the register entries even when DESIGN.md needs no change", async () => {
+    expect(await section(DESIGN_STEP, "## Passes when")).toContain(
+      "and the record holds no survey or brief finding outside colour, typography and motion that the UI research register does not already hold as written.",
+    );
+    expect(await section(DESIGN_STEP, "## Write the register entries")).toContain(
+      "These entries are written even when `DESIGN.md` needs no change.",
+    );
   });
 });

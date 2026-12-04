@@ -95,7 +95,8 @@ under the screen type it serves, with its `action` and the sources the record
 gives for it, replacing an earlier entry with the same `subject`. Colour,
 typography and motion findings, which only the survey records, are points of
 `DESIGN.md` only. A record with none of these findings writes no entry, and a UI
-contract gains no part for any of them.
+contract gains no part for any of them. These entries are written even when
+`DESIGN.md` needs no change.
 
 ## Check before building
 
@@ -120,7 +121,10 @@ Read first: the flow's surface set, as § When it applies reads it, and root
 `DESIGN.md`. The step passes when the flow is not on a visual prototyping surface, or when root
 `DESIGN.md` exists, is not the unreplaced sample, and parses and validates with
 no issue and shows no listed pattern that the recorded direction does not ask
-for. The pass names the surface set and the validation result.
+for, and the record holds no survey or brief finding outside colour,
+typography and motion that the UI research register does not already hold as
+written. The pass names the surface set, the validation result and the register
+check.
 
 ## Writes
 

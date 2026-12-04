@@ -521,6 +521,31 @@ describe("qfai validate warns about a register that later runs cannot rely on", 
     expect(found[0]?.message).toContain("observed");
   });
 
+  it("raises one shape warning naming a register it could not read", async () => {
+    const root = await registerProject(null);
+    await mkdir(path.join(root, ...REGISTER.split("/")), { recursive: true });
+    const found = await ures(root);
+    expect(found.map((item) => item.code)).toEqual(["QFAI-URES-001"]);
+    expect(found[0]?.message).toContain("could not be read");
+  });
+
+  it("asks no version of a source whose package is empty, and names a version YAML reads as a number", async () => {
+    const empty = await ures(
+      await registerProject(
+        VALID.replace("package: react-day-picker", 'package: ""').replace(
+          "    version: 9.4.2\n",
+          "",
+        ),
+      ),
+    );
+    expect(empty).toEqual([]);
+    const numeric = await ures(
+      await registerProject(VALID.replace("version: 9.4.2", "version: 10")),
+    );
+    expect(numeric.map((item) => item.code)).toEqual(["QFAI-URES-003"]);
+    expect(numeric[0]?.message).toContain("written as a string");
+  });
+
   // QFAI:EX-0001-0319-10
   it("raises nothing for a project with no register", async () => {
     expect(await ures(await registerProject(null))).toEqual([]);

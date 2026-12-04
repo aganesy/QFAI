@@ -36,7 +36,7 @@ Feature: Keep UI research in a register that later prototype runs reuse
   # AC-0001-0319-05
   Scenario: Findings a discussion recorded reach the register or DESIGN.md
     Given a discussion whose record holds the findings its visual reference survey or UI research brief adopted, rejected or deferred
-    When the specification stage writes root DESIGN.md from the run's record
+    When the specification stage runs common-design-md on the run's record, whether or not root DESIGN.md changes
     Then each colour, typography and motion survey finding is a point of DESIGN.md
     And each section-pattern, component and accessibility finding and each brief finding is written, with its action, to the register entry of its subject
 
