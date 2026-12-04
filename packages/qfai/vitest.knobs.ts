@@ -51,32 +51,33 @@ export const CONCURRENCY_ENV = "QFAI_TEST_MAX_CONCURRENCY";
  *
  * ## Applied worker measurement
  *
- * Largest project: `integration` (2602 tests), collected across every runner
- * project with `vitest list --json`. Test files: 246, including one existing
+ * Largest project: `integration` (3665 tests), collected across every runner
+ * project with `vitest list --json`. Test files: 295, including one existing
  * Windows platform skip. Available logical CPUs: 6 (Intel Core i5-9500).
  * Windows, Node v24.18.0; within-file concurrency six; isolated forks.
  *
  * One full integration run per setting on the same source tree. Command:
  * `QFAI_TEST_MAX_WORKERS=<n> QFAI_TEST_MAX_CONCURRENCY=6 pnpm -C packages/qfai
  * exec vitest run --project integration --maxWorkers=<n> --maxConcurrency=6`.
- * Measurements taken on 2026-10-14; wall duration includes runner startup.
+ * Measurements taken on 2026-12-04; wall duration includes runner startup.
  *
  * | workers | duration | vs fastest |
  * | ------- | -------- | ---------- |
- * | 4 | 905.11s | 0.00% |
- * | 6 | 939.38s | 3.79% |
+ * | 4 | 978.54s | 0.00% |
+ * | 6 | 1041.85s | 6.47% |
  *
  * adopted: 6
  *
  * The applied default is the starting value ten capped at six available CPUs.
  * Reason for not adopting the fastest: the existing hardware cap determines
  * the applied default, and its measured overhead is within ten percent.
- * Ten workers took 954.09s but failed the sixty-repository fixture's unchanged
- * 300-second timeout: 2,600 passed, one failed, one existing skip. That failed
- * run is retained and excluded from eligible successful timings. The passing
- * runs each contain 2,601 passed cases and the same existing skip. Oversubscribed
- * filesystem contention is supported by the paired outcome; individual CPU,
- * memory and disk contributions were not independently measured.
+ * Both runs report 3,687 passed, nine skipped and one failed of 3,697 executed
+ * cases. The one failure is the same in both: the full-validation profiling case
+ * cannot `stat` a directory symbolic link under `.claude/skills/` in the measured
+ * Windows worktree (EPERM), which is a property of that checkout rather than of
+ * the worker setting. The executed count exceeds the listed count because some
+ * files generate cases at run time. CPU, memory and disk contributions to the
+ * difference were not independently measured.
  */
 export const DECLARED_START = 10;
 
