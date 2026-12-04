@@ -35,8 +35,10 @@ In an ordinary prototyping run, every file the loop writes stays under
 handoff. A `restyle` loop writes those same files and, outside
 `.qfai/prototype/`, edits only the project's stylesheet and motion entry
 points: the repository paths its `final/handoff.json` lists under
-`entryPoints.stylesheet` and `entryPoints.motion`. No `qfai` command writes any
-of these files. A command reads the handoff record
+`entryPoints.stylesheet` and `entryPoints.motion`. Beside the loop,
+`prototyping-grill` writes what its UI research found to the UI research
+register, `.qfai/catalog/ui-research.yaml`, which later runs reuse. No `qfai`
+command writes any of these files. A command reads the handoff record
 `.qfai/prototype/final/handoff.json`, which
 `npx qfai validate --profile saas-package` checks against the CLI-HANDOFF schema, and the plain text of the
 current `index.html` pages, which `npx qfai validate` checks.

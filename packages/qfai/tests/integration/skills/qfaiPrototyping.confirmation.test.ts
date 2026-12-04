@@ -299,12 +299,19 @@ describe.each(TREES)("%s", (tree) => {
     );
     expect(skill).not.toContain("Every file the loop writes stays under");
     expect(skill).toContain(
+      "Beside the loop, `prototyping-grill` writes what its UI research found to the UI research register, `.qfai/catalog/ui-research.yaml`, which later runs reuse.",
+    );
+    expect(skill).toContain(
       "No `qfai` command writes any of these files. A command reads the handoff record `.qfai/prototype/final/handoff.json`, which `npx qfai validate --profile saas-package` checks against the CLI-HANDOFF schema, and the plain text of the current `index.html` pages, which `npx qfai validate` checks.",
     );
 
     for (const step of ["prototyping-grill", "prototyping-loop", "prototyping-handoff"]) {
       const writes = section(await read(tree, `step/${step}/STEP.md`), "Writes");
       for (const target of writes.matchAll(/`(\.qfai\/[^`]+)`/g)) {
+        // The grill's research outlives the run in the UI research register, the one file a
+        // prototyping step keeps outside the prototype folder.
+        if (step === "prototyping-grill" && target[1] === ".qfai/catalog/ui-research.yaml")
+          continue;
         expect(target[1], `${step} writes outside the prototype folder`).toMatch(
           /^\.qfai\/prototype\//,
         );
