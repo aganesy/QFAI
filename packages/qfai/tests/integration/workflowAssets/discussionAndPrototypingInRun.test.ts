@@ -112,24 +112,24 @@ describe("qfai-prototyping in a workflow run", () => {
       "A row that reads `none` or still holds its template placeholder, or a missing `components.yaml`, covers nothing.",
     );
     expect(text).toContain(
-      "With one gap or more, run `.qfai/assistant/rule/research-first-protocol.md` before the session, scoped to UI and to the gaps alone: it researches no screen type and no component the project already covers.",
+      "With one gap or more, run `.qfai/assistant/rule/research-first-protocol.md` before the session, scoped to UI and to the gaps alone: it researches no screen type and no component the project or the register already covers.",
     );
     expect(text).toContain(
-      "records the check as one line per screen the run adds: `<ui-contract-id>/<screen>`, its type, and the entry or component that covers it or the gap.",
+      "records the check as one line per screen the run adds: `<ui-contract-id>/<screen>`, its type, and the pattern entry, component or register entry that covers each part, or the gap.",
     );
     const procedure = await section(PROTOTYPING_SCOPE_STEP, "## Procedure");
     expect(procedure.indexOf("Run the gap check")).toBeLessThan(
       procedure.indexOf("Run the session."),
     );
     expect(await section(PROTOTYPING_SCOPE_STEP, "## Writes")).toContain(
-      "the gap check and, when it finds a gap, the `research_summary` of",
+      "the gap check and, when it finds a gap, the `research_summary` and the `ui_research_brief` of",
     );
     expect(await section(PROTOTYPING_SCOPE_STEP, "## Gate")).toContain(
-      "the stage report holds the gap check (or says the run adds no screen, as a `restyle` loop does), with a `research_summary` when it found a gap.",
+      "the stage report holds the gap check (or says the run adds no screen, as a `restyle` loop does), with a `research_summary` and a `ui_research_brief` when it found a gap, and the register holds an entry for each researched subject.",
     );
     const trigger = await section("rule/research-first-protocol.md", "## Trigger");
     expect(trigger).toContain(
-      "`prototyping-grill` also triggers it, scoped to UI, when a run adds a screen whose type the project's pattern references do not cover, or that needs a component the project's component catalogues do not list.",
+      "`prototyping-grill` also triggers it, scoped to UI, when a run adds a screen whose type the project's pattern references do not cover, or that needs a component the project's component catalogues do not list, and no entry of the [UI research register](#ui-research-register) covers it.",
     );
     expect(trigger).toContain("the visual reference survey does not apply");
   });
@@ -152,28 +152,28 @@ describe("qfai-prototyping in a workflow run", () => {
   it("builds and reviews each lineage from the UI research the grill applied for it", async () => {
     const findings = await section(LOOP_STEP, "## UI research findings");
     expect(findings).toContain(
-      "The loop passes on the `finding` of each `reflection` entry whose `action` is `apply`, and nothing else from the summary. A `reject` or `defer` entry, such as a finding that contradicts root `DESIGN.md` or one nobody verified, reaches neither role, even where it shares a source with an applied one.",
+      "The loop passes on the `finding` of each finding whose `action` is `adopt`, and nothing else from the entry. A `reject` or `defer` finding, such as one that contradicts root `DESIGN.md` or one nobody verified, reaches neither role, even where it shares a source with an adopted one.",
     );
     expect(findings).toContain(
-      "only the findings that name a gap its own line names; a screen whose line names no gap gets none.",
+      "only the findings of the entries its own line names; a screen whose line names no entry gets none.",
     );
     expect(findings).toContain(
       "The generator builds to those findings, and the reviewer receives the same findings.",
     );
     expect(findings).toContain(
-      "With no gap, and in a `restyle` loop, which adds no screen, there is no summary and the loop reads none.",
+      "With no entry named, and in a `restyle` loop, which adds no screen, the loop reads no register.",
     );
     expect(await section(LOOP_STEP, "## Reads")).toContain(
-      "The UI research `prototyping-grill` recorded in this run's stage report",
+      "The UI research register entries the gap-check lines of `prototyping-grill` name",
     );
     expect(await section(LOOP_STEP, "## Procedure")).toContain(
-      "the [UI research findings](#ui-research-findings) when the grill recorded any",
+      "the [UI research findings](#ui-research-findings) when a gap-check line names a register entry",
     );
     expect(await section(LOOP_STEP, "## Evaluator Inputs")).toContain(
-      "The applied findings of the [UI research findings](#ui-research-findings) for this lineage",
+      "The adopted findings of the [UI research findings](#ui-research-findings) for this lineage",
     );
     expect(await section(GENERATOR_PROMPT, "## Read order")).toContain(
-      "UI research, only when the session agent passes it: the findings the grill applied for this lineage's screen type or components",
+      "UI research, only when the session agent passes it: the adopted findings of the UI research register entries for this lineage's screen type or components",
     );
     const reviewer = await section(REVIEWER_PROMPT, "## Inputs");
     expect(reviewer).toContain(
@@ -184,7 +184,7 @@ describe("qfai-prototyping in a workflow run", () => {
       "That rule chooses among the grilling rows; the UI research below is a separate reference, for its own parts.",
     );
     expect(await section(PROTOTYPING_SCOPE_STEP, UI_RESEARCH)).toContain(
-      "Each `reflection` entry's `finding` names each gap it answers, the screen type or the component as the check's line names it",
+      "A researched gap's line names the register entry the research wrote.",
     );
   });
 });

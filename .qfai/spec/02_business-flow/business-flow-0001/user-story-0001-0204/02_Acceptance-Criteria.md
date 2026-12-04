@@ -34,10 +34,9 @@ Feature: Settle one visual decision as a stage of a route
     And it runs no research when they cover every added screen
 
   # AC-0001-0204-06
-  Scenario: The prototype loop builds and reviews from the UI research the grill recorded
-    Given a prototype stage whose grill recorded a research summary for screen types or components the project does not cover
+  Scenario: The prototype loop reads no UI research when no gap-check line names a register entry
+    Given a prototype stage whose gap-check lines name no UI research register entry, or a restyle loop
     When qfai-prototyping runs its loop
-    Then the generator of each lineage reads the findings the grill applied for that lineage's gaps
-    And the reviewer receives the same entries
-    And a finding the grill rejected or deferred reaches neither
+    Then the loop reads no register
+    And neither the generator nor the reviewer of any lineage receives a UI research finding
 ```

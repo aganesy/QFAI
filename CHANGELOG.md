@@ -4,6 +4,25 @@ This changelog follows Keep a Changelog and Semantic Versioning.
 
 ## [Unreleased]
 
+### Added
+
+- **Prototype runs keep their UI research in a register and reuse it.**
+  `.qfai/catalog/ui-research.yaml` holds, for each screen type or component,
+  the findings a run adopted, rejected and deferred, with their sources.
+  `prototyping-grill` reads it before researching: an entry covers a gap while
+  each versioned source it cites matches the version the project pins, and a
+  stale entry is researched again. For each gap left it fills the pattern,
+  accessibility, catalogue and domain-analogues axes of the UI research brief,
+  then writes what it found to the register. `prototyping-loop` passes each
+  lineage the adopted findings of the entries its gap-check line names. In
+  the specification stage, `common-design-md` copies the section-pattern,
+  component and accessibility findings of a discussion's visual reference
+  survey and UI research brief into the register; they no longer land in a
+  UI contract. `qfai validate` warns about a register without the register's
+  shape (`QFAI-URES-001`), a finding citing a source the register does not
+  hold (`QFAI-URES-002`), and a source missing its location, its date or the
+  version of the package it records (`QFAI-URES-003`).
+
 ## [2.6.0] - 2026-11-30
 
 ### Added

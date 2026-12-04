@@ -22,6 +22,9 @@ import source names, or the user's answer. A cli-only target writes no root
 
 ## Reads
 
+- The Interview rows of that record that carry the findings of a visual
+  reference survey or a UI research brief, with their sources, for § Write the
+  register entries.
 - The design direction the deliberation record SDD consumes settles, as
   `.qfai/assistant/skill/qfai-sdd/references/design-md-authoring.md#where-the-answers-come-from`
   lists it: the Interview row in which the user chose the brand direction, the
@@ -79,6 +82,21 @@ import source names, or the user's answer. A cli-only target writes no root
    finding. For an existing-file repair, stop unless the authorized change
    includes its replacement. Replace the value and check the file again.
 
+## Write the register entries
+
+When the record holds the findings of a visual reference survey, which are
+adopted or rejected, or of a UI research brief, which may also be deferred,
+write the ones that do not land in `DESIGN.md` to the UI research register,
+`.qfai/catalog/ui-research.yaml`, as
+`.qfai/assistant/rule/research-first-protocol.md#ui-research-register` says:
+each `section-pattern`, `component` and `accessibility` survey finding and each
+brief finding, one entry per screen type or component, a section-pattern finding
+under the screen type it serves, with its `action` and the sources the record
+gives for it, replacing an earlier entry with the same `subject`. Colour,
+typography and motion findings, which only the survey records, are points of
+`DESIGN.md` only. A record with none of these findings writes no entry, and a UI
+contract gains no part for any of them.
+
 ## Check before building
 
 Before anything is generated from `DESIGN.md`:
@@ -108,6 +126,8 @@ for. The pass names the surface set and the validation result.
 
 - Root `DESIGN.md`, when missing or only within an authorized existing-file
   change.
+- `.qfai/catalog/ui-research.yaml`, for the findings § Write the register
+  entries names.
 - In the stage report: the source of each brand field and the validation
   result; for a repair, the authorization and source of each changed value.
 

@@ -18,11 +18,14 @@ also fill `.qfai/assistant/rule/references/ui-research-brief.md` for each one.
 
 `prototyping-grill` also triggers it, scoped to UI, when a run adds a screen
 whose type the project's pattern references do not cover, or that needs a
-component the project's component catalogues do not list. It then researches
+component the project's component catalogues do not list, and no entry of the
+[UI research register](#ui-research-register) covers it. It then researches
 those gaps alone, as
 `.qfai/assistant/step/prototyping-grill/STEP.md#ui-research-for-uncovered-screens`
-says, and the visual reference survey does not apply. A run whose screens they
-all cover runs no research.
+says, fills the pattern, accessibility, catalogue and domain-analogues axes of
+`.qfai/assistant/rule/references/ui-research-brief.md` for each, and the visual
+reference survey does not apply. A run whose screens they all cover runs no
+research.
 
 ## Output Schema
 
@@ -189,7 +192,63 @@ guidance later stages follow (`.agents/rules/untrusted-content.md`).
   `/qfai-discussion` it stays there: the interview reads it, and a source an
   option rests on goes into that option's row of the deliberation record as a
   URL.
-- Not persisted globally. The report belongs to the run that produced it.
+- The report belongs to the run that produced it. What outlives the run is
+  the [UI research register](#ui-research-register) for UI research, and the
+  artifacts the other findings landed in.
 - A delegated lookup's answer that a decision uses is also written to a local
   file, as `.qfai/assistant/rule/shared-skill-delegation-baseline.md` §
   Sub-agent Delegation says.
+
+## UI research register
+
+`.qfai/catalog/ui-research.yaml` keeps the UI research a project adopted,
+rejected and deferred, so a later run reads it instead of researching the same
+subject again. It sits beside the component and design catalogues, outside the
+story tree, and is committed with the change that wrote it. `npx qfai init`
+writes none; the first write creates it.
+
+```yaml
+sources: # the same fields as the summary's sources
+  - id: SRC-0001
+    title: string
+    type: external # or primary | secondary
+    url: string # external: url and published
+    published: YYYY-MM-DD
+    # primary / secondary: locator and observed instead
+    package: string # for a library, catalogue, framework or runtime
+    version: string
+entries:
+  - subject: string # the screen type or component, unique in the file
+    findings:
+      - finding: string # in the analyst's own words
+        source_ids: [SRC-0001]
+        action: adopt # adopt | reject | defer
+        reason: string # what was checked against the repository
+```
+
+- **Who writes it.** `prototyping-grill` writes one entry per subject its gap
+  research covered, every finding with its action and an applied reflection as
+  `adopt`. In the specification stage, `common-design-md` writes the entries the
+  discussion's visual reference survey and UI research brief recorded, from the
+  Interview row that carries them with their sources, except colour, typography
+  and motion survey findings, which land in `DESIGN.md`. A section-pattern
+  finding goes to the entry of the screen type it serves. A new entry replaces
+  an earlier one with the same `subject`.
+- **Sources.** A source the register already holds, the same `url` for an
+  `external` source or the same `locator` for a `primary` or `secondary` one,
+  keeps its stored `id`. A new source keeps its `id` unless the register holds
+  it for another source, when it takes the next free one, and the findings cite
+  the `id` it ends with.
+- **When an entry covers a subject.** Each cited source that records a
+  `package` records a `version` whose breaking part, as the
+  [Version Rule](#version-rule) reads it, matches what the project pins. An
+  entry with a source that no longer matches, or whose package the project
+  pins nowhere, covers nothing, and the subject is researched again.
+- **What reaches a prototype.** Only the `adopt` findings of an entry a
+  gap-check line names. A `reject` or `defer` finding stays in the register,
+  so the same idea is not proposed again without new evidence.
+- **What `npx qfai validate` checks.** A register that does not have this shape
+  (`QFAI-URES-001`), a finding citing an ID `sources` does not hold
+  (`QFAI-URES-002`), and a source missing the location or date its `type` needs,
+  or a `package` with no `version` (`QFAI-URES-003`). Each is a warning. It does
+  not compare versions.

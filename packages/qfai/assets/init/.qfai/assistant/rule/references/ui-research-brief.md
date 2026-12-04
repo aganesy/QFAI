@@ -59,5 +59,17 @@ ui_research_brief:
   protocol's rule for an external source says: its `action` and `reason` say
   what was read. A finding nothing was checked against is `defer`.
 - The brief is reported with the research summary and stored where the summary
-  is stored. What outlives the run is what each adopted finding lands in: a
-  part, state or behaviour of the screen's UI contract.
+  is stored. What outlives the run is the subject's entry in the UI research
+  register, `.qfai/catalog/ui-research.yaml`, which keeps each finding with its
+  `action` and sources, as `.qfai/assistant/rule/research-first-protocol.md`
+  describes. A UI contract gains no part for a finding: it states requirements,
+  and the prototype composes the screen.
+- In a discussion, the findings are put to the user with the rest of the
+  research, and the answer is one Interview row of the run's record. Its
+  Background lists each finding with the subject it describes, its action, its
+  reason and the source IDs it rests on, and each of those sources with its
+  `id`, `title`, `url` and `published`, or `locator` and `observed`, and its
+  `package` and `version` where it has them, so the register entries can be
+  written from the record alone. The specification stage writes the entries from
+  that row. In `prototyping-grill`, the gap research fills axes 1 to 4 and
+  writes the entries itself.

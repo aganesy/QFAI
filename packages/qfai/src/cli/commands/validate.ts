@@ -393,6 +393,7 @@ export const GATE_GROUP_FAMILIES = {
     "QFAI-UITEXT-*",
     "QFAI-COMP-*",
     "QFAI-DCAT-*",
+    "QFAI-URES-*",
     "QFAI-LEGACY-*",
   ],
   "prototyping-skill": ["QFAI-PROTOSKILL-*"],
@@ -1401,6 +1402,11 @@ export const ISSUE_EXPECTED_BY_CODE: Record<string, string> = {
     "The committed Tailwind theme is the file `qfai catalog design` writes for the current root DESIGN.md.",
   "QFAI-DCAT-003":
     "A surface file writes no hex colour that matches none of the colours root DESIGN.md states.",
+  // The UI research register warnings read `.qfai/catalog/ui-research.yaml`, and are asked of
+  // nothing until a prototype run or the specification stage writes it.
+  "QFAI-URES-001": "The UI research register has the shape the prototyping contract gives it.",
+  "QFAI-URES-002": "Every finding of the UI research register cites a source the register holds.",
+  "QFAI-URES-003": "Every UI research register source records where it is and when it is from.",
   // The legacy-pattern warnings read the `uiux.surfacePaths` files, stylesheets included, and
   // admit a pattern only when its replacement is Baseline Widely available.
   "QFAI-LEGACY-001":

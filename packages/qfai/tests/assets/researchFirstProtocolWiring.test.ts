@@ -187,7 +187,7 @@ describe("research-first protocol is wired into /qfai-discussion", () => {
         "The sample size is the count after this.",
       );
       expect(flat).toContain("Record the same fields for every site");
-      expect(flat).toContain("lands_in: design-md | ui-contract");
+      expect(flat).toContain("lands_in: design-md | register");
       expect(flat).toContain("action: adopt | reject | defer");
       // Colour, type and motion become Do and Don't points, never tokens.
       expect(section(survey, "## Where findings land").replace(/\s+/g, " ")).toContain(

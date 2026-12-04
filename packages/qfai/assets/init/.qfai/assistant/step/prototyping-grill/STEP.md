@@ -18,20 +18,24 @@ settles, by talking, the questions that do not need a prototype to answer.
 - `.qfai/prototype/grilling.md`, where an earlier run left one.
 - `.qfai/prototype/final/index.html` and `final/handoff.json`, when the request
   scopes the run (see [Run scope](#run-scope)).
-- For the screens the run adds, the pattern references, catalogues and
-  protocol [UI research for uncovered screens](#ui-research-for-uncovered-screens)
+- For the screens the run adds, the pattern references, catalogues, UI research
+  register and protocol
+  [UI research for uncovered screens](#ui-research-for-uncovered-screens)
   names.
 
 ## Writes
 
 - `.qfai/prototype/grilling.md`, before the first iteration of
   `prototyping-loop`.
+- `.qfai/catalog/ui-research.yaml`, the UI research register, when the gap
+  research ran: one entry per subject it researched.
 - One Agent decisions row of the run's deliberation record for each decision
   the session adopted, and one Interview row for each question put to the user.
   The step writes the record and never reads one: no file under
   `paths.deliberationDir` is an input.
 - In the stage report, the session report in a standalone invocation, the gap
-  check and, when it finds a gap, the `research_summary` of
+  check and, when it finds a gap, the `research_summary` and the
+  `ui_research_brief` of
   [UI research for uncovered screens](#ui-research-for-uncovered-screens).
 
 ## Scope
@@ -114,18 +118,38 @@ Root `DESIGN.md` holds the brand and its tokens and specifies no screen type or
 component, so it closes no gap; the research reads it, and a finding that
 contradicts it is `reject`.
 
+Then read the UI research register, `.qfai/catalog/ui-research.yaml`, as
+`.qfai/assistant/rule/research-first-protocol.md#ui-research-register` says. A
+gap whose screen type or component is the `subject` of an entry is covered by
+that entry while each of its cited sources that records a `package` matches
+the version the project pins in its breaking part, as the protocol's Version
+Rule reads it. An entry with a source that
+no longer matches covers nothing, and its subject stays a gap.
+
 With one gap or more, run `.qfai/assistant/rule/research-first-protocol.md`
 before the session, scoped to UI and to the gaps alone: it researches no
-screen type and no component the project already covers. The session reads
-its `best_practices` and `anti_patterns` before its first question. Each
-`reflection` entry's `finding` names each gap it answers, the screen type or
-the component as the check's line names it, so that `prototyping-loop` can
-pass each screen only its own findings. With no gap, run no research.
+screen type and no component the project or the register already covers. For
+each gap, fill a `.qfai/assistant/rule/references/ui-research-brief.md` entry:
+the pattern, accessibility, catalogue and domain-analogues axes each with a
+finding and its sources, and the framework-idioms and locale axes as not
+applicable with the brief's reason. Each `reflection` entry's `finding` names
+the subject it answers, the screen type or the component as the check's line
+names it, so that its finding reaches that subject's register entry. The
+session reads the summary's
+`best_practices` and `anti_patterns` and the brief before its first question.
+With no gap, run no research.
+
+When the research is done, write one register entry per researched subject,
+replacing an earlier entry with the same `subject`: every finding of its brief
+and reflection with its `action`, an applied reflection written as `adopt`, and
+the sources the findings cite added to the register's `sources` as the
+protocol's register section says.
 
 The stage report, the session report in a standalone invocation, records the
 check as one line per screen the run adds: `<ui-contract-id>/<screen>`, its
-type, and the entry or component that covers it or the gap. A run that adds no
-screen says so instead.
+type, and the pattern entry, component or register entry that covers each part,
+or the gap. A researched gap's line names the register entry the research
+wrote. A run that adds no screen says so instead.
 
 ## What is grilled, and what is prototyped
 
@@ -252,7 +276,8 @@ they are open by design until the user has something to react to.
 Otherwise the step passes when `.qfai/prototype/grilling.md` exists
 with both sections and every row carries a `Scope`, and the stage report holds
 the gap check (or says the run adds no screen, as a `restyle` loop does), with
-a `research_summary` when it found a gap. Every `## Run scope`
+a `research_summary` and a `ui_research_brief` when it found a gap, and the
+register holds an entry for each researched subject. Every `## Run scope`
 entry names a declared screen, or a component (by existing path or
 `procurement` item) that at least one screen in `final/index.html` renders.
 Any other entry stops the run before the first iteration, naming it.
