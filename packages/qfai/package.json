@@ -62,7 +62,7 @@
     "self-validate": "node dist/cli/index.mjs validate --profile tdd --fail-on error --root ../.."
   },
   "dependencies": {
-    "@jackchuka/mdschema": "0.16.0",
+    "@jackchuka/mdschema": "0.16.1",
     "fast-glob": "^3.3.2",
     "jsdom": "^29.1.1",
     "micromark": "4.0.3",
