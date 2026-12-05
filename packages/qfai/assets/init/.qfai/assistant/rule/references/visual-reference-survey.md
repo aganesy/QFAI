@@ -116,7 +116,7 @@ visual_survey:
       source_ids: [string] # the sites it rests on
       action: adopt | reject | defer
       reason: string # what was checked against the repository
-      lands_in: design-md | ui-contract
+      lands_in: design-md | register
 ```
 
 - A finding rests on at least two sites, at least one of them at `award` or
@@ -136,22 +136,28 @@ visual_survey:
 
 ## Where findings land
 
-| `kind`                           | `lands_in`    | Lands as                                                                                                         |
-| -------------------------------- | ------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `colour`, `typography`, `motion` | `design-md`   | A point of the **Do** (adopt) or **Don't** (reject) subsection of `# Brand Philosophy`, never a `visual.*` value |
-| `section-pattern`                | `ui-contract` | A screen's `structure` group, which serves one of its `primary_tasks`                                            |
-| `component`, `accessibility`     | `ui-contract` | An element or action of the screen that uses it                                                                  |
+| `kind`                                          | `lands_in`  | Lands as                                                                                                                 |
+| ----------------------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `colour`, `typography`, `motion`                | `design-md` | A point of the **Do** (adopt) or **Don't** (reject) subsection of `# Brand Philosophy`, never a `visual.*` value         |
+| `section-pattern`, `component`, `accessibility` | `register`  | A finding of the UI research register entry for the screen type or component it describes, with its `action` and sources |
 
 Root `DESIGN.md` takes its `visual.*` values from the adopted theme, so a
-survey changes no token. A section pattern that serves no task on the screen
-does not belong on it.
+survey changes no token. The register is `.qfai/catalog/ui-research.yaml`, as
+`.qfai/assistant/rule/research-first-protocol.md` describes; a prototype reads
+its adopted findings, and a section pattern that serves no task on the screen
+does not belong on it. A UI contract gains no part for a finding.
 
-The findings are put to the user as one question in the interview: adopt,
-reject or revise each. The answer is one Interview row of the deliberation
-record, with each adopted finding as an adopted point and each rejected one as
-a rejected point, as the design DNA intake records any reference. That row
-carries the findings to the stages that write `DESIGN.md` and the UI
-contracts, so no later stage re-reads the survey.
+The findings are put to the user as one question in the interview: adopt, reject
+or revise each. The answer is one Interview row of the deliberation record, with
+each adopted finding as an adopted point and each rejected one as a rejected
+point, as the design DNA intake records any reference. Its Background lists each
+finding with the subject it describes, its action, its reason and the source IDs
+it rests on, and each of those sources with its `id`, `title`, `url` and
+`published`, or `locator` and `observed`, and its `package` and `version` where
+it has them, so the register entries can be written from the record alone. That
+row carries the findings to the specification stage, whose `common-design-md`
+writes `DESIGN.md` and the register entries from it, so no later stage re-reads
+the survey.
 
 ## Storage
 

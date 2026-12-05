@@ -193,3 +193,4 @@
 | US-0001-0316 | Warn about legacy patterns a Widely available feature replaces                         | `user-story-0001-0316/` |
 | US-0001-0317 | Hold the story tree and test titles to the glossary's terms                            | `user-story-0001-0317/` |
 | US-0001-0318 | Settle the domain terms before the interview and the specification                     | `user-story-0001-0318/` |
+| US-0001-0319 | Keep UI research in a register that later prototype runs reuse                         | `user-story-0001-0319/` |
