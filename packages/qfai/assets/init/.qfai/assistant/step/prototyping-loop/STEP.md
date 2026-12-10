@@ -16,8 +16,8 @@ command, score or check decides that the loop is done.
 ## Reads
 
 - `.qfai/prototype/grilling.md`, which `prototyping-grill` wrote.
-- The UI research `prototyping-grill` recorded in this run's stage report, the
-  session report in a standalone invocation, as
+- The UI research register entries the gap-check lines of `prototyping-grill`
+  name, from `.qfai/catalog/ui-research.yaml`, as
   [UI research findings](#ui-research-findings) says.
 - The UI contracts in scope and root `DESIGN.md` (read-only).
 - The references below.
@@ -171,26 +171,26 @@ which builds one prototype from the user's answer.
 
 ## UI research findings
 
-When the gap check of `prototyping-grill` found a screen type or a component
-the project does not cover, its stage report holds a `research_summary` for
-those gaps. The loop reads that summary itself, not only through the grilling
-session and `grilling.md`, which keep what the session decided but not every
-practice the research found.
+The gap-check lines of `prototyping-grill`, in its stage report or the session
+report of a standalone invocation, name the UI research register entry that
+covers each part, whether an earlier run wrote it or this run's research did.
+The loop reads those entries from `.qfai/catalog/ui-research.yaml` itself, not
+only through the grilling session and `grilling.md`, which keep what the
+session decided but not every practice the research found.
 
-- **Only what the grill applied.** The loop passes on the `finding` of each
-  `reflection` entry whose `action` is `apply`, and nothing else from the
-  summary. A `reject` or `defer` entry, such as a finding that contradicts
-  root `DESIGN.md` or one nobody verified, reaches neither role, even where it
-  shares a source with an applied one.
-- **Only this lineage's gaps.** Each applied finding names each gap it answers,
-  and the stage report holds one gap-check line per added screen. The session
-  agent passes a lineage, `<ui-contract-id>/<screen>`, only the findings that
-  name a gap its own line names; a screen whose line names no gap gets none.
+- **Only adopted findings.** The loop passes on the `finding` of each finding
+  whose `action` is `adopt`, and nothing else from the entry. A `reject` or
+  `defer` finding, such as one that contradicts root `DESIGN.md` or one nobody
+  verified, reaches neither role, even where it shares a source with an
+  adopted one.
+- **Only this lineage's entries.** The session agent passes a lineage,
+  `<ui-contract-id>/<screen>`, only the findings of the entries its own line
+  names; a screen whose line names no entry gets none.
 - **Both roles.** The generator builds to those findings, and the reviewer
   receives the same findings.
 
-With no gap, and in a `restyle` loop, which adds no screen, there is no summary
-and the loop reads none.
+With no entry named, and in a `restyle` loop, which adds no screen, the loop
+reads no register.
 
 ## Procedure
 
@@ -199,14 +199,14 @@ under `.qfai/prototype/`, or `00` when there are none.
 
 1. **Generator** (the session agent). Reads the contracts,
    `.qfai/prototype/grilling.md`, the generator prompt, the `DESIGN.md` tokens,
-   the [UI research findings](#ui-research-findings) when the grill recorded
-   any, and, from the run's second iteration on, this run's latest reviews and the
-   user's last answer. In a scoped run it also reads `runScope` in `progress.md` and
-   `.qfai/prototype/final/index.html`, every iteration. It starts from the
-   primary UI contract preflight resolved: the one the request names, else
-   `prototyping.primaryUiContract`. Writes
-   `.qfai/prototype/iter-NN/index.html`, holding every variant when this is
-   the run's first iteration and `variants` is not `none`.
+   the [UI research findings](#ui-research-findings) when a gap-check line names
+   a register entry, and, from the run's second iteration on, this run's latest
+   reviews and the user's last answer. In a scoped run it also reads `runScope`
+   in `progress.md` and `.qfai/prototype/final/index.html`, every iteration. It
+   starts from the primary UI contract preflight resolved: the one the request
+   names, else `prototyping.primaryUiContract`. Writes
+   `.qfai/prototype/iter-NN/index.html`, holding every variant when this is the
+   run's first iteration and `variants` is not `none`.
 2. **Build** (the session agent). Serves `.qfai/prototype/` at the URL
    preflight checked, starting the server on the first iteration and keeping it
    running for the loop, and hands `<url>/iter-NN/` to the reviewer. In an
@@ -302,9 +302,9 @@ confirmation.
   better, and what is out of bounds. The four axes are fixed and say nothing
   about this prototype's purpose, so a reviewer without that file grades every
   prototype against the same generic bar.
-- The applied findings of the
-  [UI research findings](#ui-research-findings) for this lineage, when the
-  grill recorded a `research_summary`. The reviewer prompt says how they are
+- The adopted findings of the
+  [UI research findings](#ui-research-findings) for this lineage, when its
+  gap-check line names a register entry. The reviewer prompt says how they are
   graded.
 - A screenshot or HTML snapshot, only when one was taken. A finding names any
   mandatory input that is missing.

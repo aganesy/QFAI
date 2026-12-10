@@ -71,21 +71,21 @@ transition-pass percentages as a substitute for the qualitative review.
 - Progress log: `.qfai/prototype/progress.md`
 - Root `DESIGN.md` (read-only context: `# Brand Philosophy`,
   `audience.emotion`, `audience.do_not_look_like`).
-- Session record: `.qfai/prototype/grilling.md` — what this prototype
-  is for, what would count as better, and what is out of bounds. The four axes
-  are fixed and say nothing about this prototype's purpose, so a reviewer without
-  it grades every prototype against the same generic bar.
-  Read the rows whose `Scope` is this lineage — `<ui-contract-id>/<screen>` or
-  `<ui-contract-id>` — plus the `global` ones, and no others: one invocation runs a
-  lineage per UI contract and screen, and another screen's answer is not this one's bar.
-  Grade against `## Session` only. An `## Escalated` row is a question nobody
-  has answered, so scoring a prototype against one marks it down for failing a
-  bar that was never set. That rule chooses among the grilling rows; the UI
-  research below is a separate reference, for its own parts.
-- UI research, only when the session agent passes it: the findings the grill
-  applied for this lineage's screen type or components, which the project had
-  no pattern for. They are the reference for those parts alone, beside
-  `## Session`, never over it: a part that goes against an applied
+- Session record: `.qfai/prototype/grilling.md` — what this prototype is for,
+  what would count as better, and what is out of bounds. The four axes are fixed
+  and say nothing about this prototype's purpose, so a reviewer without it
+  grades every prototype against the same generic bar. Read the rows whose
+  `Scope` is this lineage — `<ui-contract-id>/<screen>` or `<ui-contract-id>` —
+  plus the `global` ones, and no others: one invocation runs a lineage per UI
+  contract and screen, and another screen's answer is not this one's bar. Grade
+  against `## Session` only. An `## Escalated` row is a question nobody has
+  answered, so scoring a prototype against one marks it down for failing a bar
+  that was never set. That rule chooses among the grilling rows; the UI research
+  below is a separate reference, for its own parts.
+- UI research, only when the session agent passes it: the adopted findings of
+  the UI research register entries for this lineage's screen type or components,
+  which the project had no pattern for. They are the reference for those parts
+  alone, beside `## Session`, never over it: a part that goes against an adopted
   finding, where that finding fits a declared primary task, is a finding in the
   axis it affects. A session row wins where
   the two disagree. With none passed, grade as above.
