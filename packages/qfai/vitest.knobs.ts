@@ -52,8 +52,8 @@ export const CONCURRENCY_ENV = "QFAI_TEST_MAX_CONCURRENCY";
  * ## Applied worker measurement
  *
  * Largest project: `integration` (3665 tests), collected across every runner
- * project with `vitest list --json`. Test files: 295, including one existing
- * Windows platform skip. Available logical CPUs: 6 (Intel Core i5-9500).
+ * project with `vitest list --json`. Test files: 295, one of which the runs
+ * skip whole on Windows. Available logical CPUs: 6 (Intel Core i5-9500).
  * Windows, Node v24.18.0; within-file concurrency six; isolated forks.
  *
  * One full integration run per setting on the same source tree. Command:
@@ -72,12 +72,18 @@ export const CONCURRENCY_ENV = "QFAI_TEST_MAX_CONCURRENCY";
  * Reason for not adopting the fastest: the existing hardware cap determines
  * the applied default, and its measured overhead is within ten percent.
  * Both runs report 3,687 passed, nine skipped and one failed of 3,697 executed
- * cases. The one failure is the same in both: the full-validation profiling case
+ * cases; the nine skipped cases are conditional skips (`skipIf` or a runtime
+ * `skip`). The one failure is the same in both: "keeps real findings unchanged
+ * while timing the tracked repository corpus and a cold CLI" in
+ * `tests/helpers/validationProfileWorker.test.ts`
  * cannot `stat` a directory symbolic link under `.claude/skills/` in the measured
- * Windows worktree (EPERM), which is a property of that checkout rather than of
- * the worker setting. The executed count exceeds the listed count because some
- * files generate cases at run time. CPU, memory and disk contributions to the
- * difference were not independently measured.
+ * Windows worktree (EPERM). That is a property of the checkout, not of the
+ * worker setting. Both timings are kept despite it because the failure is the
+ * same case at both settings and stops while building its input manifest,
+ * before the validation it times, so it does not favour either setting. The
+ * executed count exceeds the listed count because some files generate cases at
+ * run time. CPU, memory and disk contributions to the difference were not
+ * independently measured.
  */
 export const DECLARED_START = 10;
 
