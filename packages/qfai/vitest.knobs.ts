@@ -52,8 +52,8 @@ export const CONCURRENCY_ENV = "QFAI_TEST_MAX_CONCURRENCY";
  * ## Applied worker measurement
  *
  * Largest project: `integration` (3665 tests), collected across every runner
- * project with `vitest list --json`. Test files: 295, one of which the runs
- * skip whole on Windows. Available logical CPUs: 6 (Intel Core i5-9500).
+ * project with `vitest list --json`. Test files: 295, one of which both runs
+ * report as skipped. Available logical CPUs: 6 (Intel Core i5-9500).
  * Windows, Node v24.18.0; within-file concurrency six; isolated forks.
  *
  * One full integration run per setting on the same source tree. Command:
@@ -73,14 +73,15 @@ export const CONCURRENCY_ENV = "QFAI_TEST_MAX_CONCURRENCY";
  * the applied default, and its measured overhead is within ten percent.
  * Both runs report 3,687 passed, nine skipped and one failed of 3,697 executed
  * cases; the nine skipped cases are conditional skips (`skipIf` or a runtime
- * `skip`). The one failure is the same in both: "keeps real findings unchanged
- * while timing the tracked repository corpus and a cold CLI" in
- * `tests/helpers/validationProfileWorker.test.ts`
- * cannot `stat` a directory symbolic link under `.claude/skills/` in the measured
- * Windows worktree (EPERM). That is a property of the checkout, not of the
- * worker setting. Both timings are kept despite it because the failure is the
- * same case at both settings and stops while building its input manifest,
- * before the validation it times, so it does not favour either setting. The
+ * `skip`). The one failure is the same in both: "bounds real full validation
+ * and retains its input, timing and failure evidence" in
+ * `tests/integration/init/windowsParity.test.ts`. That case starts a child run
+ * of `tests/helpers/validationProfileWorker.test.ts`, whose input manifest
+ * cannot `stat` a directory symbolic link under `.claude/skills/` in the
+ * measured Windows worktree (EPERM). That is a property of the checkout, not
+ * of the worker setting. Both timings are kept despite it: the failure is the
+ * same case at both settings, and the child run stops while building its input
+ * manifest, before the validation it times, so it favours neither setting. The
  * executed count exceeds the listed count because some files generate cases at
  * run time. CPU, memory and disk contributions to the difference were not
  * independently measured.
