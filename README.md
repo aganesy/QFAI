@@ -459,7 +459,9 @@ flowchart LR
     `--check` writes nothing and exits 1 when either is missing or out of date; a missing or unparsable
     `DESIGN.md` exits 1. Once either file exists, `qfai validate` warns when one is out of date with
     `DESIGN.md` and about a hex colour in UI source that matches no token (`QFAI-DCAT-001` to
-    `QFAI-DCAT-003`).
+    `QFAI-DCAT-003`). With or without the files, it warns about a colour, font family, radius or
+    shadow in a current prototype page that `DESIGN.md` does not state, and about a page whose
+    `@theme` block is not the generated one (`QFAI-DCAT-004` to `QFAI-DCAT-008`).
 - `npx qfai workflow plan`
   - The route planning behind the free-text entry. It prints one JSON document: the route's stages
     and step files with its decision, release and branch points, the candidate routes of an unsure

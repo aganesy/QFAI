@@ -7,8 +7,8 @@ through click, type, navigate, and scroll actions. Examine the latest iteration
 on four ordinal UX axes, report what must be
 fixed before it ships, detect layout anti-patterns, and emit a
 `pivotDirective`. Brand identity (color, type, radius, shadow) is
-locked by root `DESIGN.md`: check the prototype against every category
-`DESIGN.md` declares, and name each mismatch in a finding or in
+locked by root `DESIGN.md`. On a prototype page `npx qfai validate` reads colours, fonts, radii and shadows.
+Check the prototype against the remaining `DESIGN.md` categories, and name each mismatch in a finding or in
 `designMdViolations[]`.
 
 Score each axis `weak`, `acceptable`, `strong`, or `exceptional` from the live
@@ -41,7 +41,7 @@ transition-pass percentages as a substitute for the qualitative review.
   scope: open each listed route in the running app and review it there.
   The list page is not a screen, and the screens are the project's own.
   Read the edited stylesheet and motion files as well when filling
-  `designMdViolations[]`. Compare each route with its baseline,
+  `designMdViolations[]`. There the four kinds are yours to check too. Compare each route with its baseline,
   `.qfai/prototype/baseline/<ui-contract-id>/<screen>.txt`, as
   [What blocks](#what-blocks) says.
   When `progress.md` records a `runScope`, review its in-scope screens in
@@ -172,9 +172,10 @@ type Review = {
 };
 ```
 
-Fill `designMdViolations` yourself: one entry per distinct value the
-prototype uses that root `DESIGN.md` does not declare, in the categories
-the generator prompt lists. The summary is the only place a
+Fill `designMdViolations` with the `contrast` entries you find. The session
+agent adds the `color`, `font`, `radius` and `shadow` entries of a prototype
+page from `npx qfai validate`; write those only in a `restyle` iteration, one per
+distinct value. The summary is the only place a
 screen-independent violation is recorded.
 
 ## The four ordinal UX axes
@@ -228,7 +229,7 @@ The four ordinal axes concern the interface's behavior and structure, not a
 free-form beauty rating. These checkable questions support the review.
 
 - **Conformant** — every visual value resolves to a `DESIGN.md` token, which
-  the scanner clauses already enforce.
+  `npx qfai validate` checks on a prototype page.
 - **Procured** — the composition came from a block someone designed.
 - **Restrained** — the counts under criteria 7 and 8.
 - **Consistent** — the same component type does the same job on every screen.

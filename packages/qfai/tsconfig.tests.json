@@ -201,6 +201,7 @@
     "tests/integration/componentCatalogWrite.test.ts",
     "tests/integration/componentCatalogBrief.test.ts",
     "tests/integration/designCatalog.test.ts",
+    "tests/integration/prototypeTokens.test.ts",
     "tests/helpers/cliCapture.ts",
     "tests/integration/designCatalogWrite.test.ts",
     "tests/integration/web-research/skillBehaviour.test.ts",

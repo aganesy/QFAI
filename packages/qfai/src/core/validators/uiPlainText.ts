@@ -268,6 +268,16 @@ async function entityDecoder(): Promise<{ decode: (text: string) => string; clos
 
 /** The current prototype pages and the declared surface files, repository-relative and posix. */
 async function selectFiles(root: string, surfacePaths: readonly string[]): Promise<string[]> {
+  const selected = new Set<string>(await selectPrototypePages(root));
+  for (const file of await selectSurfaceFiles(root, surfacePaths)) selected.add(file);
+  return [...selected].sort();
+}
+
+/**
+ * The current prototype pages, repository-relative, posix and sorted: `final/index.html` and the
+ * `index.html` of the highest-numbered iteration, each when present.
+ */
+export async function selectPrototypePages(root: string): Promise<string[]> {
   const selected = new Set<string>();
   const prototypeRoot = path.join(root, PROTOTYPE_DIR);
   const entries = await readdir(prototypeRoot).catch((error: unknown): string[] => {
@@ -283,7 +293,6 @@ async function selectFiles(root: string, surfacePaths: readonly string[]): Promi
     const page = path.join(PROTOTYPE_DIR, dir, "index.html");
     if (await isFile(path.join(root, page))) selected.add(toPosix(page));
   }
-  for (const file of await selectSurfaceFiles(root, surfacePaths)) selected.add(file);
   return [...selected].sort();
 }
 

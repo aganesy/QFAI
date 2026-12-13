@@ -472,10 +472,11 @@ function unrepresented(
 // Value readers
 // ---------------------------------------------------------------------------
 
-type Rgba = { r: number; g: number; b: number; a: number };
+export type Rgba = { r: number; g: number; b: number; a: number };
 type Dimension = { value: number; unit: "px" | "rem" };
 
-function parseColor(css: string): Rgba | null {
+/** A hex or comma-separated `rgb()` colour as channels, or null for any other text. */
+export function parseColor(css: string): Rgba | null {
   return parseHex(css) ?? parseRgb(css);
 }
 
@@ -506,7 +507,8 @@ function parseRgb(css: string): Rgba | null {
   return { r, g, b, a };
 }
 
-function hexOf({ r, g, b, a }: Rgba): string {
+/** A colour as lower-case `#rrggbb`, or `#rrggbbaa` when it is not opaque. */
+export function hexOf({ r, g, b, a }: Rgba): string {
   const pair = (value: number): string => value.toString(16).padStart(2, "0");
   const alpha = Math.round(a * 255);
   return `#${pair(r)}${pair(g)}${pair(b)}${alpha === 255 ? "" : pair(alpha)}`;

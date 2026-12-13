@@ -61,6 +61,7 @@ import {
 import { validateContracts, validateUiContractParse } from "./validators/contracts.js";
 import { validateComponentCatalog } from "./validators/componentCatalog.js";
 import { validateDesignCatalog } from "./validators/designCatalog.js";
+import { validatePrototypeTokens } from "./validators/prototypeTokens.js";
 import { validateUiResearchRegister } from "./validators/uiResearchRegister.js";
 import { validateLegacyPatterns } from "./validators/legacyPatterns.js";
 import { validateUiPlainText } from "./validators/uiPlainText.js";
@@ -932,6 +933,7 @@ async function runPrototypingValidators(
     ...(await timed(timings, "ui-plain-text", () => validateUiPlainText(root, config))),
     ...(await timed(timings, "component-catalog", () => validateComponentCatalog(root, config))),
     ...(await timed(timings, "design-catalog", () => validateDesignCatalog(root, config))),
+    ...(await timed(timings, "prototype-tokens", () => validatePrototypeTokens(root))),
     ...(await timed(timings, "ui-research-register", () => validateUiResearchRegister(root))),
     ...(await timed(timings, "legacy-patterns", () => validateLegacyPatterns(root, config))),
   ];

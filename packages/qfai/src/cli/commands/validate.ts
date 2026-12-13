@@ -1402,6 +1402,16 @@ export const ISSUE_EXPECTED_BY_CODE: Record<string, string> = {
     "The committed Tailwind theme is the file `qfai catalog design` writes for the current root DESIGN.md.",
   "QFAI-DCAT-003":
     "A surface file writes no hex colour that matches none of the colours root DESIGN.md states.",
+  // The prototype token warnings read the current prototype pages against root DESIGN.md and
+  // need no committed design catalogue.
+  "QFAI-DCAT-004":
+    "A current prototype page writes no colour that matches none of the colours root DESIGN.md states.",
+  "QFAI-DCAT-005":
+    "A current prototype page writes no font family that root DESIGN.md does not state.",
+  "QFAI-DCAT-006": "A current prototype page writes no radius that root DESIGN.md does not state.",
+  "QFAI-DCAT-007": "A current prototype page writes no shadow that root DESIGN.md does not state.",
+  "QFAI-DCAT-008":
+    "The `@theme` block of a current prototype page is the one `qfai catalog design` writes for the current root DESIGN.md.",
   // The UI research register warnings read `.qfai/catalog/ui-research.yaml`, and are asked of
   // nothing until a prototype run or the specification stage writes it.
   "QFAI-URES-001": "The UI research register has the shape the prototyping contract gives it.",
