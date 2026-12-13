@@ -6,6 +6,18 @@ This changelog follows Keep a Changelog and Semantic Versioning.
 
 ### Added
 
+- **`qfai validate` checks a prototype page against the `DESIGN.md` tokens.**
+  In the `prototyping`, `saas-package`, `verify` and `full` profiles it reads
+  `.qfai/prototype/final/index.html` and the latest `iter-NN/index.html`, and
+  warns about each colour (`QFAI-DCAT-004`), font family (`QFAI-DCAT-005`),
+  radius (`QFAI-DCAT-006`) and shadow (`QFAI-DCAT-007`) that root `DESIGN.md`
+  does not state: values in `style` elements and attributes, Tailwind
+  arbitrary values, palette utilities such as `text-blue-500`, and sizes no
+  token backs such as `rounded-xl`. A page whose `@theme` block is not the one
+  `qfai catalog design` writes raises `QFAI-DCAT-008`. The check needs a
+  `DESIGN.md` that parses and no committed design catalogue. Until now only
+  the reviewer agent read these values.
+
 - **Prototype runs keep their UI research in a register and reuse it.**
   `.qfai/catalog/ui-research.yaml` holds, for each screen type or component,
   the findings a run adopted, rejected and deferred, with their sources.
@@ -22,6 +34,21 @@ This changelog follows Keep a Changelog and Semantic Versioning.
   shape (`QFAI-URES-001`), a finding citing a source the register does not
   hold (`QFAI-URES-002`), and a source missing its location, its date or the
   version of the package it records (`QFAI-URES-003`).
+
+### Changed
+
+- **A prototype page is built on Tailwind 4 and the generated theme.** The
+  page head of the generator prompt loads the Tailwind 4 browser build and
+  copies the `@theme` block of `.qfai/catalog/theme.css`, in place of the
+  Tailwind 3 script and a configuration holding values copied from
+  `DESIGN.md`. `prototyping-preflight` runs `qfai catalog design`, so a
+  project that prototypes now has the two design catalogue files and the
+  warnings that read them. `prototyping-loop` runs `qfai validate` on each
+  iteration and records its findings in `designMdViolations[]`. A page built
+  on the earlier head holds no `@theme` block, so its `rounded-md`,
+  `shadow-sm` and `font-sans` utilities are reported until it is rebuilt. The reviewer
+  no longer reads colours, fonts, radii and shadows on a prototype page, and
+  still does in a `restyle` iteration.
 
 ## [2.6.0] - 2026-11-30
 

@@ -1,14 +1,14 @@
 ---
 name: prototyping-preflight
 owner: qfai-prototyping
-purpose: "Confirm the UI contracts, the root DESIGN.md and the Playwright environment the loop needs."
+purpose: "Confirm the UI contracts, the root DESIGN.md and the Playwright environment the loop needs, and write the theme the prototype is built on."
 requires: [common-design-md]
 ---
 
 # prototyping-preflight
 
 Checks every precondition of the loop before the first iteration. It changes
-no file.
+no file but the design catalogue.
 
 ## Reads
 
@@ -18,7 +18,8 @@ no file.
 
 ## Writes
 
-Nothing. The CLI checks are read-only.
+`.qfai/catalog/design.tokens.json` and `.qfai/catalog/theme.css`, through
+`npx qfai catalog design`. The other CLI checks are read-only.
 
 ## Required Process
 
@@ -34,6 +35,12 @@ Nothing. The CLI checks are read-only.
   (`.qfai/assistant/step/common-design-md/STEP.md#check-before-building`). It
   stops on a missing, unparseable or sample `DESIGN.md`. Run only that section:
   this step does not author `DESIGN.md`.
+- Run `npx qfai catalog design`. It writes the design catalogue from root
+  `DESIGN.md`, and the head of every prototype page copies the `@theme` block
+  of `.qfai/catalog/theme.css`. A failure stops the preflight with the
+  command's message. The two files are committed with the work, and once they
+  exist `npx qfai validate` also warns about a hex colour in a
+  `uiux.surfacePaths` file that matches no token.
 
 ### Step 2-B — Verify environment preconditions
 

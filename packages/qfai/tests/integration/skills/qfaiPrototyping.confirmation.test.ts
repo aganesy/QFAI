@@ -406,7 +406,7 @@ describe.each(TREES)("%s", (tree) => {
     );
     expect(prompt).toContain("The layout anti-pattern registry the package ships.");
     expect(prompt).toContain(
-      "check the prototype against every category `DESIGN.md` declares, and name each mismatch in a finding or in `designMdViolations[]`.",
+      "Check the prototype against the remaining `DESIGN.md` categories, and name each mismatch in a finding or in `designMdViolations[]`.",
     );
   });
 

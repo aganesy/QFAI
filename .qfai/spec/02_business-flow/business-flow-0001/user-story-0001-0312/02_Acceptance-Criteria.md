@@ -37,7 +37,7 @@ Feature: Derive the design tokens and the theme from DESIGN.md
     Given a project with a root `DESIGN.md`
     When `qfai validate` runs in the `prototyping`, `saas-package`, `verify` or `full` profile
     Then a token file that is missing beside a theme, or differs from what the command would write, read as the JSON it holds whatever its formatting or key order, raises one `QFAI-DCAT-001` at warning naming the file and the command, and the theme likewise raises `QFAI-DCAT-002`
-    And a project with neither file raises no `QFAI-DCAT` finding, and the other profiles raise none
+    And a project with neither file raises no `QFAI-DCAT-001` to `QFAI-DCAT-003` finding, and the other profiles raise none
 
   # AC-0001-0312-06
   Scenario: A hex colour in UI source that matches no token is a warning
@@ -61,4 +61,29 @@ Feature: Derive the design tokens and the theme from DESIGN.md
     And it stages each file in a new file of its own, so a staging or moved-aside file of another run is never overwritten or removed
     And when a step fails it undoes only what it did, says in one line whether both files are as they were, and keeps a moved-aside file it could not rename back
     And it places and undoes its files only while it holds `.qfai/tools/state/design-catalog.lock`, so a run that finds the lock held writes nothing, exits 1 with one line saying whether another run is writing or the lock is to be removed by hand, and the two files always come from one run, and a lock that no longer holds its record at the end is left in place and named in its one line
+
+  # AC-0001-0312-09
+  Scenario: A value a prototype page writes that DESIGN.md does not state is a warning
+    Given a root `DESIGN.md` whose front matter parses and a current prototype page
+    When `qfai validate` runs in the `prototyping`, `saas-package`, `verify` or `full` profile
+    Then each distinct colour value the page writes, as written, that matches no colour of `DESIGN.md` raises `QFAI-DCAT-004` at warning, whether it is written as hex, `rgb()`, `hsl()`, a colour name, a Tailwind arbitrary value or a Tailwind palette utility
+    And a font family, a radius and a shadow that `DESIGN.md` does not state raise `QFAI-DCAT-005`, `QFAI-DCAT-006` and `QFAI-DCAT-007` the same way
+    And a value equal to a token, a keyword such as `inherit`, `transparent` or `none`, a `var()` reference and a font weight written as `font-[600]` raise none, and the four findings need no committed design catalogue
+    And only `.qfai/prototype/final/index.html` and the latest `iter-NN/index.html` are read, so an earlier iteration and a `uiux.surfacePaths` file raise none of the four
+
+  # AC-0001-0312-10
+  Scenario: A token utility counts only under the generated theme
+    Given a current prototype page that names tokens through Tailwind utilities
+    When `qfai validate` runs in one of those profiles
+    Then a radius, shadow or font family utility that names a `DESIGN.md` key, such as `rounded-md` or `font-sans`, raises nothing when the page holds the `@theme` block `qfai catalog design` writes for the current `DESIGN.md`
+    And the same utility raises `QFAI-DCAT-006`, `QFAI-DCAT-007` or `QFAI-DCAT-005` on a page that holds no `@theme` block
+    And a page whose `@theme` block differs from that block, or that sets one of its properties outside it, raises one `QFAI-DCAT-008` naming `qfai catalog design`, and its token utilities raise nothing further
+
+  # AC-0001-0312-11
+  Scenario: A prototype is built on the generated theme and checked by the command
+    Given a project initialised by `qfai init`
+    When an agent reads the shipped prototyping steps and prompts
+    Then the preflight step runs `qfai catalog design`, and the page head of the generator prompt loads the Tailwind 4 browser build and takes the `@theme` block of `.qfai/catalog/theme.css` in place of values copied from `DESIGN.md`
+    And the loop step runs `qfai validate` on each iteration, records its `QFAI-DCAT-004` to `QFAI-DCAT-007` findings in `designMdViolations[]` and replaces a block `QFAI-DCAT-008` names
+    And the reviewer prompt leaves the colours, fonts, radii and shadows of a prototype page to the command, and keeps them for a `restyle` iteration, whose styling is in the running app
 ```

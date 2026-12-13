@@ -61,7 +61,7 @@ Prototyping takes its direction from P3 and P4, and opens no file under
 | Step                    | Runs                                                                                                      |
 | ----------------------- | --------------------------------------------------------------------------------------------------------- |
 | `prototyping-grill`     | Always, first: fixes the scope and settles by talking what the prototype is for                           |
-| `prototyping-preflight` | Always: checks the UI contracts, root `DESIGN.md` and the Playwright environment                          |
+| `prototyping-preflight` | Always: checks the UI contracts, root `DESIGN.md` and the Playwright environment, and writes the theme    |
 | `prototyping-loop`      | Always: build, review, and put each reviewed prototype to the user until they accept                      |
 | `prototyping-handoff`   | Only after the user confirmed the prototype: copy it and write the handoff (restyle: `handoff.json` only) |
 

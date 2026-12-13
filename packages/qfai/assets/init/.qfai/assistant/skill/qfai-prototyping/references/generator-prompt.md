@@ -66,8 +66,13 @@ identity.
 
 ## HTML envelope (every iteration)
 
-Every `iter-NN/index.html` must start with the head below; replace
-`{{...}}` with literal values read from DESIGN.md front-matter:
+Every `iter-NN/index.html` starts with the head below. Copy the
+`@theme { … }` block of `.qfai/catalog/theme.css` into the
+`text/tailwindcss` style element exactly as the file writes it, and write no
+other `@theme` block. `prototyping-preflight` wrote that file from root
+`DESIGN.md` with `npx qfai catalog design`: never copy a value from
+`DESIGN.md` by hand. A `restyle` iteration writes no head, since its page
+only lists live routes.
 
 ```html
 <!doctype html>
@@ -75,137 +80,81 @@ Every `iter-NN/index.html` must start with the head below; replace
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
-    <script>
-      tailwind.config = { theme: { extend: {
-        colors: {{visual.colors}},
-        fontFamily: {
-          sans:    [{{visual.typography.family_sans}}],
-          display: [{{visual.typography.family_display}}],
-          mono:    [{{visual.typography.family_mono}}]
-        },
-        borderRadius: {{visual.radius}},
-        boxShadow:    {{visual.shadow}}
-      } } };
-    </script>
+    <style type="text/tailwindcss">
+      @theme {
+        /* every line of the @theme block of .qfai/catalog/theme.css */
+      }
+    </style>
   </head>
 </html>
 ```
 
-Body markup uses Tailwind utilities that resolve through the injected
-tokens (e.g. `bg-primary`, `text-text`, `rounded-md`, `shadow-lg`,
-`font-display`).
+Body markup uses the utilities the theme's properties name: `--color-primary`
+gives `bg-primary`, `text-primary` and `border-primary`, `--radius-md` gives
+`rounded-md`, `--shadow-lg` gives `shadow-lg`, `--font-display` gives
+`font-display` and `--text-lg` gives `text-lg`.
 
 ## Hard constraints
 
-The reviewer checks the rendered HTML — `<style>` blocks, inline
-`style="..."` attributes, AND Tailwind `class="..."` attributes — for
-four categories of forbidden literals, and records each one in
-`designMdViolations[]`. The user sees every entry before confirming the
-prototype.
+`npx qfai validate` reads the page: the rule bodies of `<style>` elements,
+`style="..."` attributes, `class="..."` attributes and `@apply`. It warns
+about each colour, font family, radius and shadow root `DESIGN.md` does not
+state (`QFAI-DCAT-004` to `QFAI-DCAT-007`), and about a `@theme` block that
+is not the generated one (`QFAI-DCAT-008`). The session agent runs it on
+every iteration and records each value in `designMdViolations[]`. The user
+sees every entry before confirming the prototype.
 
 Within a run the only way past a finding is to change the HTML: use a
-token already declared in `DESIGN.md`, or drop the literal. Do **not**
+token already declared in `DESIGN.md`, or drop the value. Do **not**
 edit `DESIGN.md` to widen the allowlist mid-loop. A genuine brand change
 is a separate decision: the user edits `DESIGN.md`, and the next iteration
 is built against it.
 
-### 1. color literal ban
+### What the command reports
 
-No raw color literals outside `DESIGN.md.visual.colors`. The reviewer
-catches every authoring path:
+- **Colour.** A `#hex`, an `rgb()`, `hsl()` or other colour function, a
+  CSS colour name on a colour property, and an arbitrary value such as
+  `bg-[#ff0000]`, when it matches no colour of `DESIGN.md`. Every Tailwind
+  palette utility is reported too (`bg-blue-500`, `text-white`,
+  `bg-black/50`): Tailwind 4 still ships its palette, and no token backs
+  it. Write `text-surface`, not `text-white`.
+- **Font family.** A `font-family` whose first family starts none of
+  `family_sans`, `family_display` and `family_mono`, an arbitrary
+  `font-[Georgia]`, and `font-serif`. `font-[600]` and `font-bold` are
+  weights and pass.
+- **Radius.** A `border-radius` value that is no `visual.radius` value,
+  compared as written (`12px` is not `0.75rem`), an arbitrary
+  `rounded-[13px]`, bare `rounded`, and a size with no `visual.radius` key
+  such as `rounded-xl`. `rounded-sm`, `-md`, `-lg` and `-full` pass, side
+  and corner forms included.
+- **Shadow.** A `box-shadow` value that is no `visual.shadow` value, an
+  arbitrary `shadow-[…]`, bare `shadow`, a size with no `visual.shadow` key
+  such as `shadow-xl` or `shadow-inner`, and every `drop-shadow` size,
+  since the theme writes none. `shadow-sm`, `-md` and `-lg` pass.
+- **Theme block.** A `@theme` block that differs from the generated one,
+  and a theme property set again outside the block.
+  Run `npx qfai catalog design` and copy the block again.
 
-- `#hex` (3 / 4 / 6 / 8 nibbles): e.g. `color: #ff0000`,
-  `bg-[#ff0000]`.
-- `rgb(...)` / `rgba(...)`: e.g. `background: rgb(255 0 0)`,
-  `bg-[rgb(255_0_0)]`.
-- `hsl(...)` / `hsla(...)`: e.g. `color: hsl(0 100% 50%)`.
-- CSS named-color keywords (`red`, `white`, `blue`, …) when placed
-  on a color-bearing property (`color`, `background`, `border`,
-  `outline`, `fill`, `stroke`, `caret-color`, `text-decoration`,
-  `column-rule`, and their `-color` longhands / shorthand variants).
-- Tailwind palette utilities (`bg-blue-500`, `text-slate-900`,
-  `border-red-400`, etc.) — the CDN cannot read `DESIGN.md`, so
-  every palette class is by definition drift.
+A utility that names a token, such as `rounded-md`, `shadow-sm` or
+`font-sans`, is reported on a page with no `@theme` block: there it takes
+Tailwind's own value. Each distinct value is reported once, however often
+the page writes it, so fixing the value once clears the finding.
 
-### 2. font-family literal ban
-
-No `font-family:` whose first family token is outside
-`DESIGN.md.visual.typography.family_sans` / `family_display` /
-`family_mono`. Authored forms caught:
-
-- Inline `font-family: Inter, sans-serif` (quoted or unquoted).
-- Tailwind arbitrary `font-[Inter]`. Numeric / named font-weight
-  arbitraries (`font-[600]`, `font-[medium]`) are weight tokens —
-  not font-family drift — and pass through.
-
-### 3. border-radius literal ban
-
-No `border-radius:` value outside `DESIGN.md.visual.radius`. Authored
-forms caught:
-
-- Inline `border-radius: 12px` / `border-radius: 0.5rem`.
-- Tailwind arbitrary `rounded-[13px]`, `rounded-[0.5rem]`.
-- Tailwind scale aliases with **no** `DESIGN.md.visual.radius` key of
-  the same name: bare `rounded` (Tailwind's `DEFAULT`), `rounded-xl`,
-  `rounded-2xl`, `rounded-3xl`, `rounded-none`. These resolve to
-  Tailwind defaults, not `DESIGN.md` tokens.
-- `rounded-sm` / `rounded-md` / `rounded-lg` / `rounded-full` are
-  **allowed only in an iter whose own envelope re-binds that name**.
-  The schema's `visual.radius` keys are exactly `sm|md|lg|full`, and
-  the mandatory `theme.extend.borderRadius` injection re-binds those
-  four names to the `DESIGN.md` tokens — but the reviewer verifies that in
-  the iter's html rather than assuming it. An iter that omits the
-  envelope, drops a key from the `borderRadius` map, or binds it to a
-  different value renders Tailwind's default, and the alias is flagged
-  exactly as before. Same for the side/corner prefixes
-  (`rounded-t-md`, `rounded-tl-lg`, …).
-
-### 4. box-shadow literal ban (including rgba color slot)
-
-No `box-shadow:` declaration outside `DESIGN.md.visual.shadow`. The
-shadow value's embedded `rgba(...)` color slot is also covered.
-Authored forms caught:
-
-- Inline `box-shadow: 0 1px 2px rgba(15,23,42,0.05)`.
-- Tailwind arbitrary `shadow-[0_4px_6px_rgba(0,0,0,0.1)]`.
-- Tailwind scale aliases with **no** `DESIGN.md.visual.shadow` key of
-  the same name: bare `shadow` (Tailwind's `DEFAULT`), `shadow-xl`,
-  `shadow-2xl`, `shadow-inner`, `shadow-none`.
-- Every `drop-shadow-<alias>` form, including `drop-shadow-sm|md|lg` —
-  the alias resolves through `theme.dropShadow`, which the mandatory
-  envelope does not inject, so it renders a Tailwind default no matter
-  what `visual.shadow` declares. The arbitrary form
-  `drop-shadow-[...]` carries its own literal and is judged like any
-  other arbitrary value: compliant when the literal is one of the
-  `visual.shadow` tokens, drift otherwise.
-- `shadow-sm` / `shadow-md` / `shadow-lg` are **allowed only in an iter
-  whose own envelope re-binds that name**. The schema's `visual.shadow`
-  keys are exactly `sm|md|lg`, and the mandatory
-  `theme.extend.boxShadow` injection re-binds those three names to the
-  `DESIGN.md` tokens — but the reviewer verifies that in the iter's html
-  rather than assuming it, so an iter with a missing, incomplete, or
-  overwritten `boxShadow` map still has its aliases flagged.
-- Tailwind's own runtime custom properties (`--tw-ring-offset-width`,
-  `--tw-shadow`, …) never count as drift on their own — the reviewer
-  ignores them. A literal `box-shadow:` value or an
-  `rgba(...)` slot next to one of them is still caught.
-
-### 5. contrast floor
+### Contrast floor
 
 Text must meet `DESIGN.md.accessibility.contrast_ratio_min` against the
 background it sits on, or WCAG AA where the pack declares no floor.
 
-The reviewer reads a pair from any declaration block that states both a text
-colour and a background — a rule body inside `<style>`, or one inline
-`style="..."` attribute — resolving `:root` tokens first. So a block
-setting `color:` without a `background-color:` is judged against
-nothing, which is not permission: the colour it inherits still has to
-carry the ratio, and the reviewer walks it.
+The reviewer reads a pair from the element that states both a text colour
+and a background, such as `text-text` on `bg-surface`. An element that sets
+a text colour without a background is judged against nothing, which is not
+permission: the colour it inherits still has to carry the ratio, and the
+reviewer walks it.
 
 - Pair every foreground with the background it is actually drawn on,
-  in the same block, so the ratio is checkable.
+  on the same element, so the ratio is checkable.
 - Pick both from `DESIGN.md.visual.colors`. A pair of tokens that fails
   the declared floor is a defect in the palette, not a licence to write
   a literal.
@@ -223,14 +172,13 @@ documentation panel — has that class read as if it were live, and the
 literal inside it is reported as drift.
 
 Escape the sample, or keep it out of the rendered HTML. A finding on a
-sample cannot be waived, and rewriting the sample to satisfy the reviewer
+sample cannot be waived, and rewriting the sample to clear the finding
 would leave the screen showing markup nobody writes.
 
-### Safelisted CSS-wide keywords
+### Values that pass
 
-The following values are **not** treated as drift in any of the four
-categories above — they are CSS inheritance / system keywords with no
-visual identity:
+These values are reported in none of the four kinds. They are CSS
+inheritance and system keywords with no visual identity:
 
 - `inherit`
 - `initial`
@@ -241,25 +189,23 @@ visual identity:
 - `none`
 - `0` (dimensionless)
 
-Authoring `font-family: inherit`, `border-radius: 0`, or
-`box-shadow: none` passes the reviewer even when not present in
-`DESIGN.md`.
+So `font-family: inherit`, `border-radius: 0`, `box-shadow: none`,
+`rounded-none` and `shadow-none` pass. A value that holds a `var(...)`
+reference passes too: the value behind it is read where the page declares
+it.
 
 ### Allowed expression forms
 
-The generator must express every styled surface as one of:
+Express every styled surface as one of:
 
-- A Tailwind utility class whose token resolves through the
-  `tailwind.config.theme.extend.*` injection above (e.g. `bg-primary`,
-  `text-text`, `rounded-md`, `shadow-lg`, `font-display`). These
-  utilities reference `DESIGN.md` tokens by name and never carry a
-  literal in the rendered DOM.
-- A CSS custom-property reference via `var(--token-name)` where the
-  `--token-name` is declared in a `:root { ... }` block inside the
-  iter's `<style>` head. The reviewer resolves the `var()` against
-  the `:root` map and re-validates the resolved value against
-  `DESIGN.md`.
-- A `theme(...)` reference to the injected Tailwind theme.
+- A Tailwind utility the theme block names (`bg-primary`, `text-text`,
+  `rounded-md`, `shadow-lg`, `font-display`). It references a `DESIGN.md`
+  token by name and carries no value in the page.
+- A `var(--name)` reference to a property of the theme block, only where no
+  utility fits. Tailwind 4 writes a theme variable to the page only when
+  some utility on the page uses it, so a `var()` to a property no utility
+  uses resolves to nothing. Never declare a theme property again outside
+  the block.
 
 ### Other envelope constraints
 
@@ -270,17 +216,16 @@ The generator must express every styled surface as one of:
   part of the reviewed file, so a literal there is drift nobody sees.
 - Markup is not a dependency. Transposing a block from a component
   catalogue and re-binding its palette classes to `DESIGN.md` tokens is
-  the expected way to build a screen. The reviewer reads the values a class
+  the expected way to build a screen. The command reads the values a class
   carries, not where the markup came from, so a transposed block passes
   once `bg-blue-500` becomes `bg-primary` and `rounded-xl` becomes
   `rounded-md`. Take the structure; re-bind the palette.
 - One self-contained HTML file; embedded CSS / JS minimal.
 - All declared UI contract screens reachable; loading / empty / error /
   success states representable.
-- The reviewer reports **one finding per distinct offending value**, not
-  one per occurrence: a single drifting token repeated across N screens is one
-  entry in `designMdViolations[]`. Fix the value once and the finding clears —
-  do not expect the count to track the number of places it appears.
+- `designMdViolations[]` holds **one entry per distinct value**, not one per
+  occurrence: a value repeated across N screens is one entry. Do not expect
+  the count to track the number of places it appears.
 
 ### Plain text needs a reason
 

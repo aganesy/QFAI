@@ -40,7 +40,7 @@ command, score or check decides that the loop is done.
 - `.qfai/assistant/skill/qfai-prototyping/references/iteration-loop.md` — the
   iteration, its files, and when the loop ends
 - `.qfai/assistant/skill/qfai-prototyping/references/generator-prompt.md` —
-  generator system prompt, Tailwind CDN and DESIGN.md token injection rules
+  generator system prompt, the Tailwind 4 page head and the token rules
 - `.qfai/assistant/skill/qfai-implement/references/ui-affecting.md#plain-text-in-ui-source`
   — the one copy of the procedure for a plain text, which the generator
   applies to every text it writes
@@ -206,7 +206,12 @@ under `.qfai/prototype/`, or `00` when there are none.
    starts from the primary UI contract preflight resolved: the one the request
    names, else `prototyping.primaryUiContract`. Writes
    `.qfai/prototype/iter-NN/index.html`, holding every variant when this is the
-   run's first iteration and `variants` is not `none`.
+   run's first iteration and `variants` is not `none`. Before an iteration
+   built against a changed `DESIGN.md`, it runs `npx qfai catalog design`
+   again. After writing a page that is not a `restyle` list, it runs
+   `npx qfai validate --profile prototyping --fail-on never`; when that reports
+   `QFAI-DCAT-008` on the page, it copies the `@theme` block of
+   `.qfai/catalog/theme.css` into the page again and re-runs the command.
 2. **Build** (the session agent). Serves `.qfai/prototype/` at the URL
    preflight checked, starting the server on the first iteration and keeping it
    running for the loop, and hands `<url>/iter-NN/` to the reviewer. In an
@@ -227,8 +232,11 @@ under `.qfai/prototype/`, or `00` when there are none.
    summary whose `layoutAntiPatternsDetected[]` is not empty scores
    `informationArchitecture` at most `acceptable`; a higher score is written as
    `acceptable`. It runs the reviewer's attempts and writes a failed pair's
-   payload, as the payload schema sets out. Then it appends one line for the
-   iteration to `progress.md`.
+   payload, as the payload schema sets out. For each `QFAI-DCAT-004` to `QFAI-DCAT-007` finding the command of step 1
+   reported on `iter-NN/index.html`, it adds one `designMdViolations[]` entry to
+   the summary, or to each variant's: the kind `color`, `font`, `radius` or
+   `shadow`, and the value the finding names as `found`. Then it appends one
+   line for the iteration to `progress.md`.
 5. **The user.** Put the prototype to the user, as below.
 
 ### Putting the prototype to the user
