@@ -96,6 +96,7 @@ describe.each(TREES)("%s", (tree) => {
   // QFAI:EX-0001-0273-03
   // QFAI:EX-0001-0273-04
   // QFAI:EX-0001-0273-06
+  // QFAI:EX-0001-0273-10
   it("puts the variants to the user as one comparison and narrows to one prototype on their answer", async () => {
     const step = await read(tree, "step/prototyping-loop/STEP.md");
     const ask = flat(step.slice(step.indexOf("### Putting the prototype to the user")));
@@ -107,6 +108,9 @@ describe.each(TREES)("%s", (tree) => {
     );
     expect(ask).toContain("A reply whose `keep from` line names another variant is a combination.");
     expect(ask).toContain("Neither the agent nor a review's scores pick a variant.");
+    expect(ask).toContain(
+      "shows each variant's `?variant=<id>` address, blocking findings, layout anti-patterns and `DESIGN.md` violations. Neither the sheet nor the message that carries it shows a review score",
+    );
     expect(ask).toContain(
       "**A pick, a combination or a rejection** — the answer to an iteration with variants — runs the next iteration as one prototype",
     );

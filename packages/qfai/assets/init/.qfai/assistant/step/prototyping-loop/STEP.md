@@ -250,15 +250,17 @@ inputs leave open — through `AskUserQuestion` where it is callable and the
 rule's fallback where it is not; the rest take the griller's recommendation.
 Read `.qfai/assistant/skill/qfai-grilling/SKILL.md` before resuming it.
 
-Show the user where the prototype is, the four scores, and every blocking
+Show the user where a single prototype is, its four scores, and every blocking
 finding, layout anti-pattern and `DESIGN.md` violation the review lists. The
 review informs the answer; it does not replace it.
 
 With variants, the reaction is put as one compare sheet, not through
 `AskUserQuestion`: the sheet follows `.agents/rules/reply-forms.md`, in its
 carrier order and reply text, and shows each variant's `?variant=<id>`
-address, scores, blocking findings, layout anti-patterns and `DESIGN.md`
-violations. A reply whose `keep from` line names another variant is a
+address, blocking findings, layout anti-patterns and `DESIGN.md`
+violations. Neither the sheet nor the message that carries it shows a review
+score: scores beside the variants would rank them before the user has looked,
+and they stay in each variant's `review.json`. A reply whose `keep from` line names another variant is a
 combination. A reply with no `pick:` whose `why:` turns down every variant is
 a rejection. Neither the agent nor a review's scores pick a variant. The sheet
 recommends only as `.agents/rules/reply-forms.md` § 1 permits.
