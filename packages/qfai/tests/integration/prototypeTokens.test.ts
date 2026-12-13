@@ -318,7 +318,7 @@ describe("a prototype is built on the generated theme and checked by the command
     expect(loop).toContain("`QFAI-DCAT-008`");
 
     const reviewer = flat(await reference("reviewer-prompt.md"));
-    expect(reviewer).toContain("`qfai validate` reads colours, fonts, radii and shadows");
+    expect(reviewer).toContain("`npx qfai validate` reads colours, fonts, radii and shadows");
     expect(reviewer).toContain("the remaining `DESIGN.md` categories");
     expect(reviewer).toContain("In a `restyle` iteration");
   });

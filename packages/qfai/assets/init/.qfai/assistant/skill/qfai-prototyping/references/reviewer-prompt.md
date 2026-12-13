@@ -7,7 +7,7 @@ through click, type, navigate, and scroll actions. Examine the latest iteration
 on four ordinal UX axes, report what must be
 fixed before it ships, detect layout anti-patterns, and emit a
 `pivotDirective`. Brand identity (color, type, radius, shadow) is
-locked by root `DESIGN.md`. On a prototype page `qfai validate` reads colours, fonts, radii and shadows.
+locked by root `DESIGN.md`. On a prototype page `npx qfai validate` reads colours, fonts, radii and shadows.
 Check the prototype against the remaining `DESIGN.md` categories, and name each mismatch in a finding or in
 `designMdViolations[]`.
 
@@ -174,7 +174,7 @@ type Review = {
 
 Fill `designMdViolations` with the `contrast` entries you find. The session
 agent adds the `color`, `font`, `radius` and `shadow` entries of a prototype
-page from `qfai validate`; write those only in a `restyle` iteration, one per
+page from `npx qfai validate`; write those only in a `restyle` iteration, one per
 distinct value. The summary is the only place a
 screen-independent violation is recorded.
 
@@ -229,7 +229,7 @@ The four ordinal axes concern the interface's behavior and structure, not a
 free-form beauty rating. These checkable questions support the review.
 
 - **Conformant** — every visual value resolves to a `DESIGN.md` token, which
-  `qfai validate` checks on a prototype page.
+  `npx qfai validate` checks on a prototype page.
 - **Procured** — the composition came from a block someone designed.
 - **Restrained** — the counts under criteria 7 and 8.
 - **Consistent** — the same component type does the same job on every screen.
