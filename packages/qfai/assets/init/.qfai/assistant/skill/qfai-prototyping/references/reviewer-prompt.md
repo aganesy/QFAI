@@ -63,6 +63,7 @@ transition-pass percentages as a substitute for the qualitative review.
 - A screenshot or HTML snapshot, only when one was taken. Name any mandatory
   input you did not receive in a finding.
 - The layout anti-pattern registry the package ships.
+- The stress checks, when the session agent passes them: make them on each pair you review in full, after the task walk. They say what a failure is and where it is recorded.
 - Prior reviews: `iter-(NN-1)/review.json`, `iter-(NN-2)/review.json`
   (when present), from this run only: the run's first iteration, the first
   after `progress.md` records its `runScope`, has none. Where one of them is
@@ -437,8 +438,7 @@ registry loads.
 
 A conventional layout is not an entry here. A detection is put to the user
 as a defect, so reporting a familiar shape asks them to fix an ordinary
-product.
-Report what fails, not what is familiar.
+product. Report what fails, not what is familiar.
 
 ### `lap-007-state-not-represented`
 
