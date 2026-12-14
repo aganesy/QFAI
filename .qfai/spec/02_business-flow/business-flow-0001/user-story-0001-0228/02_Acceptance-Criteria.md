@@ -25,4 +25,5 @@ Feature: Finish prototyping when I confirm the prototype
     When it writes the prototype, its reviews and the handoff
     Then each is under `.qfai/prototype/`
     And a restyle session also edits only the stylesheet and motion entry points its handoff names
+    And the UI research register and the Do and Don't lines of root `DESIGN.md` the handoff adds are the files a session writes outside it
 ```

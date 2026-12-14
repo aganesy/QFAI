@@ -125,6 +125,8 @@ that entry while each of its cited sources that records a `package` matches
 the version the project pins in its breaking part, as the protocol's Version
 Rule reads it. An entry with a source that no longer matches, or whose
 package the project pins nowhere, covers nothing, and its subject stays a gap.
+So does an entry that holds only user-correction findings, which the
+protocol's register section defines.
 
 With one gap or more, run `.qfai/assistant/rule/research-first-protocol.md`
 before the session, scoped to UI and to the gaps alone: it researches no
@@ -143,13 +145,21 @@ When the research is done, write one register entry per researched subject,
 replacing an earlier entry with the same `subject`: every finding of its brief
 and reflection with its `action`, an applied reflection written as `adopt`, and
 the sources the findings cite added to the register's `sources` as the
-protocol's register section says.
+protocol's register section says. The new entry keeps the user-correction
+findings of the one it replaces. A research finding that contradicts one of
+them is `reject`.
 
 The stage report, the session report in a standalone invocation, records the
 check as one line per screen the run adds: `<ui-contract-id>/<screen>`, its
 type, and the pattern entry, component or register entry that covers each part,
 or the gap. A researched gap's line names the register entry the research
 wrote. A run that adds no screen says so instead.
+
+The corrections a user kept are read without a gap. For each screen in scope,
+added or not, the check also names the register entry whose `subject` is the
+screen's type or one of its components when that entry holds a
+user-correction finding, and the report records one line for that screen even
+when the run adds none. A `restyle` loop reads no register.
 
 ## What is grilled, and what is prototyped
 

@@ -37,7 +37,10 @@ handoff. A `restyle` loop writes those same files and, outside
 points: the repository paths its `final/handoff.json` lists under
 `entryPoints.stylesheet` and `entryPoints.motion`. Beside the loop,
 `prototyping-grill` writes what its UI research found to the UI research
-register, `.qfai/catalog/ui-research.yaml`, which later runs reuse. No `qfai`
+register, `.qfai/catalog/ui-research.yaml`, which later runs reuse. After the
+user confirms, `prototyping-handoff` asks which of their corrections to keep
+as rules, and writes the kept ones to root `DESIGN.md`, as **Do** and
+**Don't** lines, and to that register. No `qfai`
 command writes any of these files. A command reads the handoff record
 `.qfai/prototype/final/handoff.json`, which
 `npx qfai validate --profile saas-package` checks against the CLI-HANDOFF schema, and the plain text of the
@@ -58,12 +61,12 @@ Prototyping takes its direction from P3 and P4, and opens no file under
 
 ## Steps
 
-| Step                    | Runs                                                                                                      |
-| ----------------------- | --------------------------------------------------------------------------------------------------------- |
-| `prototyping-grill`     | Always, first: fixes the scope and settles by talking what the prototype is for                           |
-| `prototyping-preflight` | Always: checks the UI contracts, root `DESIGN.md` and the Playwright environment, and writes the theme    |
-| `prototyping-loop`      | Always: build, review, and put each reviewed prototype to the user until they accept                      |
-| `prototyping-handoff`   | Only after the user confirmed the prototype: copy it and write the handoff (restyle: `handoff.json` only) |
+| Step                    | Runs                                                                                                                                             |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `prototyping-grill`     | Always, first: fixes the scope and settles by talking what the prototype is for                                                                  |
+| `prototyping-preflight` | Always: checks the UI contracts, root `DESIGN.md` and the Playwright environment, and writes the theme                                           |
+| `prototyping-loop`      | Always: build, review, and put each reviewed prototype to the user until they accept                                                             |
+| `prototyping-handoff`   | Only after the user confirmed the prototype: copy it, write the handoff (restyle: `handoff.json` only) and offer the user's corrections as rules |
 
 A step's gate that ends the run ends the invocation: zero UI-bearing contracts
 at preflight, an escalated decision before the first iteration, or a stop or a
@@ -78,8 +81,8 @@ Select roles by `.qfai/assistant/rule/shared-skill-delegation-baseline.md`.
 
 Questions to the user follow
 `.qfai/assistant/rule/shared-skill-operating-baseline.md#user-questions-askuserquestion-protocol`.
-This skill's own are whether a reviewed prototype is done and a missing brand
-intent.
+This skill's own are whether a reviewed prototype is done, which of the user's
+corrections to keep as rules, and a missing brand intent.
 
 ### Reviewer Gate
 
@@ -109,6 +112,8 @@ no question. Under a no-question mode, list any remaining actions instead.
 - ask-user:
   - whether a reviewed prototype is done — this skill's own operation, because
     look and feel are the user's judgement
+  - which of the user's corrections to keep as rules — before root `DESIGN.md`
+    or the UI research register is written, because a rule binds later runs
 
 project_memory:
 
