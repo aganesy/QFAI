@@ -183,6 +183,8 @@ session decided but not every practice the research found.
   `defer` finding, such as one that contradicts root `DESIGN.md` or one nobody
   verified, reaches neither role, even where it shares a source with an
   adopted one.
+- **Kept corrections.** A user-correction finding of a named entry is always
+  `adopt`, and is passed on like any other adopted finding.
 - **Only this lineage's entries.** The session agent passes a lineage,
   `<ui-contract-id>/<screen>`, only the findings of the entries its own line
   names; a screen whose line names no entry gets none.
@@ -271,6 +273,11 @@ it, and removing its row from `## Escalated`** — the file is the current state
 of the tree, not its history. The history is the run's deliberation record:
 the question and its answer are one Interview row there, and each decision the
 resumed session adopts is an Agent decisions row.
+
+When the answer asks for a change, a different design, a combination or a
+rejection, also append one `request` line to `progress.md`: the `iter-NN` it
+answered and the user's words, quoted. `prototyping-handoff` reads these lines
+to offer the user's corrections as rules.
 
 How the session ends decides the route:
 

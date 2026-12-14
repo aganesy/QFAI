@@ -92,7 +92,8 @@ write the ones that do not land in `DESIGN.md` to the UI research register,
 each `section-pattern`, `component` and `accessibility` survey finding and each
 brief finding, one entry per screen type or component, a section-pattern finding
 under the screen type it serves, with its `action` and the sources the record
-gives for it, replacing an earlier entry with the same `subject`. Colour,
+gives for it, replacing an earlier entry with the same `subject` and keeping that entry's
+user-correction findings. Colour,
 typography and motion findings, which only the survey records, are points of
 `DESIGN.md` only. A record with none of these findings writes no entry, and a UI
 contract gains no part for any of them. These entries are written even when
@@ -113,7 +114,9 @@ Before anything is generated from `DESIGN.md`:
 
 Once a prototyping loop has started, `DESIGN.md` is read-only for it. To change
 it, return to SDD for a triaged and authorized repair; the next iteration is
-built from the validated result.
+built from the validated result. The one exception comes after the loop:
+`prototyping-handoff` adds the **Do** and **Don't** lines the user chose to
+keep from their corrections, and changes no token.
 
 ## Passes when
 

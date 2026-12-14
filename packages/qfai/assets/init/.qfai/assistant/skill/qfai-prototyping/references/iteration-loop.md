@@ -42,7 +42,9 @@ The reviewer operates Playwright live. A screenshot or HTML snapshot is an
 additional input, taken only when someone needs it.
 
 `progress.md` is one file for the whole run. The session agent appends a
-one-line summary at the end of each iteration.
+one-line summary at the end of each iteration, and one `request` line for each
+answer that asks for a change, a different design, a combination or a
+rejection.
 
 ## When the loop ends
 
@@ -124,3 +126,5 @@ prototype. It is neutral with respect to AI behavior.
 
 Root `DESIGN.md` is read-only for the loop. To change brand identity, edit
 `DESIGN.md`; the next iteration is built and reviewed against the new tokens.
+Once the user has confirmed the prototype, `prototyping-handoff` may add the
+**Do** and **Don't** lines the user chose to keep; it changes no token.

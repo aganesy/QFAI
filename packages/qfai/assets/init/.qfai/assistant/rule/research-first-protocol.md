@@ -233,7 +233,16 @@ entries:
   Interview row that carries them with their sources, except colour, typography
   and motion survey findings, which land in `DESIGN.md`. A section-pattern
   finding goes to the entry of the screen type it serves. A new entry replaces
-  an earlier one with the same `subject`.
+  an earlier one with the same `subject`, and keeps that entry's
+  user-correction findings.
+- **User-correction findings.** A finding whose `reason` opens with
+  `User correction:` is a user-correction finding. `prototyping-handoff` adds
+  one, always `adopt`, for each screen type or component rule the user chose
+  to keep from their corrections to a prototype, to the entry with that
+  `subject` or to a new one. An entry whose every finding is a user-correction
+  finding covers nothing: the subject is still researched. `prototyping-grill`
+  names such an entry for every screen in scope whose type or component is its
+  `subject`, so the finding reaches a later prototype without a gap.
 - **Sources.** A source the register already holds, the same `url` for an
   `external` source or the same `locator` for a `primary` or `secondary` one,
   keeps its stored `id`. A new source keeps its `id` unless the register holds

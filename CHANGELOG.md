@@ -18,6 +18,16 @@ This changelog follows Keep a Changelog and Semantic Versioning.
   `DESIGN.md` that parses and no committed design catalogue. Until now only
   the reviewer agent read these values.
 
+- **A prototype handoff offers the user's corrections as rules.** The loop
+  notes each change the user asks for in `progress.md`. After the user
+  confirms, `prototyping-handoff` takes the requests the review of that
+  iteration had not listed, drops the ones that concern a single screen's
+  content, and asks once which to keep. A kept rule about one screen type or
+  component becomes a finding of the UI research register, which
+  `prototyping-grill` names for every later screen of that type or with that
+  component. Every other kept rule becomes a **Do** or **Don't** line of root
+  `DESIGN.md`, with no token changed.
+
 - **Prototype runs keep their UI research in a register and reuse it.**
   `.qfai/catalog/ui-research.yaml` holds, for each screen type or component,
   the findings a run adopted, rejected and deferred, with their sources.

@@ -308,9 +308,12 @@ describe.each(TREES)("%s", (tree) => {
     for (const step of ["prototyping-grill", "prototyping-loop", "prototyping-handoff"]) {
       const writes = section(await read(tree, `step/${step}/STEP.md`), "Writes");
       for (const target of writes.matchAll(/`(\.qfai\/[^`]+)`/g)) {
-        // The grill's research outlives the run in the UI research register, the one file a
-        // prototyping step keeps outside the prototype folder.
-        if (step === "prototyping-grill" && target[1] === ".qfai/catalog/ui-research.yaml")
+        // The grill's research and the corrections the user keeps at the handoff outlive the
+        // run in the UI research register, the one `.qfai/` file kept outside the prototype folder.
+        if (
+          (step === "prototyping-grill" || step === "prototyping-handoff") &&
+          target[1] === ".qfai/catalog/ui-research.yaml"
+        )
           continue;
         expect(target[1], `${step} writes outside the prototype folder`).toMatch(
           /^\.qfai\/prototype\//,
