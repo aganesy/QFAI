@@ -37,6 +37,11 @@ This changelog follows Keep a Changelog and Semantic Versioning.
 
 ### Changed
 
+- **The comparison of prototype variants shows no review score.** The
+  compare sheet `prototyping-loop` puts to the user shows each variant's
+  address, blocking findings, layout anti-patterns and `DESIGN.md`
+  violations. Scores beside the variants ranked them before the user had
+  looked; they stay in each variant's `review.json`.
 - **A prototype page is built on Tailwind 4 and the generated theme.** The
   page head of the generator prompt loads the Tailwind 4 browser build and
   copies the `@theme` block of `.qfai/catalog/theme.css`, in place of the

@@ -17,6 +17,7 @@ Feature: Compare first-iteration variants before I choose a direction
     Given a reviewed first iteration with variants
     When it is put to the user as one comparison
     Then the user picks one, combines parts, or rejects all, and neither the agent nor a score picks
+    And the comparison shows each variant's review findings and no review score
     And the iteration with variants is never the confirmed prototype
     And the next iteration builds one prototype from that answer, and every later iteration stays one prototype
 
