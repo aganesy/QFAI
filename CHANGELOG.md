@@ -18,6 +18,15 @@ This changelog follows Keep a Changelog and Semantic Versioning.
   `DESIGN.md` that parses and no committed design catalogue. Until now only
   the reviewer agent read these values.
 
+- **The prototype review shows each screen at its edges.** In every iteration
+  without variants the reviewer makes five stress checks on each screen it
+  reviews in full: the states of each catalogued part, one row and a full page
+  of rows, each data text at its declared length and as one unbroken string, a
+  width of 320 CSS pixels and a zoom of 200%. It makes each case in its own
+  session, and the generator marks each catalogued part with
+  `data-qfai-part`. A failure the run made is a blocking finding; one a scoped
+  run's confirmed prototype already had, and any in a `restyle` iteration, is
+  critique. A field no contract bounds is reported, not checked.
 - **A prototype handoff offers the user's corrections as rules.** The loop
   notes each change the user asks for in `progress.md`. After the user
   confirms, `prototyping-handoff` takes the requests the review of that

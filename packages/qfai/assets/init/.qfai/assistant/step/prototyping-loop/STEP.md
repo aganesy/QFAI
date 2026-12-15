@@ -53,6 +53,10 @@ command, score or check decides that the loop is done.
   the design direction is reviewed.
 - `.qfai/assistant/skill/qfai-prototyping/references/review-payload-schema.md`
   — the closed per-screen payload
+- `.qfai/assistant/skill/qfai-prototyping/references/stress-checks.md` — the
+  five checks the reviewer makes at the edges the contracts and the component
+  catalogue name. Pass it to the reviewer in every iteration that has no
+  variants, and never to a variant's reviewer.
 
 ## Delegation Scope Table
 
@@ -225,7 +229,9 @@ under `.qfai/prototype/`, or `00` when there are none.
    prompt: the four ordinal UX axes, a critique of at most 500 words,
    `blockingFindings`, `layoutAntiPatternsDetected[]`,
    `designMdViolations[]` and `pivotDirective`. A variant's reviewer reviews
-   that variant alone and never opens another.
+   that variant alone and never opens another. In an iteration with no
+   variants the reviewer also makes the stress checks on each pair it reviews
+   in full, and records what fails as the stress checks reference says.
 4. **Session agent.** Writes each payload to
    `iter-NN/<ui-contract-id>/<screen>.review.json` and the summary to
    `iter-NN/review.json`. Each variant's files go under `iter-NN/variant-<id>/`.
@@ -323,6 +329,11 @@ confirmation.
   [UI research findings](#ui-research-findings) for this lineage, when its
   gap-check line names a register entry. The reviewer prompt says how they are
   graded.
+- In an iteration with no variants, the stress checks reference, and with it:
+  `.qfai/assistant/rule/references/base-components.yaml`; the output of
+  `npx qfai catalog components --brief` when `.qfai/catalog/components.yaml`
+  is committed; and the UI contract with the contracts its
+  `x-qfai-depends-on` names, where the third check reads a field's length.
 - A screenshot or HTML snapshot, only when one was taken. A finding names any
   mandatory input that is missing.
 

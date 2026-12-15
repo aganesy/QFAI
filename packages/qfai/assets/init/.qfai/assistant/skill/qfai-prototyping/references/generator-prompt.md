@@ -223,6 +223,17 @@ Express every styled surface as one of:
 - One self-contained HTML file; embedded CSS / JS minimal.
 - All declared UI contract screens reachable; loading / empty / error /
   success states representable.
+- In every iteration without variants, the reviewer shows each screen at
+  320 CSS pixels wide, at 200% zoom, with one row and a full page of rows, and
+  with each data text at its declared length and as one unbroken string. Build
+  so that nothing is cut off, covered or out of reach there: let a text wrap
+  or break, or truncate it with a link or an expand control that shows the
+  whole value, never a `title` attribute alone. A table may scroll inside its
+  own container unless root `DESIGN.md` sets `table_narrow: stack`.
+- Mark each region built from a listed component or a base component
+  catalogue entry with `data-qfai-part`, its value the component's name or
+  the entry's `id`. The reviewer brings each marked part into the states its
+  entry lists, so give every state the screen can enter its own look.
 - `designMdViolations[]` holds **one entry per distinct value**, not one per
   occurrence: a value repeated across N screens is one entry. Do not expect
   the count to track the number of places it appears.

@@ -195,3 +195,4 @@
 | US-0001-0318 | Settle the domain terms before the interview and the specification                     | `user-story-0001-0318/` |
 | US-0001-0319 | Keep UI research in a register that later prototype runs reuse                         | `user-story-0001-0319/` |
 | US-0001-0320 | Keep the user's prototype corrections as rules later runs read                         | `user-story-0001-0320/` |
+| US-0001-0321 | Show a prototype at the edges its contracts and catalogue name                         | `user-story-0001-0321/` |

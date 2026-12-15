@@ -715,6 +715,7 @@
     "tests/integration/specsMarkdownlintConfig.test.ts",
     "tests/integration/skills/qfaiPrototyping.confirmation.test.ts",
     "tests/integration/skills/qfaiPrototyping.corrections.test.ts",
+    "tests/integration/skills/qfaiPrototyping.stressChecks.test.ts",
     "tests/integration/skills/qfaiPrototyping.restyleGuards.test.ts",
     "tests/integration/skills/qfaiPrototyping.variants.test.ts",
     "tests/integration/prototypingReviewerCalibration.test.ts",
