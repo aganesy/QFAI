@@ -192,6 +192,96 @@ node "$qfaiCli" validate --fail-on error --format github
 node "$qfaiCli" report
 ```
 
+## Measure a change to the prototyping guidance
+
+Use this when a change to the prototyping skill, its steps or its checks
+claims to make prototypes better, and you need grounds to keep it or revert
+it. It is one pair of runs made by hand. Nothing here runs in CI, and no
+runner or fixture is kept for it.
+
+The pair is the commit just before the change and the commit that holds it.
+For several changes that landed together, compare the commit before the first
+with the commit after the last.
+
+Two people or sessions take part. The operator starts and answers the runs and
+sees every iteration of both arms. The judge is a person who has seen neither
+run. An agent session can be the operator; a reviewer agent is never the judge.
+
+### Prepare
+
+1. Write one brief: the UI contracts, the root `DESIGN.md`, the request text,
+   and the answer to every question the stage's interview can ask. Pick
+   screens with a list or a table and a form, so that every check has
+   something to read. The request asks for no variants: one direction is built
+   and reviewed in every iteration. Keep the brief; both runs start from a copy.
+2. Add a worktree at each of the two commits, as [setup](#setup) says. In
+   each, run `pnpm install` and `pnpm build`, then `pnpm pack` in
+   `packages/qfai`.
+3. Make two empty directories under the scratch directory. In each, install
+   that arm's tarball, so that `npx qfai` there resolves to that arm, and the
+   same Playwright version with its browser. Run `npx qfai init`, then copy
+   the brief in.
+
+### Run
+
+Run the prototyping stage once in each directory.
+
+- Use the same host, model and settings, and a new session for each run.
+- Give the same request text, and answer every question from the brief. Write
+  down a question the brief did not foresee and give both runs the same answer.
+- Ask for no change. Confirm the first iteration whose `review.json` holds no
+  `blockingFindings`, or the third iteration when none is clean. The run ends
+  at the handoff that follows.
+- Note the wall time from the request to the handoff, and the cost the host
+  reports for the session.
+
+### Measure
+
+Read these from what each run left under `.qfai/prototype/`:
+
+| Measure                          | Source                                                          |
+| -------------------------------- | --------------------------------------------------------------- |
+| Iterations to the handoff        | The `iter-NN` directories                                       |
+| Blocking findings, by iteration  | `blockingFindings` in each `iter-NN/review.json`                |
+| Review time                      | The sum of `wallTimeSec` over the per-screen review payloads    |
+| Values outside the design tokens | `validate` from the newer arm, run in both trees: `final/` only |
+| Wall time and cost of the run    | The operator's notes                                            |
+
+The newer arm's `validate` is the one measure applied to both arms alike. A
+finding that says the older page lacks what the check reads is a difference in
+kind, not a count: report it apart.
+
+### Judge blind
+
+1. The operator copies each arm's `final/index.html`, and nothing else from
+   the run, to `A` and `B` by a coin flip, and writes which is which in a file
+   the judge does not open.
+2. The judge serves both and, for each screen, picks `A`, `B` or no difference,
+   and lists every correction they would ask for. The judge looks at the
+   rendered pages only: the page source can show which arm built it.
+3. Open the file and map the picks to the arms.
+
+### Read the result
+
+One pair cannot tell the change from the difference between two runs of the
+same model. Report the result as an indication and say so.
+
+- The newer arm is picked on most screens and draws fewer corrections, at a
+  cost you accept: this points to keeping the change.
+- The newer arm is picked on no screen and costs more time or money: this
+  points to reverting. When several changes landed together, revert one on a
+  branch, rerun only that arm, and compare it with the two runs you have.
+- Anything between, a tie included: run a second pair on a different brief
+  before deciding.
+
+A pair run this way shows nothing about a change that acts only when variants
+are compared, or only after the handoff. Vary the brief or the stop rule to
+reach one, and say what you varied.
+
+Put the brief, the table, the picks and the corrections in the issue or pull
+request that acts on the result. Then remove the two worktrees and the two
+directories.
+
 ## Release
 
 - See `RELEASE.md` for details
