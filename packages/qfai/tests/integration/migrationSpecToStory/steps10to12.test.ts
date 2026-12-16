@@ -33,7 +33,6 @@ import { runStep } from "../../../src/migration/specToStory/harness.js";
 import { getInitAssetsDir } from "../../../src/shared/assets.js";
 import { deleteE2eCaseAnnotation } from "../../helpers/migrationE2eAnnotation.js";
 import { captureStdout } from "../../helpers/stdout.js";
-import { reminderSettings } from "../../helpers/reminderSettings.js";
 import { removeTempTree } from "../../helpers/tempTree.js";
 
 const PACKAGE_ROOT = path.resolve(__dirname, "../../..");
@@ -679,7 +678,7 @@ describe("migration steps 11 and 12: the free-text entry", () => {
   it("merges into the project's settings and keeps a hook group the project edited", async () => {
     const template = await readFile(path.join(getInitAssetsDir(), ".claude/settings.json"), "utf8");
     const settings: unknown = JSON.parse(
-      template.replace('"structured-question"', '"our-own-question"'),
+      template.replace('"qfai-not-installed"', '"our-own-install-check"'),
     );
     if (!isRecord(settings) || !isRecord(settings.hooks)) throw new Error("no hooks in template");
     const prompts: unknown = settings.hooks.UserPromptSubmit;
@@ -697,7 +696,7 @@ describe("migration steps 11 and 12: the free-text entry", () => {
     await captureStdout(() => runInit({ dir: byInit, force: false, dryRun: false, yes: true }));
 
     const kept =
-      'kept: .claude/settings.json hook group UserPromptSubmit "QFAI structured-question reminder" (edited here)';
+      'kept: .claude/settings.json hook group UserPromptSubmit "QFAI install check reminder" (edited here)';
     const first = await stepIn(root, 11);
     expect(first.code).toBe(0);
     expect(section(first.output, "Operations")).toContain(
@@ -709,10 +708,8 @@ describe("migration steps 11 and 12: the free-text entry", () => {
       `${REMINDERS}: write from the package`,
     ]);
     const merged = await readFile(path.join(root, ".claude/settings.json"), "utf8");
-    expect(merged).toBe(
-      reminderSettings(await readFile(path.join(byInit, ".claude/settings.json"), "utf8")),
-    );
-    expect(merged).toContain('"our-own-question"');
+    expect(merged).toBe(await readFile(path.join(byInit, ".claude/settings.json"), "utf8"));
+    expect(merged).toContain('"our-own-install-check"');
     expect(merged).toContain("QFAI free-text entry reminder");
     expect(merged).toContain('"Bash(ls)"');
 

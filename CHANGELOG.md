@@ -74,6 +74,20 @@ This changelog follows Keep a Changelog and Semantic Versioning.
   no longer reads colours, fonts, radii and shadows on a prototype page, and
   still does in a `restyle` iteration.
 
+### Removed
+
+- **`qfai init` no longer installs nine reminder hooks.** The Claude Code
+  and Codex hook files lose the structured-question reminder on each prompt
+  and the tool-time reminders for grilling, documentation clarity, minimal
+  implementation and the API budget, and `.agents/rules/reminders.json` loses
+  their texts. The rules they pointed at stay, and `AGENTS.md` still says
+  when to read each. The free-text entry reminder, the install check and the
+  turn-end check are unchanged. Init removes no hook group from a project
+  that already has them. A group that reads `reminders.json` prints nothing
+  once that file is the shipped one, which `qfai init --force` writes; a
+  group from a release that held its text in the command prints until it is
+  deleted by hand.
+
 ## [2.6.0] - 2026-11-30
 
 ### Added

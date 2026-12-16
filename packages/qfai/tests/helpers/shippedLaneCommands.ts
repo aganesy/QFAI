@@ -1540,7 +1540,13 @@ export const ALLOWED_INIT_CONTENT: ReadonlyMap<string, string> = new Map([
   // other two prompt reminders skip. Restoring the program reproduces `9da3dc80…`.
   // Re-pinned when init stopped appending the graph hook group. Derived by running `qfai init`
   // into a temp root; the previous digest was `e400fd79…`.
-  [".claude/settings.json", "495f83c3c174acbee53183aae46cd4376ce14c8e4f527a6aae07613da56f1bef"],
+  // Re-pinned when nine reminder groups were removed: the question-form group, the three grilling
+  // groups, the API-budget group, the documentation-clarity groups before a post and after a
+  // Markdown write or edit, and the implementation group. The file keeps the free-text entry and
+  // install check groups under `UserPromptSubmit` and the turn-end check groups, and has no
+  // `PreToolUse` or `PostToolUse` event. The digest is the hash of the shipped template, which
+  // init writes unchanged into an empty directory; the previous digest was `495f83c3…`.
+  [".claude/settings.json", "e2d9cc164018796467ab99e55b8ec7c419c479975efb973f3e2a0772109c4a0d"],
   // Inside `.codex/`, and pinned for the reason `.claude/settings.json` is: its commands are a
   // program an adopter's agent runs. Two `UserPromptSubmit` groups, structured-question and
   // free-text entry. Codex takes one command string, so each runs the same `node -e` reader
@@ -1595,7 +1601,10 @@ export const ALLOWED_INIT_CONTENT: ReadonlyMap<string, string> = new Map([
   // no character a hook shell expands. Removing both groups reproduces `939d6969…`.
   // Re-pinned for the same removal of the graph hook group as `.claude/settings.json`. Derived the
   // same way; the previous digest was `9fedc616…`.
-  [".codex/hooks.json", "366842df60e0d252d75f483abfd48ac355e7d3be8fa3880e7a228c305b2dce40"],
+  // Re-pinned for the same removal of reminder groups as `.claude/settings.json`: the free-text
+  // entry, install check and turn-end check groups remain. Derived the same way; the previous
+  // digest was `366842df…`.
+  [".codex/hooks.json", "3b6c3c6ed0b97958598c6be4d6b6522e9c77e3f6ca633262ecd7c1cbc447af92"],
   // Re-derived for the MERGED file, which carries both sides' edits: the three
   // retired `validation.traceability` knobs are gone (`brMustHaveSc`,
   // `scNoTestSeverity`, `orphanContractsPolicy`), the `forbidTestTodoStubs`

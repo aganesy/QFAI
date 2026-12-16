@@ -2,16 +2,10 @@
  * The Claude Code hooks `qfai init` seeds, checked as configuration and as
  * something that runs.
  *
- * A hook that parses but prints nothing Claude Code can read is silently dead:
- * plain stdout from a tool-loop hook reaches the debug log and nowhere else, so
- * the only evidence the reminder arrives is a run whose stdout parses as the
+ * A hook that parses but prints nothing Claude Code can read is silently dead,
+ * so the only evidence the reminder arrives is a run whose stdout parses as the
  * documented JSON envelope. Every shipped entry is executed here for exactly
  * that reason.
- *
- * The matcher set is pinned too. A shell-argument condition matches compound
- * commands it was never meant to, so the entries filter on tool name and on
- * file path, which do not have that failure. Widening them back is a change a
- * reader should see.
  *
  * The entries carry no message. Each runs one fixed reader over
  * `.agents/rules/reminders.json`, which `qfai init` refreshes where the project
@@ -27,15 +21,8 @@ import { fileURLToPath } from "node:url";
 import { beforeAll, describe, expect, it } from "vitest";
 
 import {
-  API_BUDGET_HOOK_MARKER,
-  DOCUMENTATION_CLARITY_HOOK_MARKER,
   FREE_TEXT_ENTRY_HOOK_MARKER,
-  GRILLING_DELEGATION_HOOK_MARKER,
-  GRILLING_DESIGN_ARTIFACT_HOOK_MARKER,
-  GRILLING_PLAN_HOOK_MARKER,
   INSTALL_CHECK_HOOK_MARKER,
-  MINIMAL_IMPLEMENTATION_HOOK_MARKER,
-  STRUCTURED_QUESTION_HOOK_MARKER,
 } from "../../src/core/claudeCodeHooks.js";
 import {
   PROJECT_DIR_PLACEHOLDER,
@@ -53,17 +40,8 @@ const MESSAGES_ARG = `${PROJECT_DIR_PLACEHOLDER}/.agents/rules/reminders.json`;
 /** The shipped message file. */
 const SHIPPED_MESSAGES = "packages/qfai/assets/init/root/.agents/rules/reminders.json";
 
-/** What the host writes to a `Bash` hook's stdin for one command. */
-function hookInput(command: string): string {
-  return JSON.stringify({
-    hook_event_name: "PreToolUse",
-    tool_name: "Bash",
-    tool_input: { command },
-  });
-}
-
 /**
- * The rule master each reminder restates, by the marker its entries carry.
+ * What each reminder names, by the marker its entries carry.
  *
  * The last two cases below hold a property of every entry in the file rather
  * than of a named one, so a reminder added later is covered without touching
@@ -71,14 +49,7 @@ function hookInput(command: string): string {
  * itself the failure those cases report.
  */
 const RESTATES: ReadonlyMap<string, string> = new Map([
-  [DOCUMENTATION_CLARITY_HOOK_MARKER, "documentation-clarity.md"],
-  [MINIMAL_IMPLEMENTATION_HOOK_MARKER, "minimal-implementation.md"],
-  [GRILLING_DESIGN_ARTIFACT_HOOK_MARKER, "grilling.md"],
-  [GRILLING_DELEGATION_HOOK_MARKER, "grilling.md"],
-  [GRILLING_PLAN_HOOK_MARKER, "grilling.md"],
-  [STRUCTURED_QUESTION_HOOK_MARKER, "user-questions.md"],
-  [API_BUDGET_HOOK_MARKER, "api-budget.md"],
-  // A skill rather than a rule master: the entry the request is sent to.
+  // The skill the request is sent to.
   [FREE_TEXT_ENTRY_HOOK_MARKER, "qfai-run"],
   [INSTALL_CHECK_HOOK_MARKER, "npm i -D qfai"],
 ]);
@@ -164,98 +135,6 @@ describe.each(SETTINGS_PATHS)("%s", (rel) => {
     catalog = JSON.parse(await readFile(path.join(repoRoot, SHIPPED_MESSAGES), "utf-8"));
   });
 
-  it("wires the reminder to a GitHub post and to a Markdown edit", () => {
-    expect([...hooks.keys()].sort()).toEqual(["PostToolUse", "PreToolUse", "UserPromptSubmit"]);
-
-    // Selected by matcher rather than by position: other reminders share the
-    // event, and asserting this one is the only entry made every later hook a
-    // failure of this test rather than of its own.
-    const preToolUse = hooks.get("PreToolUse") ?? [];
-    const github = preToolUse.filter((group) => group.matcher.includes("mcp__github__"));
-    expect(github).toHaveLength(1);
-    // Tool-name matching only. A `Bash` entry would need a shell-argument
-    // condition, which also matches compound commands unrelated to GitHub.
-    expect(github[0].matcher).not.toContain("Bash");
-    for (const entry of github[0].hooks) {
-      expect(entry.if).toBeUndefined();
-    }
-
-    const postToolUse = hooks.get("PostToolUse") ?? [];
-    expect(postToolUse).toHaveLength(2);
-    expect(postToolUse.map((group) => group.matcher)).toEqual(["Write|Edit", "Write|Edit"]);
-    expect(postToolUse[0].hooks.map((entry) => entry.if)).toEqual([
-      "Write(**/*.md)",
-      "Edit(**/*.md)",
-    ]);
-  });
-
-  it("restates the implementation rule with no path condition of its own", () => {
-    const postToolUse = hooks.get("PostToolUse") ?? [];
-    const group = postToolUse[1];
-
-    expect(group.hooks).toHaveLength(1);
-    expect(group.hooks[0].statusMessage).toBe(MINIMAL_IMPLEMENTATION_HOOK_MARKER);
-    // No `if`, deliberately. The condition is a permission-rule scope matched
-    // against the path, and naming source by extension would enumerate a
-    // language set: a language left out is a hook silently absent exactly where
-    // the rule is needed. The program decides instead, by what is plainly not
-    // source, so a language nobody listed still gets the reminder.
-    expect(group.hooks[0].if).toBeUndefined();
-  });
-
-  // QFAI:EX-0001-0196-53
-  it("prints the implementation reminder only for a file that is product source", async () => {
-    const entry = (hooks.get("PostToolUse") ?? [])[1]?.hooks[0];
-    if (entry === undefined) throw new Error("no implementation reminder entry");
-    const project = projectDirOf(repoRoot, rel);
-    const input = (file: string): string =>
-      JSON.stringify({
-        hook_event_name: "PostToolUse",
-        tool_name: "Edit",
-        tool_input: { file_path: file },
-      });
-
-    for (const file of [
-      "src/a.ts",
-      "scripts/run.ps1",
-      "lib/tool.rb",
-      path.join(project, "packages", "x", "src", "b.py"),
-    ]) {
-      const text = await runReminderHook(entry, project, input(file));
-      expect(text, file).toContain("minimal-implementation.md");
-    }
-    for (const file of [
-      "tmp/x.py",
-      "tests/a.ts",
-      "src/a.test.ts",
-      "src/a.spec.ts",
-      "README.md",
-      "package.json",
-      "config/app.yaml",
-      ".env.example",
-      ".qfai/spec/a.md",
-      path.join(os.tmpdir(), "draft.ts"),
-      "../outside.ts",
-    ]) {
-      await expect(runReminderHook(entry, project, input(file)), file).resolves.toBe("");
-    }
-    // Input that names no file is not a reason to stay silent.
-    for (const none of ["{}", "", "{ not json"]) {
-      const text = await runReminderHook(entry, project, none);
-      expect(text, JSON.stringify(none)).toContain("minimal-implementation.md");
-    }
-  });
-
-  it("points at the floor instead of restating it", async () => {
-    const entry = (hooks.get("PostToolUse") ?? [])[1]?.hooks[0];
-    const text =
-      entry === undefined ? "" : await runReminderHook(entry, projectDirOf(repoRoot, rel));
-    expect(text).toContain("keep what § 2 lists");
-    expect(text).toContain("mark a shortcut with its ceiling and lifting condition");
-    expect(text).not.toContain("error handling that prevents data loss");
-    expect(text).toContain("is it already in this codebase");
-  });
-
   it("runs a program directly, with no shell and no message of its own", () => {
     const readers = new Set<string>();
     for (const [, groups] of hooks) {
@@ -276,63 +155,11 @@ describe.each(SETTINGS_PATHS)("%s", (rel) => {
         }
       }
     }
-    // Seven shared readers cover the question-form and free-text entry schedules, the tool
-    // filters, once-per-session delivery and the install check; the reminder before a post shares
-    // the unfiltered tool-time reader.
-    expect(readers.size, "each entry uses one of the seven shared readers").toBe(7);
+    // One reader for the free-text entry schedule and one for the install check.
+    expect(readers.size, "each entry uses one of the two readers").toBe(2);
     for (const reader of readers) {
       expect(reader).toContain("process.argv[1]");
       expect(reader).toContain("process.argv[2]");
-    }
-  });
-
-  // The matcher fires on every shell command, so the program is what narrows it.
-  // `documentation-clarity.md` keeps its own hook off the shell for exactly the
-  // over-matching this filter prevents, and that decision is unchanged.
-  it("prints the budget reminder only for a network client or the API host", async () => {
-    const group = (hooks.get("PreToolUse") ?? []).find(
-      (candidate) => candidate.matcher === "Bash|PowerShell",
-    );
-    expect(group, "no PreToolUse group matches Bash and PowerShell").toBeDefined();
-    expect(group?.hooks.map((entry) => entry.statusMessage)).toEqual([API_BUDGET_HOOK_MARKER]);
-    const entry = group?.hooks[0];
-    if (entry === undefined) return;
-    const project = projectDirOf(repoRoot, rel);
-
-    for (const command of [
-      "gh api repos/owner/repo/actions/runs",
-      "gh pr checks",
-      "curl https://api.github.com/rate_limit",
-      "wget -q https://example.com",
-      "Invoke-RestMethod -Uri https://example.com",
-      "iwr https://example.com",
-      "python3 fetch.py https://api.github.com/rate_limit",
-    ]) {
-      const printed = await runReminderHook(entry, project, hookInput(command));
-      expect(printed, `${command} printed nothing`).toContain("api-budget.md");
-    }
-
-    for (const command of [
-      "git status && pnpm check-types",
-      "node scripts/check-bidi.mjs --highlight",
-      "echo ghost",
-      "cat curl.txt",
-    ]) {
-      await expect(runReminderHook(entry, project, hookInput(command))).resolves.toBe("");
-    }
-  });
-
-  // The host's payload is not part of this repository, so the entry prints
-  // nothing for input it does not recognise rather than guessing at a shape.
-  it("prints nothing for input that carries no command", async () => {
-    const group = (hooks.get("PreToolUse") ?? []).find(
-      (candidate) => candidate.matcher === "Bash|PowerShell",
-    );
-    const entry = group?.hooks[0];
-    if (entry === undefined) return;
-    const project = projectDirOf(repoRoot, rel);
-    for (const input of ["", "{ not json", "{}", JSON.stringify({ tool_name: "Bash" })]) {
-      await expect(runReminderHook(entry, project, input)).resolves.toBe("");
     }
   });
 
@@ -411,10 +238,10 @@ describe.each(SETTINGS_PATHS)("%s", (rel) => {
           const context: unknown = Reflect.get(output, "additionalContext");
           expect(typeof context).toBe("string");
           if (typeof context !== "string") return;
-          // The reminder names the rule it restates, and stays short enough to
+          // The reminder names what it points at, and stays short enough to
           // sit in front of the model on every fire.
           const master = RESTATES.get(entry.statusMessage);
-          expect(master, `no rule master recorded for ${entry.statusMessage}`).toBeDefined();
+          expect(master, `no name recorded for ${entry.statusMessage}`).toBeDefined();
           expect(context).toContain(master);
           expect(context.length).toBeLessThan(1000);
         }
@@ -432,19 +259,17 @@ describe("the shipped reminder catalog", () => {
   });
 
   // QFAI:EX-0001-0196-70
-  it("asks for a rule to be read once per session, and never from a brief", () => {
+  it("keeps a brief form for the free-text entry alone, and every full form short", () => {
     if (typeof catalog !== "object" || catalog === null) throw new Error("no reminder catalog");
     for (const [key, message] of Object.entries(catalog)) {
       if (typeof message !== "object" || message === null) continue;
-      // Only the free-text entry keeps a brief form; every other reminder goes silent after its
-      // first display.
       if (key !== "free-text-entry") {
         expect(message, `${key} keeps a brief form`).not.toHaveProperty("briefContext");
       }
       const brief: unknown = Reflect.get(message, "briefContext");
       if (typeof brief === "string") {
         expect(brief, `${key} brief sends the agent back to the file`).not.toMatch(/\bread\b/i);
-        expect(brief, `${key} brief names no rule or skill`).toMatch(/\.agents\/rules\/|qfai-run/);
+        expect(brief, `${key} brief names no skill`).toContain("qfai-run");
       }
       const output: unknown = Reflect.get(message, "hookSpecificOutput");
       const full: unknown =
@@ -452,65 +277,25 @@ describe("the shipped reminder catalog", () => {
           ? Reflect.get(output, "additionalContext")
           : undefined;
       if (typeof full === "string") {
-        // A full form that asks for its rule or skill to be read asks for it once per session.
-        if (/\bread the (?:rule|skill)\b/i.test(full)) {
-          expect(full, `${key} asks for a reread`).toMatch(
-            /\bread the (?:rule|skill) once per session\b/i,
-          );
-        }
-        // One or two sentences: the rule or skill it names holds the detail. The split is a rough
-        // guard; the 500-character cap below is the real bound on what a reminder may carry.
+        // One or two sentences. The split is a rough guard; the 500-character cap below is the
+        // real bound on what a reminder may carry.
         const sentences = full.split(/[.?!](?:\s|$)/).filter((part) => part.trim() !== "");
         expect(sentences.length, `${key} is longer than two sentences`).toBeLessThanOrEqual(2);
         expect(full.length, `${key} is longer than two lines`).toBeLessThan(500);
-        // Each names the rule or skill it points at; the install check names the missing launcher.
-        expect(full, `${key} names no rule or skill`).toMatch(
-          /\.agents\/rules\/|qfai-run|node_modules\/\.bin\/qfai/,
-        );
       }
     }
   });
 });
 
-// QFAI:SPEC-REF: AC-0001-0196-12, EX-0001-0196-37
-// These guards cover the shared instruction payload, not an agent's judgment.
-describe("documentation clarity reminder scope", () => {
-  const keys = [
-    "documentation-clarity-before-post",
-    "documentation-clarity-after-write",
-    "documentation-clarity-after-edit",
-  ] as const;
-  let messages: ReadonlyMap<string, string>;
+// These guards cover the rule's own text, not an agent's judgment.
+describe("documentation clarity rule scope", () => {
   let master: string;
 
   beforeAll(async () => {
-    const [messageText, ruleText] = await Promise.all([
-      readFile(path.join(repoRoot, SHIPPED_MESSAGES), "utf-8"),
-      readFile(
-        path.join(
-          repoRoot,
-          "packages/qfai/assets/init/root/.agents/rules/documentation-clarity.md",
-        ),
-        "utf-8",
-      ),
-    ]);
-    const parsed: unknown = JSON.parse(messageText);
-    if (typeof parsed !== "object" || parsed === null) throw new Error("no message table");
-    messages = new Map(
-      keys.map((key) => {
-        const value: unknown = Reflect.get(parsed, key);
-        if (typeof value !== "object" || value === null)
-          throw new Error(`${key} is not an envelope`);
-        const output: unknown = Reflect.get(value, "hookSpecificOutput");
-        if (typeof output !== "object" || output === null) {
-          throw new Error(`${key} has no hookSpecificOutput`);
-        }
-        const context: unknown = Reflect.get(output, "additionalContext");
-        if (typeof context !== "string") throw new Error(`${key} has no additionalContext`);
-        return [key, flat(context)];
-      }),
+    master = await readFile(
+      path.join(repoRoot, "packages/qfai/assets/init/root/.agents/rules/documentation-clarity.md"),
+      "utf-8",
     );
-    master = ruleText;
   });
 
   function clauses(text: string): string[] {
@@ -561,28 +346,7 @@ describe("documentation clarity reminder scope", () => {
     );
   }
 
-  it("allows numbers and links in pull request and issue bodies before posting", () => {
-    const allowance =
-      clauses(messages.get(keys[0]) ?? "").find(
-        (clause) =>
-          /\b(?:PR|pull[ -]requests?)\b/i.test(clause) &&
-          /\bissues?\b/i.test(clause) &&
-          /\bbod(?:y|ies)\b/i.test(clause) &&
-          /\bnumbers?\b/i.test(clause) &&
-          /\blinks?\b/i.test(clause),
-      ) ?? "";
-    expect(allowance).toMatch(/\b(?:allow\w*|may|can|belong\w*|permitted)\b/i);
-    expect(allowance).not.toMatch(/\b(?:no|never|prohibit\w*)\b[^.;]*\bnumbers?\b/i);
-  });
-
   it("keeps source and ordinary Markdown identifier restrictions and existing exceptions", () => {
-    for (const key of keys.slice(1)) {
-      const message = messages.get(key) ?? "";
-      expect(message).toMatch(/\bMarkdown\b/i);
-      expect(message).toMatch(
-        /\b(?:no|never|prohibit\w*)\b[^.;]*\b(?:issue|PR|pull[ -]request)\b[^.;]*\bnumbers?\b/i,
-      );
-    }
     const identifiers = flat(sectionOf(master, "## 1."));
     expect(identifiers).toMatch(/Never write[^.]*source code or Markdown files/i);
     expect(identifiers).toMatch(/Pull request and issue bodies[^.]*outside this clause/i);

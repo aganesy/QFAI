@@ -7,8 +7,8 @@
  *
  * The suites beside this one pin what reads the master: the primitive
  * (`grillingSkill`), the between-agents budget (`agentGrillingConvergence`),
- * the reminder hooks (`grillingHooks`), and each wired stage's own wiring. What
- * is pinned here is the master's own content, which none of them assert.
+ * and each wired stage's own wiring. What is pinned here is the master's own
+ * content, which none of them assert.
  */
 
 import { readdir, readFile } from "node:fs/promises";

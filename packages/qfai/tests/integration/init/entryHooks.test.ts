@@ -3,7 +3,6 @@
  * hook file the project already has, and says once that Codex runs its hooks only once trusted.
  */
 // QFAI:AC-0001-0196-11
-// QFAI:AC-0001-0196-12
 import { lstat, mkdir, mkdtemp, readdir, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
@@ -14,10 +13,8 @@ import { afterEach, describe, expect, it } from "vitest";
 import {
   FREE_TEXT_ENTRY_HOOK_MARKER,
   INSTALL_CHECK_HOOK_MARKER,
-  STRUCTURED_QUESTION_HOOK_MARKER,
 } from "../../../src/core/claudeCodeHooks.js";
 import { initQuietly, withEmptyRepo } from "./upgradeStates.js";
-import { reminderSettings } from "../../helpers/reminderSettings.js";
 import { expectNoEmbeddedReminderText } from "../../helpers/reminderAssertions.js";
 
 // tests/integration/init/<this file> -> tests -> packages/qfai
@@ -38,16 +35,22 @@ async function seed(root: string, rel: string, content: unknown): Promise<void> 
   await writeFile(path.join(root, rel), text, "utf-8");
 }
 
-/** The status messages of each `UserPromptSubmit` group, in file order. */
-async function promptMarkers(root: string, rel: string): Promise<unknown[][]> {
-  const parsed: unknown = JSON.parse(await readFile(path.join(root, rel), "utf-8"));
+/** The `UserPromptSubmit` groups of a hook file, in file order. */
+async function promptGroups(file: string): Promise<unknown[]> {
+  const parsed: unknown = JSON.parse(await readFile(file, "utf-8"));
   const hooks: unknown =
     typeof parsed === "object" && parsed !== null ? Reflect.get(parsed, "hooks") : undefined;
   const groups: unknown =
     typeof hooks === "object" && hooks !== null
       ? Reflect.get(hooks, "UserPromptSubmit")
       : undefined;
-  if (!Array.isArray(groups)) throw new Error(`${rel} has no UserPromptSubmit groups`);
+  if (!Array.isArray(groups)) throw new Error(`${file} has no UserPromptSubmit groups`);
+  return [...groups];
+}
+
+/** The status messages of each `UserPromptSubmit` group, in file order. */
+async function promptMarkers(root: string, rel: string): Promise<unknown[][]> {
+  const groups = await promptGroups(path.join(root, rel));
   return groups.map((group: unknown) => {
     const entries: unknown =
       typeof group === "object" && group !== null ? Reflect.get(group, "hooks") : undefined;
@@ -59,29 +62,14 @@ async function promptMarkers(root: string, rel: string): Promise<unknown[][]> {
 }
 
 /**
- * A structured-question group as a release wrote it into `.claude/settings.json`, standing for a
- * group copied across from the Claude Code settings into the Codex hook file.
+ * An install check group as an earlier release wrote it into `.claude/settings.json`, standing for
+ * a group copied across from the Claude Code settings into the Codex hook file.
  */
-async function claudeStructuredQuestionGroup(): Promise<unknown> {
-  const fixture: unknown = JSON.parse(
-    await readFile(
-      path.join(
-        packageRoot,
-        "tests",
-        "fixtures",
-        "claude-settings",
-        "earlier-reminder-groups.json",
-      ),
-      "utf-8",
-    ),
+async function earlierInstallCheckGroup(): Promise<unknown> {
+  const groups = await promptGroups(
+    path.join(packageRoot, "tests", "fixtures", "claude-settings", "earlier-reminder-groups.json"),
   );
-  const hooks: unknown =
-    typeof fixture === "object" && fixture !== null ? Reflect.get(fixture, "hooks") : undefined;
-  const groups: unknown =
-    typeof hooks === "object" && hooks !== null
-      ? Reflect.get(hooks, "UserPromptSubmit")
-      : undefined;
-  if (!Array.isArray(groups) || groups.length === 0) throw new Error("fixture has no prompt group");
+  if (groups.length === 0) throw new Error("fixture has no prompt group");
   return groups[0];
 }
 
@@ -103,11 +91,10 @@ describe("the prompt-time reminder hooks", () => {
     await withEmptyRepo(async (root) => {
       const output = await initQuietly(root);
 
-      expect(reminderSettings(await readFile(path.join(root, CODEX), "utf-8"))).toBe(
+      expect(await readFile(path.join(root, CODEX), "utf-8")).toBe(
         await readFile(path.join(packageRoot, "assets", "init", CODEX), "utf-8"),
       );
       expect(await promptMarkers(root, CODEX)).toEqual([
-        [STRUCTURED_QUESTION_HOOK_MARKER],
         [FREE_TEXT_ENTRY_HOOK_MARKER],
         [INSTALL_CHECK_HOOK_MARKER],
       ]);
@@ -137,7 +124,7 @@ describe("the prompt-time reminder hooks", () => {
       await seed(root, CLAUDE, {
         hooks: {
           UserPromptSubmit: prompt.filter((group) =>
-            JSON.stringify(group).includes(STRUCTURED_QUESTION_HOOK_MARKER),
+            JSON.stringify(group).includes(INSTALL_CHECK_HOOK_MARKER),
           ),
         },
       });
@@ -147,16 +134,14 @@ describe("the prompt-time reminder hooks", () => {
       const first = await initQuietly(root);
 
       expect(await promptMarkers(root, CLAUDE)).toEqual([
-        [STRUCTURED_QUESTION_HOOK_MARKER],
-        [FREE_TEXT_ENTRY_HOOK_MARKER],
         [INSTALL_CHECK_HOOK_MARKER],
+        [FREE_TEXT_ENTRY_HOOK_MARKER],
       ]);
       const codex: unknown = JSON.parse(await readFile(path.join(root, CODEX), "utf-8"));
       expect(codex).toMatchObject({ model: "kept" });
       // The project's own group carries no status message.
       expect(await promptMarkers(root, CODEX)).toEqual([
         [undefined],
-        [STRUCTURED_QUESTION_HOOK_MARKER],
         [FREE_TEXT_ENTRY_HOOK_MARKER],
         [INSTALL_CHECK_HOOK_MARKER],
       ]);
@@ -172,7 +157,7 @@ describe("the prompt-time reminder hooks", () => {
     });
   });
 
-  it("A Codex file with only the prompt-time groups gains the tool-time ones, once", async () => {
+  it("A Codex file with only the prompt-time groups gains the other groups, once", async () => {
     await withEmptyRepo(async (root) => {
       const templateText = await readFile(path.join(packageRoot, "assets", "init", CODEX), "utf-8");
       const template: unknown = JSON.parse(templateText);
@@ -189,12 +174,12 @@ describe("the prompt-time reminder hooks", () => {
 
       const first = await initQuietly(root);
 
-      expect(reminderSettings(await readFile(path.join(root, CODEX), "utf-8"))).toBe(templateText);
+      expect(await readFile(path.join(root, CODEX), "utf-8")).toBe(templateText);
       expect(trustLines(first)).toEqual([TRUST_LINE]);
 
       const second = await initQuietly(root);
 
-      expect(reminderSettings(await readFile(path.join(root, CODEX), "utf-8"))).toBe(templateText);
+      expect(await readFile(path.join(root, CODEX), "utf-8")).toBe(templateText);
       expect(trustLines(second)).toEqual([]);
     });
   });
@@ -214,18 +199,18 @@ describe("the prompt-time reminder hooks", () => {
 
       const first = await initQuietly(root);
 
-      expect(reminderSettings(await readFile(path.join(root, CODEX), "utf-8"))).toBe(templateText);
+      expect(await readFile(path.join(root, CODEX), "utf-8")).toBe(templateText);
       expect(first).not.toContain("(edited here)");
       expect(trustLines(first)).toEqual([TRUST_LINE]);
 
       const second = await initQuietly(root);
 
-      expect(reminderSettings(await readFile(path.join(root, CODEX), "utf-8"))).toBe(templateText);
+      expect(await readFile(path.join(root, CODEX), "utf-8")).toBe(templateText);
       expect(trustLines(second)).toEqual([]);
     });
   });
 
-  it("An edited Codex group is kept and named; one copied from Claude Code is replaced", async () => {
+  it("An edited Codex group is kept and named; an earlier one is replaced", async () => {
     await withEmptyRepo(async (root) => {
       const edited = {
         hooks: [
@@ -249,15 +234,18 @@ describe("the prompt-time reminder hooks", () => {
     });
 
     await withEmptyRepo(async (root) => {
-      await seed(root, CODEX, {
-        hooks: { UserPromptSubmit: [await claudeStructuredQuestionGroup()] },
-      });
+      const earlier = await earlierInstallCheckGroup();
+      await seed(root, CODEX, { hooks: { UserPromptSubmit: [earlier] } });
 
       const output = await initQuietly(root);
 
-      expect(reminderSettings(await readFile(path.join(root, CODEX), "utf-8"))).toBe(
-        await readFile(path.join(packageRoot, "assets", "init", CODEX), "utf-8"),
-      );
+      // Replaced where it stood, so the group the file lacked follows it.
+      expect(await promptMarkers(root, CODEX)).toEqual([
+        [INSTALL_CHECK_HOOK_MARKER],
+        [FREE_TEXT_ENTRY_HOOK_MARKER],
+      ]);
+      const shipped = await promptGroups(path.join(packageRoot, "assets", "init", CODEX));
+      expect((await promptGroups(path.join(root, CODEX)))[0]).toEqual(shipped[1]);
       expect(output).not.toContain("(edited here)");
     });
   });

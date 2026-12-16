@@ -73,12 +73,11 @@ Feature: Install or upgrade and get the free-text entry
     Then both hosts install the free-text entry reminder for a new request naming no skill
     And Claude Code skips prompts with a line opening with `<task-notification>`, `<wake>`, `<ci-monitor-event>` or `[SYSTEM NOTIFICATION`, and prints the reminder for any other prompt or input it cannot read
     And Codex has no notification filter, so every prompt is eligible for the free-text entry reminder
-    And an eligible free-text entry invocation prints the full message on the first invocation of a session, optional agent and message key, and a one-line brief form on later ones; an eligible structured-question invocation prints its message on the first and nothing on later ones
+    And an eligible free-text entry invocation prints the full message on the first invocation of a session, optional agent and message key, and a one-line brief form on later ones
     And Claude notification exclusions run before counting; skipped notifications do not consume the first full message
     And missing session identity or counter-storage failure prints the full message on every prompt and exits 0
     And the full and brief free-text entry messages distinguish new requests that need planning from pending answers or requested operation results that resume the same step
-    And Codex also runs the structured-question reminder hook on every prompt, and it prints only on a session's first eligible prompt
-    And the question message names `.agents/rules/user-questions.md` and asks only when the next step requires the user's answer; that rule says background waiting and completion-only reports need no question
+    And the shipped `.agents/rules/user-questions.md` asks only when the next step requires the user's answer, and says background waiting and completion-only reports need no question
     And a waiting report gives the current state, awaited evidence or result and resume condition without promising unsupported automatic restart
     And dismissal or no response grants no answer or permission; an already delegated routine choice may continue under that prior authorization
     And hard-required facts, mandatory approvals outside that authorization, cancellation and explicit tool blocks remain protected
@@ -89,26 +88,8 @@ Feature: Install or upgrade and get the free-text entry
     And a hook file reached through a symbolic link is neither read nor written, with a warning
     And when init writes or adds Codex hooks, the summary says in one line that Codex runs them only after they are reviewed and trusted with `/hooks`
     And `--dry-run` writes no hook file and prints no such line
+    And every full reminder in the catalog is one or two sentences under 500 characters, and only the free-text entry reminder has a shorter form for later prompts
     And a hook that cannot find its message prints nothing and exits 0
-
-  # AC-0001-0196-12
-  Scenario: Codex runs the tool-time reminders at the tool calls it has
-    Given a fresh project, or a project whose `.codex/hooks.json` holds only the prompt-time reminders
-    When `qfai init` runs
-    Then Codex runs each tool-time reminder Claude Code runs at the Codex tool call for the same moment, with the same marker and message
-    And the documentation-clarity reminder after a write fires only for a patch that adds or changes a Markdown file
-    And the minimal-implementation reminder after a write fires only for a file that is product source: not a test, a file under `tmp/`, a document, a configuration file or a file outside the project
-    And the API-budget reminder fires only for a shell command that runs a network client: `gh`, `curl`, `wget`, `Invoke-WebRequest`, `Invoke-RestMethod`, `iwr` or `irm`, or that names the forge's API host
-    And in each host that supports their event, the API-budget, three grilling, minimal-implementation and three documentation-clarity keys print the full message on their first eligible invocation and nothing on any later invocation, using the existing counter for each session, optional agent and key
-    And every full reminder in the catalog is one or two sentences under 500 characters that names what it points at and the action it asks for
-    And no tool-time reminder has a shorter form for later calls, and a reminder that asks for its rule or skill to be read asks for it once per session
-    And command filters run before counting, so a skipped call consumes no first display
-    And a new session, agent or key starts its own sequence; missing session identity or counter-storage failure prints the full message and exits 0
-    And the documentation-clarity reminder before a post prints on the first eligible post of a session, apart from the editing reminders, and the hook envelopes and exit behavior stay unchanged
-    And no compaction event resets the counter, and the counters imply no active run, completion, approval or routing
-    And the reminder before leaving plan mode has no Codex group, because Codex has no tool call that leaves plan mode
-    And each runs under every shell as the prompt-time reminders do
-    And an existing file gains the tool-time groups once, and a second run changes nothing
 
   # AC-0001-0196-13
   Scenario: Init allows the shipped skills and the launcher to run without a prompt
@@ -127,7 +108,7 @@ Feature: Install or upgrade and get the free-text entry
     Then both hosts print the remedy: run the project's install command when `package.json` lists qfai, and `npm i -D qfai` when it does not
     And a project with a launcher in its own checkout, or below a git root that holds one, prints nothing
     And a launcher in a directory above the git root does not count
-    And Claude Code skips a prompt with a line opening with `<task-notification>`, `<wake>`, `<ci-monitor-event>` or `[SYSTEM NOTIFICATION`, as the other two prompt reminders do
+    And Claude Code skips a prompt with a line opening with `<task-notification>`, `<wake>`, `<ci-monitor-event>` or `[SYSTEM NOTIFICATION`, as the free-text entry reminder does
     And each Codex line prints the same through `sh`, `cmd.exe` and PowerShell
 
   # AC-0001-0196-15

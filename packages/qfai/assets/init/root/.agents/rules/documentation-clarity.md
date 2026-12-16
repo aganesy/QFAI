@@ -235,28 +235,6 @@ reference still points at the same thing. Read again until a pass finds
 nothing new. A finding that keeps coming back means the paragraph is wrong in
 its structure: rewrite the paragraph.
 
-## Automatic reminder
-
-`.claude/settings.json` and `.codex/hooks.json` carry hooks that re-state this
-standard at the two moments it is easiest to forget:
-
-| Moment                                                           | Hook        |
-| ---------------------------------------------------------------- | ----------- |
-| Posting a pull request, issue or review through the GitHub tools | PreToolUse  |
-| Writing or editing a Markdown file                               | PostToolUse |
-
-Each hook prints one message from `.agents/rules/reminders.json`, with no
-network, and a missing file prints nothing. Claude Code runs `node` directly,
-with no shell. Codex runs it as one command line, the same under every shell,
-once the project's hooks are trusted, and reminds after a patch that adds or changes a
-Markdown file. Delete the entries from both files to turn the reminder off; the
-rule still applies.
-
-The `gh` command line is out of scope. A shell-argument condition also matches
-compound commands that have nothing to do with GitHub, which would put the
-reminder in front of unrelated work. The standard reaches the agent through
-`AGENTS.md` either way.
-
 ## Scope of this file
 
 This is the master copy for every AI coding agent in this repository.

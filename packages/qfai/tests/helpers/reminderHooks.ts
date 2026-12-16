@@ -22,10 +22,8 @@ export const PROJECT_DIR_PLACEHOLDER = "${CLAUDE_PROJECT_DIR}";
 /**
  * The hook input every call supplies unless the caller names another.
  *
- * A `Bash` call naming the forge's CLI, because one entry prints only for such a
- * command. The prompt reminder prints for any input that carries no automated
- * wake-up, and the rest ignore their input altogether. One payload therefore
- * reaches every entry's message.
+ * A `Bash` call naming the forge's CLI. The prompt reminder prints for any input
+ * that carries no automated wake-up, so this payload reaches its message.
  */
 export const DEFAULT_HOOK_INPUT = JSON.stringify({
   hook_event_name: "PreToolUse",

@@ -1,5 +1,5 @@
 /**
- * The merge that carries the documentation-clarity hooks into a project that
+ * The merge that carries the shipped hook groups into a project that
  * already has a `.claude/settings.json`.
  *
  * A settings file is the project's own configuration, so the assertions here
@@ -16,9 +16,8 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
 import {
-  DOCUMENTATION_CLARITY_HOOK_MARKER,
-  MINIMAL_IMPLEMENTATION_HOOK_MARKER,
-  carriesDocumentationClarityHooks,
+  FREE_TEXT_ENTRY_HOOK_MARKER,
+  INSTALL_CHECK_HOOK_MARKER,
   mergeDocumentationClarityHooks,
   serializeClaudeSettings,
 } from "../../../src/core/claudeCodeHooks.js";
@@ -33,7 +32,7 @@ const TEMPLATE = JSON.stringify({
         hooks: [
           {
             type: "command",
-            statusMessage: DOCUMENTATION_CLARITY_HOOK_MARKER,
+            statusMessage: FREE_TEXT_ENTRY_HOOK_MARKER,
             command: "node",
             args: ["-e", "console.log('{}')"],
           },
@@ -47,7 +46,7 @@ const TEMPLATE = JSON.stringify({
           {
             type: "command",
             if: "Write(**/*.md)",
-            statusMessage: DOCUMENTATION_CLARITY_HOOK_MARKER,
+            statusMessage: FREE_TEXT_ENTRY_HOOK_MARKER,
             command: "node",
             args: ["-e", "console.log('{}')"],
           },
@@ -99,7 +98,7 @@ describe("mergeDocumentationClarityHooks", () => {
     expect(result.events).toEqual(["PreToolUse", "PostToolUse"]);
     // The key the merge did not come for is untouched.
     expect(result.settings.permissions).toEqual({ allow: ["Bash(git status)"] });
-    expect(carriesDocumentationClarityHooks(result.settings)).toBe(true);
+    expect(JSON.stringify(result.settings)).toContain(FREE_TEXT_ENTRY_HOOK_MARKER);
   });
 
   it("appends after the project's own entries for the same event", () => {
@@ -110,7 +109,7 @@ describe("mergeDocumentationClarityHooks", () => {
     expect(groups).toHaveLength(2);
     // The project's entry is still first, and exactly what it was.
     expect(groups[0]).toEqual(own);
-    expect(JSON.stringify(groups[1])).toContain(DOCUMENTATION_CLARITY_HOOK_MARKER);
+    expect(JSON.stringify(groups[1])).toContain(FREE_TEXT_ENTRY_HOOK_MARKER);
   });
 
   it("adds an event array the project does not have without touching the one it does", () => {
@@ -162,7 +161,7 @@ describe("mergeDocumentationClarityHooks", () => {
       hooks: [
         {
           type: "command",
-          statusMessage: DOCUMENTATION_CLARITY_HOOK_MARKER,
+          statusMessage: FREE_TEXT_ENTRY_HOOK_MARKER,
           command: "node",
           args: ["-e", "console.log('our own wording')"],
         },
@@ -173,7 +172,7 @@ describe("mergeDocumentationClarityHooks", () => {
     expect(groupsFor(settings, "PreToolUse")).toEqual([reworded]);
   });
 
-  it("keeps an older same-marker implementation reminder without adding a duplicate", () => {
+  it("keeps an older same-marker group without adding a duplicate", () => {
     const own = { matcher: "Bash", hooks: [{ type: "command", command: "./own.sh" }] };
     const older = {
       matcher: "Edit",
@@ -181,7 +180,7 @@ describe("mergeDocumentationClarityHooks", () => {
       hooks: [
         {
           type: "command",
-          statusMessage: MINIMAL_IMPLEMENTATION_HOOK_MARKER,
+          statusMessage: INSTALL_CHECK_HOOK_MARKER,
           command: "project-node",
           args: ["-e", "console.log('older reminder')"],
         },
@@ -192,15 +191,15 @@ describe("mergeDocumentationClarityHooks", () => {
       hooks: [
         {
           type: "command",
-          statusMessage: MINIMAL_IMPLEMENTATION_HOOK_MARKER,
+          statusMessage: INSTALL_CHECK_HOOK_MARKER,
           command: "node",
-          args: ["-e", "console.log('current safety-floor pointer')"],
+          args: ["-e", "console.log('current reminder')"],
         },
       ],
     };
     const missing = {
       matcher: "Write|Edit",
-      hooks: [{ type: "command", statusMessage: DOCUMENTATION_CLARITY_HOOK_MARKER }],
+      hooks: [{ type: "command", statusMessage: FREE_TEXT_ENTRY_HOOK_MARKER }],
     };
     const template = JSON.stringify({ hooks: { PostToolUse: [current, missing] } });
     const existing = JSON.stringify({
@@ -222,7 +221,7 @@ describe("mergeDocumentationClarityHooks", () => {
   it("includes repeated markers in a hook group's identity", () => {
     const entry = {
       type: "command",
-      statusMessage: DOCUMENTATION_CLARITY_HOOK_MARKER,
+      statusMessage: FREE_TEXT_ENTRY_HOOK_MARKER,
       command: "project-node",
       args: ["--project-option", "-e", "console.log('our reminder')"],
     };
@@ -252,7 +251,7 @@ describe("mergeDocumentationClarityHooks", () => {
         PreToolUse: [
           {
             matcher: "Bash",
-            hooks: [{ type: "command", statusMessage: DOCUMENTATION_CLARITY_HOOK_MARKER }],
+            hooks: [{ type: "command", statusMessage: FREE_TEXT_ENTRY_HOOK_MARKER }],
           },
         ],
       },
@@ -318,8 +317,8 @@ const packageRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "
 const SHIPPED = readFileSync(path.join(packageRoot, "assets/init/.claude/settings.json"), "utf-8");
 
 /**
- * Every hook group an earlier template held, each exactly as that template
- * wrote it, taken from the history of the shipped settings file.
+ * The install check groups earlier templates held, each exactly as that
+ * template wrote it, taken from the history of the shipped settings file.
  */
 const EARLIER: Record<string, unknown> = JSON.parse(
   readFileSync(
@@ -328,7 +327,7 @@ const EARLIER: Record<string, unknown> = JSON.parse(
   ),
 );
 
-const EVENTS = ["UserPromptSubmit", "PreToolUse", "PostToolUse"];
+const EVENTS = ["UserPromptSubmit"];
 const MESSAGES: unknown = JSON.parse(
   readFileSync(path.join(packageRoot, "assets/init/root/.agents/rules/reminders.json"), "utf-8"),
 );
@@ -361,7 +360,7 @@ describe("an earlier release's hook groups", () => {
   );
 
   it("covers every group the fixture holds", () => {
-    expect(cases).toHaveLength(24);
+    expect(cases).toHaveLength(2);
   });
 
   it.each(cases)("replaces $event group $index where it stands", ({ event, group }) => {
@@ -385,7 +384,7 @@ describe("an earlier release's hook groups", () => {
     const result = mergeDocumentationClarityHooks(JSON.stringify(EARLIER), SHIPPED);
     expect(result.outcome).toBe("merged");
     if (result.outcome !== "merged") return;
-    // The fixture holds two spellings of some groups. Each becomes the shipped
+    // The fixture holds two spellings of the group. Each becomes the shipped
     // group where it stands.
     for (const event of EVENTS) {
       for (const [index, group] of groupsFor(EARLIER, event).entries()) {
@@ -399,117 +398,39 @@ describe("an earlier release's hook groups", () => {
   });
 
   it("keeps a group that differs from every spelling a release shipped, and names it", () => {
-    const first: unknown = groupsFor(EARLIER, "PreToolUse")[0];
+    const first: unknown = groupsFor(EARLIER, "UserPromptSubmit")[0];
     if (typeof first !== "object" || first === null) throw new Error("fixture has no group");
-    expect(markersOf(first)).toBe(JSON.stringify([DOCUMENTATION_CLARITY_HOOK_MARKER]));
-    const edited = { ...first, matcher: "mcp__github__(create_pull_request)" };
-    const existing = JSON.stringify({ hooks: { PreToolUse: [edited] } });
+    expect(markersOf(first)).toBe(JSON.stringify([INSTALL_CHECK_HOOK_MARKER]));
+    const edited = { ...first, matcher: "our-own-matcher" };
+    const existing = JSON.stringify({ hooks: { UserPromptSubmit: [edited] } });
 
     const result = mergeDocumentationClarityHooks(existing, SHIPPED);
     expect(result.outcome).toBe("merged");
     if (result.outcome !== "merged") return;
-    expect(groupsFor(result.settings, "PreToolUse")[0]).toEqual(edited);
-    expect(result.edited).toEqual([`PreToolUse "${DOCUMENTATION_CLARITY_HOOK_MARKER}"`]);
-  });
-});
-
-describe("the Codex tool-time group an earlier release wrote", () => {
-  const CODEX_TEMPLATE = readFileSync(
-    path.join(packageRoot, "assets/init/.codex/hooks.json"),
-    "utf-8",
-  );
-  const CODEX_EARLIER = readFileSync(
-    path.join(packageRoot, "tests/fixtures/codex-hooks/earlier-tool-groups.json"),
-    "utf-8",
-  );
-
-  it("is replaced where it stands, and a second run changes nothing", () => {
-    const result = mergeDocumentationClarityHooks(CODEX_EARLIER, CODEX_TEMPLATE);
-    expect(result.outcome).toBe("merged");
-    if (result.outcome !== "merged") return;
-    expect(result.edited).toEqual([]);
-    const shipped: Record<string, unknown> = JSON.parse(CODEX_TEMPLATE);
-    const earlier = groupsFor(JSON.parse(CODEX_EARLIER), "PostToolUse")[0];
-    expect(groupsFor(result.settings, "PostToolUse")[0]).toEqual(
-      groupsFor(shipped, "PostToolUse").find((group) => markersOf(group) === markersOf(earlier)),
-    );
-    const again = mergeDocumentationClarityHooks(
-      serializeClaudeSettings(result.settings),
-      CODEX_TEMPLATE,
-    );
-    expect(again).toEqual({ outcome: "already-present", edited: [] });
-  });
-});
-
-describe("the Codex tool-time groups that printed on every call", () => {
-  const CODEX_TEMPLATE = readFileSync(
-    path.join(packageRoot, "assets/init/.codex/hooks.json"),
-    "utf-8",
-  );
-  const CODEX_UNSCHEDULED = readFileSync(
-    path.join(packageRoot, "tests/fixtures/codex-hooks/earlier-unscheduled-tool-groups.json"),
-    "utf-8",
-  );
-
-  it("are each replaced where they stand, and a second run changes nothing", () => {
-    const result = mergeDocumentationClarityHooks(CODEX_UNSCHEDULED, CODEX_TEMPLATE);
-    expect(result.outcome).toBe("merged");
-    if (result.outcome !== "merged") return;
-    expect(result.edited).toEqual([]);
-    const shipped: Record<string, unknown> = JSON.parse(CODEX_TEMPLATE);
-    const earlier: Record<string, unknown> = JSON.parse(CODEX_UNSCHEDULED);
-    for (const event of ["PreToolUse", "PostToolUse"]) {
-      const groups = groupsFor(earlier, event);
-      expect(groups.length, event).toBeGreaterThan(0);
-      groups.forEach((group, index) => {
-        expect(groupsFor(result.settings, event)[index], `${event} ${markersOf(group)}`).toEqual(
-          groupsFor(shipped, event).find((candidate) => markersOf(candidate) === markersOf(group)),
-        );
-      });
-    }
-    const again = mergeDocumentationClarityHooks(
-      serializeClaudeSettings(result.settings),
-      CODEX_TEMPLATE,
-    );
-    expect(again).toEqual({ outcome: "already-present", edited: [] });
+    expect(groupsFor(result.settings, "UserPromptSubmit")[0]).toEqual(edited);
+    expect(result.edited).toEqual([`UserPromptSubmit "${INSTALL_CHECK_HOOK_MARKER}"`]);
   });
 });
 
 describe.each([
-  // The tool-time groups that printed a brief reminder after the first call.
-  [
-    "assets/init/.claude/settings.json",
-    "tests/fixtures/claude-settings",
-    "earlier-brief-tool-groups.json",
-    ["PreToolUse", "PostToolUse"],
-  ],
-  [
-    "assets/init/.codex/hooks.json",
-    "tests/fixtures/codex-hooks",
-    "earlier-brief-tool-groups.json",
-    ["PreToolUse", "PostToolUse"],
-  ],
-  // Every counted group as it stood before the counter marker was created atomically, the
-  // question-form and before-post reminders printed once per session, and the API-budget
-  // reminder covered every network client.
+  // The free-text entry group as it stood before the counter marker was created atomically.
   [
     "assets/init/.claude/settings.json",
     "tests/fixtures/claude-settings",
     "earlier-repeating-reminder-groups.json",
-    ["UserPromptSubmit", "PreToolUse", "PostToolUse"],
+    ["UserPromptSubmit"],
   ],
   [
     "assets/init/.codex/hooks.json",
     "tests/fixtures/codex-hooks",
     "earlier-repeating-reminder-groups.json",
-    ["UserPromptSubmit", "PreToolUse", "PostToolUse"],
+    ["UserPromptSubmit"],
   ],
 ] as const)("the superseded reminder groups in %s, from %s/%s", (file, dir, fixture, events) => {
   const template = readFileSync(path.join(packageRoot, file), "utf-8");
   const brief = readFileSync(path.join(packageRoot, dir, fixture), "utf-8");
 
   // QFAI:EX-0001-0196-55
-  // QFAI:EX-0001-0196-56
   it("are each replaced where they stand, and a second run changes nothing", () => {
     const result = mergeDocumentationClarityHooks(brief, template);
     expect(result.outcome).toBe("merged");
@@ -620,25 +541,6 @@ describe("serializeClaudeSettings", () => {
 
 /** Immutable official prompt groups captured before CI-monitor filtering. */
 const PRE_CI_MONITOR_PROMPT_GROUPS = [
-  {
-    key: "structured-question",
-    group: {
-      matcher: "*",
-      hooks: [
-        {
-          type: "command",
-          statusMessage: "QFAI structured-question reminder",
-          command: "node",
-          args: [
-            "-e",
-            "try{const f=require('fs');let i={};try{i=JSON.parse(f.readFileSync(0,'utf8'))||{}}catch{}const p=i.prompt;if(!(typeof p==='string'&&/^[ \\t]*(<(task-notification|wake)[\\s>]|\\[SYSTEM NOTIFICATION)/m.test(p))){let n=1;if(typeof i.session_id==='string'){try{const t=require('path').join(require('os').tmpdir(),['qfai-reminder',i.session_id,i.agent_id||'main',process.argv[2]].join('-').replace(/[^\\w.-]/g,'_'));f.appendFileSync(t,'.');n=f.statSync(t).size}catch{}}const e=JSON.parse(f.readFileSync(process.argv[1],'utf8'))[process.argv[2]];if(e!==undefined){const {briefContext,...m}=e;if(n>1&&typeof briefContext==='string')m.hookSpecificOutput.additionalContext=briefContext;console.log(JSON.stringify(m))}}}catch{}",
-            "${CLAUDE_PROJECT_DIR}/.agents/rules/reminders.json",
-            "structured-question",
-          ],
-        },
-      ],
-    },
-  },
   {
     key: "free-text-entry",
     group: {
