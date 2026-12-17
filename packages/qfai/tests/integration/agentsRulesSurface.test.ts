@@ -597,7 +597,6 @@ describe("cross-AI rules surface (.agents/rules/ master)", () => {
       for (const clause of [
         /#123|GH-123/,
         /git (history|log)/,
-        /PostToolUse/,
         /Spec-tree IDs/,
         /Names the reader sees/,
         /State\s+the\s+point\s+directly,\s+not\s+through\s+a\s+metaphor\s+or\s+a\s+flourish/,
@@ -645,27 +644,9 @@ describe("cross-AI rules surface (.agents/rules/ master)", () => {
       }
     });
 
-    // The reminder restates the standard where it is easiest to skip, so the
-    // structure-and-claims clauses have to reach it, not only the master.
-    it("the shipped reminders and the communication rule carry the structure and claim clauses", async () => {
-      const reminders: Record<string, { hookSpecificOutput: { additionalContext: string } }> =
-        JSON.parse(
-          await readFile(
-            path.join(ROOT, "packages/qfai/assets/init/root/.agents/rules/reminders.json"),
-            "utf-8",
-          ),
-        );
-      for (const key of [
-        "documentation-clarity-before-post",
-        "documentation-clarity-after-write",
-        "documentation-clarity-after-edit",
-      ]) {
-        const context = reminders[key]?.hookSpecificOutput.additionalContext ?? "";
-        expect(context, key).toMatch(/conclusion first/);
-        expect(context, key).toMatch(/name who acts/);
-        expect(context, key).toMatch(/mark what is unverified/);
-        expect(context, key).toMatch(/matches a pattern in the rule/);
-      }
+    // The communication rule restates the standard, so the structure-and-claims
+    // clauses have to reach it, not only the master.
+    it("the communication rule carries the structure and claim clauses", async () => {
       const communication = await readFile(
         path.join(ROOT, "packages/qfai/assets/init/.qfai/assistant/rule/communication.md"),
         "utf-8",
@@ -716,8 +697,6 @@ describe("cross-AI rules surface (.agents/rules/ master)", () => {
         /^- Keep out issue or pull-request numbers[^\r\n]*(?:\r?\n[ \t]+[^\r\n]*)*/m.exec(
           communication,
         )?.[0];
-      // The reminder before a post enumerates no identifiers; it permits numbers and links in
-      // pull request and issue bodies, which `tests/assets/documentationClarityHooks.test.ts` checks.
       const shippedSummaries = [
         {
           name: "communication.md identifier bullet",
@@ -1577,25 +1556,6 @@ describe("cross-AI rules surface (.agents/rules/ master)", () => {
       ]) {
         expect(text).toMatch(clause);
       }
-    });
-
-    // The writing rule keeps its own hook off the shell because a tool-name
-    // matcher fires on every compound command. This hook takes that matcher and
-    // filters in the program instead. Without the sentence saying so, the next
-    // reader cannot tell the two apart from a reversal of that decision.
-    it.each(MASTERS)("%s keeps the writing rule's hook decision intact", async (rel) => {
-      const text = await readFile(path.join(ROOT, rel), "utf-8");
-      expect(text).toMatch(
-        /documentation-clarity\.md`\s+keeps\s+its\s+own\s+hook\s+off\s+the\s+shell/,
-      );
-      expect(text).toMatch(/that\s+decision\s*\n?\s*stands/);
-      expect(text).toMatch(
-        /filter\s+is\s+in\s+the\s*\n?\s*program\s+rather\s+than\s+in\s+the\s+matcher/,
-      );
-      // A reminder that could fail the session it is attached to is worse than
-      // no reminder, so the three properties every entry keeps are stated here.
-      expect(text).toMatch(/no\s+shell\s+and\s+no\s*\n?\s*network/);
-      expect(text).toMatch(/Input\s+it\s*\n?\s*does\s+not\s+recognise\s+prints\s+nothing/);
     });
 
     it("ships to adopters", async () => {

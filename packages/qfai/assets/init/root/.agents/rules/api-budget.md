@@ -221,8 +221,8 @@ reuse their watcher where it can cover the combined set. This does not reserve
 the account or guarantee exclusive access against unknown sessions. It limits
 API polling, not workers doing local work or making necessary non-polling calls.
 
-These are operating instructions. The reminder does not elect a watcher or
-enforce the limit.
+These are operating instructions. Nothing elects a watcher or enforces the
+limit.
 
 ## 5. `rate_limit` is not the budget
 
@@ -261,34 +261,8 @@ A useful command answers two questions: the CI state of every branch from one
 call, and a job log saved once. A project with no equivalent composes its calls
 by hand under the rules above, and a project that writes one names it here.
 
-## The reminder
-
-`.claude/settings.json` and `.codex/hooks.json` put this rule in front of the
-agent before a shell command, through a `PreToolUse` hook matching `Bash` and,
-in Claude Code, `PowerShell`.
-
-`documentation-clarity.md` keeps its own hook off the shell, and that decision
-stands: a matcher on the tool name alone fires on every compound command, and a
-reminder about writing would arrive in front of work that has nothing to do with
-it. This hook takes the same matcher and then reads the command, printing only
-where the command runs a network client: `gh`, `curl`, `wget`,
-`Invoke-WebRequest`, `Invoke-RestMethod`, `iwr` or `irm`, or names the forge's
-API host, as a script's own request does. The filter is in the program rather
-than in the matcher, which is the whole of the difference. It
-prints on the first such command of a session and not again; input that names
-no session prints it every time.
-
-It reminds and never blocks. Claude Code runs `node` directly, with no shell and
-no network. Codex runs the same filter as one command line, the same under
-every shell, whose program finds the message file by looking upward from where
-it runs, once the project's hooks are trusted. Either way it
-prints one message from `.agents/rules/reminders.json`. Input it
-does not recognise prints nothing, as do a missing and an unreadable message
-file, so it cannot fail the session it is attached to.
-
 ## Related
 
-- Why the shell is outside that rule's own hook: `documentation-clarity.md`
 - Where a saved payload goes: `temporary-files.md`
 - Reusing what the repository already has before writing its equivalent:
   `minimal-implementation.md`

@@ -1,10 +1,4 @@
 {
-  "structured-question": {
-    "hookSpecificOutput": {
-      "hookEventName": "UserPromptSubmit",
-      "additionalContext": "QFAI user questions (.agents/rules/user-questions.md): does the next step need the user's answer? Only then ask, through the host's structured question tool or that rule's fallback where it is not callable; waiting and completion reports need none, and reply in the user's working language (.qfai/assistant/rule/communication.md); read the rule once per session rather than working from this line."
-    }
-  },
   "free-text-entry": {
     "hookSpecificOutput": {
       "hookEventName": "UserPromptSubmit",
@@ -16,54 +10,6 @@
     "hookSpecificOutput": {
       "hookEventName": "UserPromptSubmit",
       "additionalContext": "QFAI install check: this checkout has no `node_modules/.bin/qfai`, so `npx qfai` may run another checkout's copy, an older version, or fetch one. Run the project's install command if `package.json` lists `qfai`, otherwise `npm i -D qfai`, and run no `npx qfai` command until then."
-    }
-  },
-  "documentation-clarity-before-post": {
-    "hookSpecificOutput": {
-      "hookEventName": "PreToolUse",
-      "additionalContext": "QFAI documentation clarity (.agents/rules/documentation-clarity.md): does this post put the conclusion first, name who acts and mark what is unverified, with no line that matches a pattern in the rule? PR and issue bodies may contain numbers and links; read the rule once per session rather than working from this line."
-    }
-  },
-  "grilling-design-artifact": {
-    "hookSpecificOutput": {
-      "hookEventName": "PreToolUse",
-      "additionalContext": "QFAI grilling (.agents/rules/grilling.md): is a design decision about to be fixed that the request needs and the repository cannot settle? Only then hold a grilling session, delegated outside the discussion stage, and ask the user only a critical decision; read the rule once per session rather than working from this line."
-    }
-  },
-  "grilling-delegation": {
-    "hookSpecificOutput": {
-      "hookEventName": "PreToolUse",
-      "additionalContext": "QFAI grilling (.agents/rules/grilling.md): is a design decision about to be fixed that the request needs and the repository cannot settle? Only then hold a grilling session, delegated outside the discussion stage, and ask the user only a critical decision; read the rule once per session rather than working from this line."
-    }
-  },
-  "grilling-plan": {
-    "hookSpecificOutput": {
-      "hookEventName": "PreToolUse",
-      "additionalContext": "QFAI grilling (.agents/rules/grilling.md): is a design decision about to be fixed that the request needs and the repository cannot settle? Only then hold a grilling session, delegated outside the discussion stage, and ask the user only a critical decision; read the rule once per session rather than working from this line."
-    }
-  },
-  "documentation-clarity-after-write": {
-    "hookSpecificOutput": {
-      "hookEventName": "PostToolUse",
-      "additionalContext": "QFAI documentation clarity (.agents/rules/documentation-clarity.md): does the changed source or ordinary Markdown put the conclusion first, name who acts and mark what is unverified, with no issue or PR numbers and no line that matches a pattern in the rule? Read the rule once per session rather than working from this line."
-    }
-  },
-  "documentation-clarity-after-edit": {
-    "hookSpecificOutput": {
-      "hookEventName": "PostToolUse",
-      "additionalContext": "QFAI documentation clarity (.agents/rules/documentation-clarity.md): does the changed source or ordinary Markdown put the conclusion first, name who acts and mark what is unverified, with no issue or PR numbers and no line that matches a pattern in the rule? Read the rule once per session rather than working from this line."
-    }
-  },
-  "minimal-implementation": {
-    "hookSpecificOutput": {
-      "hookEventName": "PostToolUse",
-      "additionalContext": "QFAI minimal implementation (.agents/rules/minimal-implementation.md): could this code not exist at all, is it already in this codebase, or does the standard library, the platform or an installed dependency do it? Otherwise write the least code that works, keep what § 2 lists, mark a shortcut with its ceiling and lifting condition, and read the rule once per session."
-    }
-  },
-  "api-budget": {
-    "hookSpecificOutput": {
-      "hookEventName": "PreToolUse",
-      "additionalContext": "QFAI API budget (.agents/rules/api-budget.md): can git answer this instead, or REST before GraphQL, with one call for the whole set? Poll no faster than the thing changes, and read the rule once per session rather than working from this line."
     }
   }
 }

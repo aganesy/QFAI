@@ -237,7 +237,7 @@ Run the prototyping stage once in each directory.
 
 ### Measure
 
-Read these from what each run left under `.qfai/prototype/`:
+Read these from what each run left in the prototype directory under `.qfai/`:
 
 | Measure                          | Source                                                          |
 | -------------------------------- | --------------------------------------------------------------- |
@@ -350,7 +350,7 @@ Paths in code spans are relative to the repository root.
 | Reminder messages              | [Message catalog][catalog] supplies the full and brief payloads used by host hooks; `.agents/rules/reminders.json` links to that source.                                        |
 | Hook events, matchers, readers | Shipped [Claude settings][settings] and [Codex hooks][codex]; repository copies are `.claude/settings.json` and `.codex/hooks.json`.                                            |
 | Hook identity and upgrades     | [Hook merge][merge] owns markers and earlier-group recognition; `packages/qfai/src/core/init/reminderHooks.ts` owns per-host write plans.                                       |
-| Reader payloads and filtering  | [Payload tests][payload] cover the current reader set; adjacent freeTextEntryHook, structuredQuestionHook, codexToolHooks and reminderRepeat tests cover delivery.              |
+| Reader payloads and filtering  | [Payload tests][payload] cover the current reader set; adjacent freeTextEntryHook and reminderRepeat tests cover delivery.                                                      |
 | Session feedback trigger       | [Trigger tests][feedback] cover the hook files without a stop group and the final report that triggers the review; [upgrade tests][upgrades] cover template upgrades.           |
 | Shipped asset paths and bytes  | [Lane helper][lane] owns `ALLOWED_INIT_SOURCE_ASSETS` and `ALLOWED_INIT_CONTENT`; the layered scaffold E2E test reads those declarations.                                       |
 | A pinned guard or CI body      | `scripts/pin-guard-bytes.mjs` and `scripts/pin-verification-bodies.mjs` own resealing; `AGENTS.md` names the pinned files and recorded outputs.                                 |

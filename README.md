@@ -164,7 +164,7 @@ of that name. `yarn exec qfai` runs the first `qfai` on `PATH`, with the binarie
 installed dependencies put in front of it, so in a checkout with no install it runs a global
 `qfai` without asking. The hook below warns when the checkout has no install of its own.
 
-A third hook checks that this checkout has its own `node_modules/.bin/qfai`, or `.pnp.cjs` beside a
+A second hook checks that this checkout has its own `node_modules/.bin/qfai`, or `.pnp.cjs` beside a
 `package.json` that lists `qfai`, looking up to the git root only. A fresh clone or a new worktree has no install, and `npx qfai` would then run the copy of a
 parent directory. Where it is missing the hook says to run the project's install command, or
 `npm i -D qfai` when `package.json` does not list `qfai`.
@@ -1200,7 +1200,7 @@ to refresh them (and any other wrapper asset that has drifted).
 A host is declared supported for quality-gated automation once its adapter test passes and its routing eval is recorded for this release.
 No host is declared supported in this release.
 
-### Cross-AI rules and the writing reminder
+### Cross-AI rules and the reminder hooks
 
 `npx qfai init` seeds `.agents/rules/**`, the rule set every AI coding agent in
 the project shares, and points `AGENTS.md` at it, with a line for each rule that says when
@@ -1210,37 +1210,28 @@ rules, `documentation-clarity.md`, sets the writing standard for pull requests,
 issues, code comments and Markdown: no project-local identifiers, no account of
 how the work went, cut to what a reader outside the team can follow.
 
-Claude Code is reminded of it at the two moments it matters, through hooks in
-`.claude/settings.json`:
-
-| Moment                                                           | Hook        |
-| ---------------------------------------------------------------- | ----------- |
-| Posting a pull request, issue or review through the GitHub tools | PreToolUse  |
-| Writing or editing a Markdown file                               | PostToolUse |
+The run also writes the two reminder hooks described above, the free-text entry
+reminder and the install check, into `.claude/settings.json`.
 
 A project without a settings file receives the whole shipped one. A project that
 already has settings keeps them: missing hook groups are added after whatever is
 already there, and a second run adds nothing. A settings file that is not
 readable JSON is left untouched and reported.
 
-Each hook runs `node` directly, with no shell and no network, and prints one
+Each reminder hook runs `node` directly, with no shell and no network, and prints one
 message from `.agents/rules/reminders.json`. A missing or unreadable message
 file prints nothing. `qfai init` refreshes that file wherever the project has
 not edited it, so a new release's wording reaches an existing project without
 changing `.claude/settings.json`. Remove the entries from that file and from
-`.codex/hooks.json` to turn the reminder off; the rule still applies.
+`.codex/hooks.json` to turn a reminder off.
 The free-text entry reminder prints in full on a session's first prompt and in one line
-on every later prompt. Every other rule reminder prints at most once per session. Both
-are counted per `session_id` in the operating system's temporary directory, and there is
-no setting to change that.
+on every later prompt. Prompts are counted per `session_id` in the operating system's
+temporary directory, and there is no setting to change that.
 
 Codex gets the same reminders from `.codex/hooks.json` once you trust the
 project's hooks with `/hooks`. Each is one command line that runs the same under
 `sh`, `cmd.exe` and PowerShell, and finds `.agents/rules/reminders.json` by
-looking upward from where Codex runs it, as far as the repository root. There,
-writing a Markdown file is a patch that adds or changes a `.md` file. The file
-also carries the other tool-time reminders Claude Code runs, except the one
-before leaving plan mode: Codex has no tool call for that.
+looking upward from where Codex runs it, as far as the repository root.
 
 A hook group an earlier release wrote, still exactly as written, is replaced by
 this release's group on the next `qfai init`. A group the project edited is

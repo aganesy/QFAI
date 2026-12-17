@@ -20,7 +20,6 @@ import { describe, expect, it } from "vitest";
 import {
   FREE_TEXT_ENTRY_HOOK_MARKER,
   INSTALL_CHECK_HOOK_MARKER,
-  STRUCTURED_QUESTION_HOOK_MARKER,
 } from "../../src/core/claudeCodeHooks.js";
 import { projectDirOf, runReminderHook } from "../helpers/reminderHooks.js";
 import { reminderSettings } from "../helpers/reminderSettings.js";
@@ -233,7 +232,7 @@ describe("the free-text entry reminder", () => {
       expect(full).toContain(
         "an automated notice starts no run, and a pending answer or requested operation result resumes the current step.",
       );
-      // Unlike the once-per-session reminders, every later prompt of the session gets the brief form.
+      // Every later prompt of the session gets the brief form.
       for (const prompt of [2, 3]) {
         const brief = contextOf(await runReminderHook(entry, project, sessionInput));
         expect(brief, `prompt ${prompt}`).toContain(
@@ -307,23 +306,13 @@ describe("the Codex hook file", { timeout: CODEX_SHELL_TEST_TIMEOUT }, () => {
     expect(reminderSettings(own ?? "")).toBe(shipped);
   });
 
-  it("carries the three prompt-time reminders", async () => {
+  it("carries the two prompt-time reminders", async () => {
     const groups = await readGroups(SHIPPED_CODEX);
-    expect([...groups.keys()]).toEqual([
-      "UserPromptSubmit",
-      "PreToolUse",
-      "PostToolUse",
-      "Stop",
-      "SubagentStop",
-    ]);
+    expect([...groups.keys()]).toEqual(["UserPromptSubmit", "Stop", "SubagentStop"]);
     const markers = (groups.get("UserPromptSubmit") ?? []).map((group) =>
       group.hooks.map((entry) => entry.statusMessage),
     );
-    expect(markers).toEqual([
-      [STRUCTURED_QUESTION_HOOK_MARKER],
-      [FREE_TEXT_ENTRY_HOOK_MARKER],
-      [INSTALL_CHECK_HOOK_MARKER],
-    ]);
+    expect(markers).toEqual([[FREE_TEXT_ENTRY_HOOK_MARKER], [INSTALL_CHECK_HOOK_MARKER]]);
   });
 
   it("runs one command string naming a message key, with a short timeout", async () => {
@@ -363,14 +352,7 @@ describe("the Codex hook file", { timeout: CODEX_SHELL_TEST_TIMEOUT }, () => {
       const groups = await readGroups(SHIPPED_CODEX);
       const free = promptEntry(groups, FREE_TEXT_ENTRY_HOOK_MARKER);
       expect(contextOf(await runThroughShell(free, subdirectory))).toContain("`qfai-run`");
-      const question = promptEntry(groups, STRUCTURED_QUESTION_HOOK_MARKER);
-      expect(contextOf(await runThroughShell(question, subdirectory))).toContain(
-        ".agents/rules/user-questions.md",
-      );
-
-      for (const entry of [free, question]) {
-        expect(await runThroughShell(entry, outside)).toBe("");
-      }
+      expect(await runThroughShell(free, outside)).toBe("");
     } finally {
       await removeTempTree(project);
       await removeTempTree(outside);
