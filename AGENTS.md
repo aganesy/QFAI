@@ -6,6 +6,8 @@ Quality-First AI (QFAI) is a CLI and verification framework for specification-dr
 
 - Settle the purpose, constraints and completion criteria first, and resolve any assumption you are
   less than 95% sure of by asking, not by guessing.
+- For a request that changes tracked files and names no skill, invoke `qfai-run` before any edit.
+  Answer a question, and run an investigation or an operation such as a push, directly.
 - Reply in the language the user is working in. The Absolute Rule in
   `.qfai/assistant/rule/constitution.md` decides. This file pins no language. What the repository
   stores is English: `.agents/rules/repository-language.md`.

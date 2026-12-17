@@ -23,13 +23,14 @@ Feature: Install or upgrade and get the free-text entry
     Then no skill directory reached through a host skills directory contains `agents/openai.yaml`
 
   # AC-0001-0196-03
-  Scenario: Init writes no line that sends a request to `qfai-run` into `AGENTS.md`
+  Scenario: Init seeds the sentence that sends a change request to `qfai-run`
     Given a fresh project, or a project whose `AGENTS.md` exists
     When `qfai init` runs
-    Then the seeded files open with their heading and carry no line that sends a request to `qfai-run`
-    And an existing file gains no such line, and its text and line endings are kept
+    Then the seeded file opens with its heading, and its rules section carries one sentence that sends a request that changes tracked files and names no skill to `qfai-run`
+    And that sentence says a question, an investigation and an operation are handled directly, without the skill
+    And an existing file without the rules section gains the sentence with the section, and its text and line endings are kept
+    And an existing file that has the rules section gains no such sentence
     And a line an earlier init wrote is kept as written, once, and is never removed or edited
-    And `.github/copilot-instructions.md` carries no such line
     And the review directive is still prepended, only where `REVIEW.md` exists
     And a rerun adds nothing
     And the shipped Markdown lint accepts a directive above the level-1 heading
@@ -67,16 +68,11 @@ Feature: Install or upgrade and get the free-text entry
     And a plain upgrade leaves a step whose copy differs from the shipped one as it is, and `--force` replaces it, as for a shipped skill
 
   # AC-0001-0196-11
-  Scenario: User prompts restate when a new request naming no skill goes to `qfai-run`
+  Scenario: Init installs the prompt and turn-end hooks and merges them into a project's own files
     Given a fresh project, or a project with its own `.claude/settings.json` or `.codex/hooks.json`
     When `qfai init` runs
-    Then both hosts install the free-text entry reminder for a new request naming no skill
-    And Claude Code skips prompts with a line opening with `<task-notification>`, `<wake>`, `<ci-monitor-event>` or `[SYSTEM NOTIFICATION`, and prints the reminder for any other prompt or input it cannot read
-    And Codex has no notification filter, so every prompt is eligible for the free-text entry reminder
-    And an eligible free-text entry invocation prints the full message on the first invocation of a session, optional agent and message key, and a one-line brief form on later ones
-    And Claude notification exclusions run before counting; skipped notifications do not consume the first full message
-    And missing session identity or counter-storage failure prints the full message on every prompt and exits 0
-    And the full and brief free-text entry messages distinguish new requests that need planning from pending answers or requested operation results that resume the same step
+    Then both hosts get one prompt hook, the install check, and no hook that sends a request to a skill
+    And the `qfai-run` skill plans an independent new request that changes tracked files, and a pending answer or requested operation result resumes the same step without a new plan
     And the shipped `.agents/rules/user-questions.md` asks only when the next step requires the user's answer, and says background waiting and completion-only reports need no question
     And a waiting report gives the current state, awaited evidence or result and resume condition without promising unsupported automatic restart
     And dismissal or no response grants no answer or permission; an already delegated routine choice may continue under that prior authorization
@@ -88,7 +84,7 @@ Feature: Install or upgrade and get the free-text entry
     And a hook file reached through a symbolic link is neither read nor written, with a warning
     And when init writes or adds Codex hooks, the summary says in one line that Codex runs them only after they are reviewed and trusted with `/hooks`
     And `--dry-run` writes no hook file and prints no such line
-    And every full reminder in the catalog is one or two sentences under 500 characters, and only the free-text entry reminder has a shorter form for later prompts
+    And every reminder in the catalog is one or two sentences under 500 characters
     And a hook that cannot find its message prints nothing and exits 0
 
   # AC-0001-0196-13
@@ -108,7 +104,7 @@ Feature: Install or upgrade and get the free-text entry
     Then both hosts print the remedy: run the project's install command when `package.json` lists qfai, and `npm i -D qfai` when it does not
     And a project with a launcher in its own checkout, or below a git root that holds one, prints nothing
     And a launcher in a directory above the git root does not count
-    And Claude Code skips a prompt with a line opening with `<task-notification>`, `<wake>`, `<ci-monitor-event>` or `[SYSTEM NOTIFICATION`, as the free-text entry reminder does
+    And Claude Code skips a prompt with a line opening with `<task-notification>`, `<wake>`, `<ci-monitor-event>` or `[SYSTEM NOTIFICATION`
     And each Codex line prints the same through `sh`, `cmd.exe` and PowerShell
 
   # AC-0001-0196-15

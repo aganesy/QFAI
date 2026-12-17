@@ -16,12 +16,14 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
 import {
-  FREE_TEXT_ENTRY_HOOK_MARKER,
   INSTALL_CHECK_HOOK_MARKER,
   mergeDocumentationClarityHooks,
   serializeClaudeSettings,
 } from "../../../src/core/claudeCodeHooks.js";
 import { expectNoEmbeddedReminderText } from "../../helpers/reminderAssertions.js";
+
+/** The marker of a group no release ships, so a case can hold two identities apart. */
+const EXAMPLE_HOOK_MARKER = "An example reminder";
 
 /** A template shaped like the shipped one, small enough to assert against. */
 const TEMPLATE = JSON.stringify({
@@ -32,7 +34,7 @@ const TEMPLATE = JSON.stringify({
         hooks: [
           {
             type: "command",
-            statusMessage: FREE_TEXT_ENTRY_HOOK_MARKER,
+            statusMessage: EXAMPLE_HOOK_MARKER,
             command: "node",
             args: ["-e", "console.log('{}')"],
           },
@@ -46,7 +48,7 @@ const TEMPLATE = JSON.stringify({
           {
             type: "command",
             if: "Write(**/*.md)",
-            statusMessage: FREE_TEXT_ENTRY_HOOK_MARKER,
+            statusMessage: EXAMPLE_HOOK_MARKER,
             command: "node",
             args: ["-e", "console.log('{}')"],
           },
@@ -98,7 +100,7 @@ describe("mergeDocumentationClarityHooks", () => {
     expect(result.events).toEqual(["PreToolUse", "PostToolUse"]);
     // The key the merge did not come for is untouched.
     expect(result.settings.permissions).toEqual({ allow: ["Bash(git status)"] });
-    expect(JSON.stringify(result.settings)).toContain(FREE_TEXT_ENTRY_HOOK_MARKER);
+    expect(JSON.stringify(result.settings)).toContain(EXAMPLE_HOOK_MARKER);
   });
 
   it("appends after the project's own entries for the same event", () => {
@@ -109,7 +111,7 @@ describe("mergeDocumentationClarityHooks", () => {
     expect(groups).toHaveLength(2);
     // The project's entry is still first, and exactly what it was.
     expect(groups[0]).toEqual(own);
-    expect(JSON.stringify(groups[1])).toContain(FREE_TEXT_ENTRY_HOOK_MARKER);
+    expect(JSON.stringify(groups[1])).toContain(EXAMPLE_HOOK_MARKER);
   });
 
   it("adds an event array the project does not have without touching the one it does", () => {
@@ -161,7 +163,7 @@ describe("mergeDocumentationClarityHooks", () => {
       hooks: [
         {
           type: "command",
-          statusMessage: FREE_TEXT_ENTRY_HOOK_MARKER,
+          statusMessage: EXAMPLE_HOOK_MARKER,
           command: "node",
           args: ["-e", "console.log('our own wording')"],
         },
@@ -199,7 +201,7 @@ describe("mergeDocumentationClarityHooks", () => {
     };
     const missing = {
       matcher: "Write|Edit",
-      hooks: [{ type: "command", statusMessage: FREE_TEXT_ENTRY_HOOK_MARKER }],
+      hooks: [{ type: "command", statusMessage: EXAMPLE_HOOK_MARKER }],
     };
     const template = JSON.stringify({ hooks: { PostToolUse: [current, missing] } });
     const existing = JSON.stringify({
@@ -221,7 +223,7 @@ describe("mergeDocumentationClarityHooks", () => {
   it("includes repeated markers in a hook group's identity", () => {
     const entry = {
       type: "command",
-      statusMessage: FREE_TEXT_ENTRY_HOOK_MARKER,
+      statusMessage: EXAMPLE_HOOK_MARKER,
       command: "project-node",
       args: ["--project-option", "-e", "console.log('our reminder')"],
     };
@@ -251,7 +253,7 @@ describe("mergeDocumentationClarityHooks", () => {
         PreToolUse: [
           {
             matcher: "Bash",
-            hooks: [{ type: "command", statusMessage: FREE_TEXT_ENTRY_HOOK_MARKER }],
+            hooks: [{ type: "command", statusMessage: EXAMPLE_HOOK_MARKER }],
           },
         ],
       },
@@ -412,53 +414,6 @@ describe("an earlier release's hook groups", () => {
   });
 });
 
-describe.each([
-  // The free-text entry group as it stood before the counter marker was created atomically.
-  [
-    "assets/init/.claude/settings.json",
-    "tests/fixtures/claude-settings",
-    "earlier-repeating-reminder-groups.json",
-    ["UserPromptSubmit"],
-  ],
-  [
-    "assets/init/.codex/hooks.json",
-    "tests/fixtures/codex-hooks",
-    "earlier-repeating-reminder-groups.json",
-    ["UserPromptSubmit"],
-  ],
-] as const)("the superseded reminder groups in %s, from %s/%s", (file, dir, fixture, events) => {
-  const template = readFileSync(path.join(packageRoot, file), "utf-8");
-  const brief = readFileSync(path.join(packageRoot, dir, fixture), "utf-8");
-
-  // QFAI:EX-0001-0196-55
-  it("are each replaced where they stand, and a second run changes nothing", () => {
-    const result = mergeDocumentationClarityHooks(brief, template);
-    expect(result.outcome).toBe("merged");
-    if (result.outcome !== "merged") return;
-    expect(result.edited).toEqual([]);
-    const shipped: Record<string, unknown> = JSON.parse(template);
-    const earlier: Record<string, unknown> = JSON.parse(brief);
-    for (const event of events) {
-      const groups = groupsFor(earlier, event);
-      expect(groups.length, event).toBeGreaterThan(0);
-      groups.forEach((group, index) => {
-        const counterpart = groupsFor(shipped, event).find(
-          (candidate) => markersOf(candidate) === markersOf(group),
-        );
-        expect(counterpart, `${event} ${markersOf(group)}`).not.toEqual(group);
-        expect(groupsFor(result.settings, event)[index], `${event} ${markersOf(group)}`).toEqual(
-          counterpart,
-        );
-      });
-    }
-    const again = mergeDocumentationClarityHooks(
-      serializeClaudeSettings(result.settings),
-      template,
-    );
-    expect(again).toEqual({ outcome: "already-present", edited: [] });
-  });
-});
-
 // QFAI:EX-0001-0196-47
 // QFAI:EX-0001-0196-48
 describe("the permission entries the template declares", () => {
@@ -539,102 +494,88 @@ describe("serializeClaudeSettings", () => {
   });
 });
 
-/** Immutable official prompt groups captured before CI-monitor filtering. */
-const PRE_CI_MONITOR_PROMPT_GROUPS = [
-  {
-    key: "free-text-entry",
-    group: {
-      matcher: "*",
-      hooks: [
-        {
-          type: "command",
-          statusMessage: "QFAI free-text entry reminder",
-          command: "node",
-          args: [
-            "-e",
-            "try{const f=require('fs');let i={};try{i=JSON.parse(f.readFileSync(0,'utf8'))||{}}catch{}const p=i.prompt;if(!(typeof p==='string'&&/^[ \\t]*(<(task-notification|wake)[\\s>]|\\[SYSTEM NOTIFICATION)/m.test(p))){let n=1;if(typeof i.session_id==='string'){try{const t=require('path').join(require('os').tmpdir(),['qfai-reminder',i.session_id,i.agent_id||'main',process.argv[2]].join('-').replace(/[^\\w.-]/g,'_'));f.appendFileSync(t,'.');n=f.statSync(t).size}catch{}}const e=JSON.parse(f.readFileSync(process.argv[1],'utf8'))[process.argv[2]];if(e!==undefined){const {briefContext,...m}=e;if(n>1&&typeof briefContext==='string')m.hookSpecificOutput.additionalContext=briefContext;console.log(JSON.stringify(m))}}}catch{}",
-            "${CLAUDE_PROJECT_DIR}/.agents/rules/reminders.json",
-            "free-text-entry",
-          ],
-        },
-      ],
-    },
-  },
-] as const;
+/** The install check group as a release wrote it before the program skipped automated prompts. */
+function groupBeforeNotificationFiltering(): Record<string, unknown> {
+  const group: unknown = groupsFor(EARLIER, "UserPromptSubmit")[1];
+  if (typeof group !== "object" || group === null) throw new Error("fixture has no second group");
+  return { ...group };
+}
 
-describe("the official prompt groups before CI-monitor filtering", () => {
+/** `group` with its first entry's command replaced, as a project that edited it would hold it. */
+function withCommand(group: Record<string, unknown>, command: string): Record<string, unknown> {
+  const entries = group.hooks;
+  if (!Array.isArray(entries)) throw new Error("group has no entries");
+  const first: unknown = entries[0];
+  if (typeof first !== "object" || first === null) throw new Error("group has no first entry");
+  return { ...group, hooks: [{ ...first, command }] };
+}
+
+describe("the install check group from before notification filtering", () => {
   // QFAI:EX-0001-0021-09
-  it.each(PRE_CI_MONITOR_PROMPT_GROUPS)(
-    "upgrades the official $key group in place",
-    ({ group }) => {
-      const current = shippedCounterpart("UserPromptSubmit", group);
-      expect(current).toBeDefined();
-      const own = { matcher: "OwnBefore", hooks: [{ type: "command", command: "./own.sh" }] };
-      const after = { matcher: "OwnAfter", hooks: [{ type: "command", command: "./after.sh" }] };
-      const existing = {
-        model: "project-model",
-        extra: { keep: true },
-        permissions: { allow: ["Bash(git status)"], deny: ["Bash(rm:*)"] },
-        hooks: { UserPromptSubmit: [own, group, after] },
-      };
-      const result = mergeDocumentationClarityHooks(JSON.stringify(existing), SHIPPED);
-      expect(result.outcome).toBe("merged");
-      if (result.outcome !== "merged") throw new Error(`expected a merge, got ${result.outcome}`);
-      expect(groupsFor(result.settings, "UserPromptSubmit").slice(0, 3)).toEqual([
-        own,
-        current,
-        after,
-      ]);
-      expect(groupsFor(result.settings, "UserPromptSubmit")[1]).not.toEqual(group);
-      expect(
-        groupsFor(result.settings, "UserPromptSubmit").filter(
-          (candidate) => markersOf(candidate) === markersOf(group),
-        ),
-      ).toEqual([current]);
-      expect(result.edited).toEqual([]);
-      expect(result.settings).toMatchObject({
-        model: existing.model,
-        extra: existing.extra,
-        permissions: { deny: existing.permissions.deny },
-      });
-      const permissions = result.settings.permissions;
-      const allow: unknown =
-        typeof permissions === "object" && permissions !== null
-          ? Reflect.get(permissions, "allow")
-          : undefined;
-      expect(Array.isArray(allow) ? allow[0] : undefined).toBe("Bash(git status)");
-      expectNoEmbeddedReminderText(JSON.stringify(current), MESSAGES);
-      expect(
-        mergeDocumentationClarityHooks(serializeClaudeSettings(result.settings), SHIPPED),
-      ).toEqual({ outcome: "already-present", edited: [] });
-    },
-  );
+  it("is upgraded in place", () => {
+    const group = groupBeforeNotificationFiltering();
+    const current = shippedCounterpart("UserPromptSubmit", group);
+    expect(current).toBeDefined();
+    const own = { matcher: "OwnBefore", hooks: [{ type: "command", command: "./own.sh" }] };
+    const after = { matcher: "OwnAfter", hooks: [{ type: "command", command: "./after.sh" }] };
+    const existing = {
+      model: "project-model",
+      extra: { keep: true },
+      permissions: { allow: ["Bash(git status)"], deny: ["Bash(rm:*)"] },
+      hooks: { UserPromptSubmit: [own, group, after] },
+    };
+    const result = mergeDocumentationClarityHooks(JSON.stringify(existing), SHIPPED);
+    expect(result.outcome).toBe("merged");
+    if (result.outcome !== "merged") throw new Error(`expected a merge, got ${result.outcome}`);
+    expect(groupsFor(result.settings, "UserPromptSubmit").slice(0, 3)).toEqual([
+      own,
+      current,
+      after,
+    ]);
+    expect(groupsFor(result.settings, "UserPromptSubmit")[1]).not.toEqual(group);
+    expect(
+      groupsFor(result.settings, "UserPromptSubmit").filter(
+        (candidate) => markersOf(candidate) === markersOf(group),
+      ),
+    ).toEqual([current]);
+    expect(result.edited).toEqual([]);
+    expect(result.settings).toMatchObject({
+      model: existing.model,
+      extra: existing.extra,
+      permissions: { deny: existing.permissions.deny },
+    });
+    const permissions = result.settings.permissions;
+    const allow: unknown =
+      typeof permissions === "object" && permissions !== null
+        ? Reflect.get(permissions, "allow")
+        : undefined;
+    expect(Array.isArray(allow) ? allow[0] : undefined).toBe("Bash(git status)");
+    expectNoEmbeddedReminderText(JSON.stringify(current), MESSAGES);
+    expect(
+      mergeDocumentationClarityHooks(serializeClaudeSettings(result.settings), SHIPPED),
+    ).toEqual({ outcome: "already-present", edited: [] });
+  });
 
   // QFAI:EX-0001-0021-09
-  it.each(PRE_CI_MONITOR_PROMPT_GROUPS)(
-    "keeps an edited $key group on every merge",
-    ({ group }) => {
-      const edited = {
-        ...group,
-        hooks: [{ ...group.hooks[0], command: "project-node" }],
-      };
-      const result = mergeDocumentationClarityHooks(
-        JSON.stringify({ hooks: { UserPromptSubmit: [edited] } }),
-        SHIPPED,
-      );
-      expect(result.outcome).toBe("merged");
-      if (result.outcome !== "merged") throw new Error(`expected a merge, got ${result.outcome}`);
-      const note = `UserPromptSubmit "${group.hooks[0].statusMessage}"`;
-      expect(groupsFor(result.settings, "UserPromptSubmit")[0]).toEqual(edited);
-      expect(
-        groupsFor(result.settings, "UserPromptSubmit").filter(
-          (candidate) => markersOf(candidate) === markersOf(group),
-        ),
-      ).toEqual([edited]);
-      expect(result.edited).toEqual([note]);
-      expect(
-        mergeDocumentationClarityHooks(serializeClaudeSettings(result.settings), SHIPPED),
-      ).toEqual({ outcome: "already-present", edited: [note] });
-    },
-  );
+  it("is kept on every merge once the project edited it", () => {
+    const group = groupBeforeNotificationFiltering();
+    const edited = withCommand(group, "project-node");
+    const result = mergeDocumentationClarityHooks(
+      JSON.stringify({ hooks: { UserPromptSubmit: [edited] } }),
+      SHIPPED,
+    );
+    expect(result.outcome).toBe("merged");
+    if (result.outcome !== "merged") throw new Error(`expected a merge, got ${result.outcome}`);
+    const note = `UserPromptSubmit "${INSTALL_CHECK_HOOK_MARKER}"`;
+    expect(groupsFor(result.settings, "UserPromptSubmit")[0]).toEqual(edited);
+    expect(
+      groupsFor(result.settings, "UserPromptSubmit").filter(
+        (candidate) => markersOf(candidate) === markersOf(group),
+      ),
+    ).toEqual([edited]);
+    expect(result.edited).toEqual([note]);
+    expect(
+      mergeDocumentationClarityHooks(serializeClaudeSettings(result.settings), SHIPPED),
+    ).toEqual({ outcome: "already-present", edited: [note] });
+  });
 });

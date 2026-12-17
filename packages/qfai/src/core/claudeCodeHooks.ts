@@ -34,29 +34,11 @@
 import { createHash } from "node:crypto";
 
 /**
- * Identity of the group that sends a request naming no skill to `qfai-run`,
- * carried in its entry's spinner label.
+ * Identity of the group that says, on every turn, that qfai is not installed in
+ * this checkout, carried in its entry's spinner label.
  *
  * The merge decides per group, and it tells one group from another by the
  * markers its entries carry, so every group has a marker of its own.
- *
- * The host picks a skill from the request's wording, and may pick another one
- * or none. The hook is the one place the rule is stated, so it does not go
- * silent: the first eligible prompt of a session gets the full message and
- * every later one a one-line form, which also survives a compacted context.
- *
- * `UserPromptSubmit` rather than a session-start event: the program reads the
- * prompt, so a turn the host starts on its own does not use up the full
- * display. It stays silent when a line of the prompt opens with a
- * task-notification, wake-up or CI-monitor wrapper, or a system notification
- * header. The filter recognizes supplied prompt markers, not their origin. Any
- * other input, including none, prints the reminder.
- */
-export const FREE_TEXT_ENTRY_HOOK_MARKER = "QFAI free-text entry reminder";
-
-/**
- * Identity of the group that says, on every turn, that qfai is not installed in
- * this checkout.
  *
  * `npx qfai` walks up from the project, so a fresh clone or a nested worktree
  * with no install of its own resolves the copy a parent directory holds, which
@@ -65,9 +47,10 @@ export const FREE_TEXT_ENTRY_HOOK_MARKER = "QFAI free-text entry reminder";
  * remedy only where there is none. It starts from the `cwd` of the hook input,
  * the checkout the session works in, and from the project directory only when
  * the input names none: a session in a nested worktree has the main checkout as
- * its project directory. The Claude Code program skips a prompt with the same
- * notification markers as the free-text entry group: such a turn holds no request,
- * and the remedy already reached the session on the turn that did.
+ * its project directory. The Claude Code program skips a prompt in which a line
+ * opens with a task-notification, wake-up or CI-monitor wrapper, or a system
+ * notification header: such a turn holds no request, and the remedy already
+ * reached the session on the turn that did.
  */
 export const INSTALL_CHECK_HOOK_MARKER = "QFAI install check reminder";
 
@@ -97,20 +80,6 @@ export type ClaudeSettings = Record<string, unknown>;
  * shipped stays listed.
  */
 const SUPERSEDED_HOOK_GROUPS: ReadonlySet<string> = new Set([
-  // Codex free-text entry: the group whose Windows line ran only under `cmd.exe`
-  "143a27e53eb0cace36d4079b931a48c5e057a44e8aa0c11064f018aa7bd74128",
-  // free-text entry: the program that read no input, before it skipped automated turns
-  "8ed926315594cbe69d000b754cbf4e67cedf3cdcaab82d60fdee20adcd6cc16e",
-  // free-text entry: the full-only group in `.claude/settings.json`, then in `.codex/hooks.json`,
-  // before the first full, then brief reminders
-  "3091e6649c6784eb9dbc016d01ef8843d1f61ae8444a37c862645952c85879a8",
-  "a799d5be256ceaedff7250619e25eef2683bf88b0bcdcf19225e56fc8926a064",
-  // free-text entry: the Claude Code group before CI-monitor notifications were excluded
-  "efe8ac5d03228600cd80eb832c8be192d4350e6080e2e794b2708d69ba2e2666",
-  // free-text entry: the group in `.claude/settings.json`, then in `.codex/hooks.json`, before the
-  // session counter was created atomically
-  "68808419bc25201bdcce1a3281825383a7468fd766ee62b7e0f7ee4c4c93f0f1",
-  "133674358fb09676d3ecd3bedcc45988df375365d99bb3e0af7a191045aa3342",
   // install check: the program that judged the project directory, not the session's working directory
   "450e2cc202904e46053c08e55744a6cc665cfe9492b4939865e724e66770b3b5",
   // install check: the Claude Code program that printed on a task notification, a wake-up, a

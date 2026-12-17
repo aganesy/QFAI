@@ -18,7 +18,6 @@ import { describe, expect, it } from "vitest";
 import {
   computeFootprint,
   DEFAULT_TREE,
-  FREQUENCY,
   fsSource,
   measure,
   pinView,
@@ -37,7 +36,6 @@ const PIN = path.join(here, "always-loaded-footprint.pins.json");
 const BUDGET = {
   managedSectionLines: 50,
   managedSectionChars: 5_000,
-  briefFormChars: 200,
   firstPromptChars: 1_200,
   singleReminderChars: 512,
   perSessionChars: 4_000,
@@ -57,7 +55,7 @@ describe("the always-loaded footprint init installs stays within its budget", ()
   });
 
   // QFAI:EX-0003-0032-03
-  it("runs every reminder from a hook and keeps each text, brief form and total in its ceiling", () => {
+  it("runs every reminder from a hook and keeps each text and total in its ceiling", () => {
     // QFAI:AC-0003-0032-02
     const unwired = footprint.reminders.filter((reminder) => !reminder.wired);
     expect(
@@ -69,14 +67,6 @@ describe("the always-loaded footprint init installs stays within its budget", ()
       .filter((reminder) => reminder.chars > BUDGET.singleReminderChars)
       .map((reminder) => `${reminder.key}: ${reminder.chars}`);
     expect(over).toEqual([]);
-
-    const briefs = footprint.reminders.filter((reminder) => reminder.briefChars !== undefined);
-    expect(briefs.map((reminder) => reminder.key)).toContain("free-text-entry");
-    expect(briefs.every((reminder) => reminder.frequency === FREQUENCY.brief)).toBe(true);
-    const overBrief = briefs
-      .filter((reminder) => (reminder.briefChars ?? 0) > BUDGET.briefFormChars)
-      .map((reminder) => `${reminder.key}: ${reminder.briefChars}`);
-    expect(overBrief).toEqual([]);
 
     // The reminders the first prompt of a session can carry, every conditional one firing.
     expect(footprint.reminderTotals.firstPrompt).toBeLessThanOrEqual(BUDGET.firstPromptChars);

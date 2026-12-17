@@ -239,7 +239,7 @@
         "scripts/fresh-init-findings.mjs": "032493d612d6999edef2233ef94718a84d7c21843722c4c5050f2b879d165331",
         "scripts/gen-codex-agents.mjs": "6ccb467893b21e280f5edbe18352737940b55faf86506693afb036ec7341bb15",
         "scripts/gh-budget.mjs": "f129308912b411b42602e727731aae06c69d120e3ad6a96c042c38c45a84311a",
-        "scripts/lib/always-loaded-footprint.mjs": "fe10fc25e9136494bf0c85779249f538c404f2e9fc30eb621773ff7057dc4b45",
+        "scripts/lib/always-loaded-footprint.mjs": "d2f1ee9a9312fa4be7b8c0a4798404e2cd2ef8532dc5aedb676d489fb007ec03",
         "scripts/lib/bounded-read.mjs": "1ca91026cd7016db2ed89d31b397985d5e18fe00a3d018b7cc0cedbbb2578444",
         "scripts/lib/git-quoted-path.mjs": "c8a928b67c4cea521080c7b1de2427ad0d82eecff1ed50c5bb59aa4ceaa5ee48",
         "scripts/lib/npm-failure.mjs": "cdd3fd00a1ffb02be1b7f4059c96f4a2cb9220d8474336ee276434d85a499413",
@@ -420,7 +420,7 @@
       ],
       "verificationBodies": {
         "Classify the change against the enumerated directory lists": "810c6e4eb7fbe80d",
-        "Verify the toolchain action before running it": "97f50ae90e9560cc",
+        "Verify the toolchain action before running it": "afb42c4e06e14a79",
         "Derive the verdict from the serialized needs map": "b700f852a69f52d2",
         "Run build & pack verification": "68e2dfa09cfc8f4b",
         "Sanity grep — no internal spec IDs or version markers leak (post-build)": "c660aaa773071813",
@@ -431,7 +431,7 @@
         "Run future TypeScript compatibility check": "e86f7f2f30a9e519",
         "Run the package test suite on the floor (${{ matrix.slice }})": "a931991b300a31e2",
         "Run tests (${{ matrix.slice }})": "a931991b300a31e2",
-        "Run the Windows parity suites": "e9a048160a0b1d29"
+        "Run the Windows parity suites": "13d45d34c612a4ae"
       },
       "verificationBodiesNote": [
         "A digest of each verification step's `run` / `uses` / `with` / `env`, and of the package",

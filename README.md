@@ -142,14 +142,10 @@ The `qfai-run` skill reads it into facts: what it asks for, its risks, and how s
 and returns the route's plan, writing nothing. The session runs each step of the plan in order.
 It asks you to make decisions only you can make and to approve each release. You type no stage name.
 
-`npx qfai init` adds a hook that states this on a session's first prompt and repeats it in one line
-on every later prompt: a request that names no skill goes to `qfai-run`. Claude Code reads it from `.claude/settings.json` and Codex from `.codex/hooks.json`.
-`qfai-run` plans every such request, the lightest included: a question that one command or one
-file read answers gets a plan too, and a question about the project plans an answer without
-changes. A message that is not a request, such as an automated notice, gets no plan; a notice that
-delivers a result a step was waiting for resumes that step.
-An existing `.codex/hooks.json` gains the hooks the way `.claude/settings.json` does.
-Codex runs a project's hooks only after you review and trust them with `/hooks`.
+`npx qfai init` writes one sentence into the rules section of `AGENTS.md`: a request that changes
+tracked files and names no skill goes to `qfai-run` before any edit. A question, an investigation
+or an operation such as a push gets no plan: the agent answers or runs it directly. An automated
+notice is no request; one that delivers a result a step was waiting for resumes that step.
 
 It also adds `permissions.allow` entries to `.claude/settings.json`: one `Skill(<name>)` for each
 shipped skill, and the launcher as `Bash(npx qfai:*)`, `Bash(yarn exec qfai:*)` and
@@ -164,15 +160,15 @@ of that name. `yarn exec qfai` runs the first `qfai` on `PATH`, with the binarie
 installed dependencies put in front of it, so in a checkout with no install it runs a global
 `qfai` without asking. The hook below warns when the checkout has no install of its own.
 
-A second hook checks that this checkout has its own `node_modules/.bin/qfai`, or `.pnp.cjs` beside a
+A hook checks that this checkout has its own `node_modules/.bin/qfai`, or `.pnp.cjs` beside a
 `package.json` that lists `qfai`, looking up to the git root only. A fresh clone or a new worktree has no install, and `npx qfai` would then run the copy of a
 parent directory. Where it is missing the hook says to run the project's install command, or
 `npm i -D qfai` when `package.json` does not list `qfai`.
 
 - Every run on a route runs the same steps. A step with nothing to do records why and passes.
 - Two modifiers, `gate:user` and `gate:release`, can add a stop for your approval. They never change the steps, and a run never loses one.
-- A question, a duplicate, a request missing information or an operation only a person can run
-  takes a route that changes no file, run by `qfai-triage`.
+- A duplicate, a request missing information or an operation only a person can run takes a route
+  that changes no file, run by `qfai-triage`.
 - When a diagnosis shows the work is on the wrong route, it moves at a point its route
   declares. A third move asks you first.
 
@@ -1200,7 +1196,7 @@ to refresh them (and any other wrapper asset that has drifted).
 A host is declared supported for quality-gated automation once its adapter test passes and its routing eval is recorded for this release.
 No host is declared supported in this release.
 
-### Cross-AI rules and the reminder hooks
+### Cross-AI rules and the hooks
 
 `npx qfai init` seeds `.agents/rules/**`, the rule set every AI coding agent in
 the project shares, and points `AGENTS.md` at it, with a line for each rule that says when
@@ -1210,26 +1206,24 @@ rules, `documentation-clarity.md`, sets the writing standard for pull requests,
 issues, code comments and Markdown: no project-local identifiers, no account of
 how the work went, cut to what a reader outside the team can follow.
 
-The run also writes the two reminder hooks described above, the free-text entry
-reminder and the install check, into `.claude/settings.json`.
+The run also writes two hooks into `.claude/settings.json` and `.codex/hooks.json`:
+an install check on each prompt, which prints a reminder when the checkout has no
+`node_modules/.bin/qfai`, and the turn-end check.
 
 A project without a settings file receives the whole shipped one. A project that
 already has settings keeps them: missing hook groups are added after whatever is
 already there, and a second run adds nothing. A settings file that is not
 readable JSON is left untouched and reported.
 
-Each reminder hook runs `node` directly, with no shell and no network, and prints one
+The install check runs `node` directly, with no shell and no network, and prints its
 message from `.agents/rules/reminders.json`. A missing or unreadable message
 file prints nothing. `qfai init` refreshes that file wherever the project has
 not edited it, so a new release's wording reaches an existing project without
 changing `.claude/settings.json`. Remove the entries from that file and from
-`.codex/hooks.json` to turn a reminder off.
-The free-text entry reminder prints in full on a session's first prompt and in one line
-on every later prompt. Prompts are counted per `session_id` in the operating system's
-temporary directory, and there is no setting to change that.
+`.codex/hooks.json` to turn a hook off.
 
-Codex gets the same reminders from `.codex/hooks.json` once you trust the
-project's hooks with `/hooks`. Each is one command line that runs the same under
+Codex runs the hooks in `.codex/hooks.json` once you trust the
+project's hooks with `/hooks`. The install check there is one command line that runs the same under
 `sh`, `cmd.exe` and PowerShell, and finds `.agents/rules/reminders.json` by
 looking upward from where Codex runs it, as far as the repository root.
 

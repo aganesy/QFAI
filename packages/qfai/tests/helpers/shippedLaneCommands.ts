@@ -1546,7 +1546,10 @@ export const ALLOWED_INIT_CONTENT: ReadonlyMap<string, string> = new Map([
   // install check groups under `UserPromptSubmit` and the turn-end check groups, and has no
   // `PreToolUse` or `PostToolUse` event. The digest is the hash of the shipped template, which
   // init writes unchanged into an empty directory; the previous digest was `495f83c3…`.
-  [".claude/settings.json", "e2d9cc164018796467ab99e55b8ec7c419c479975efb973f3e2a0772109c4a0d"],
+  // Re-pinned when the free-text entry group was removed: the file keeps the install check group
+  // under `UserPromptSubmit` and the turn-end check groups. The digest is the hash of the shipped
+  // template; restoring that group reproduces `e2d9cc16…` byte for byte.
+  [".claude/settings.json", "a89bda8bcd6f7b2e374d89ff88cb88136f7b092849c32e0a6ebe7a2b187c28cc"],
   // Inside `.codex/`, and pinned for the reason `.claude/settings.json` is: its commands are a
   // program an adopter's agent runs. Two `UserPromptSubmit` groups, structured-question and
   // free-text entry. Codex takes one command string, so each runs the same `node -e` reader
@@ -1604,7 +1607,9 @@ export const ALLOWED_INIT_CONTENT: ReadonlyMap<string, string> = new Map([
   // Re-pinned for the same removal of reminder groups as `.claude/settings.json`: the free-text
   // entry, install check and turn-end check groups remain. Derived the same way; the previous
   // digest was `366842df…`.
-  [".codex/hooks.json", "3b6c3c6ed0b97958598c6be4d6b6522e9c77e3f6ca633262ecd7c1cbc447af92"],
+  // Re-pinned for the same removal of the free-text entry group as `.claude/settings.json`.
+  // Derived the same way; restoring that group reproduces `3b6c3c6e…` byte for byte.
+  [".codex/hooks.json", "5f9c352055f79b48dacd76639b8eb362f017863acf1dac17bfccc8e49d54d559"],
   // Re-derived for the MERGED file, which carries both sides' edits: the three
   // retired `validation.traceability` knobs are gone (`brMustHaveSc`,
   // `scNoTestSeverity`, `orphanContractsPolicy`), the `forbidTestTodoStubs`

@@ -1,7 +1,7 @@
 ---
 name: qfai-run
 title: QFAI Run (Change request entry)
-description: "Use when the user asks for a change, a fix, an investigation of the codebase, a question about the project or an operation on finished work in plain words and names no stage skill. Plans every such request, the lightest included, with `npx qfai workflow plan` and runs the plan's steps in order to its end."
+description: "Use when the user asks in plain words for a change to the project's tracked files (a fix, a feature, a removal, a specification or document edit, a decision to record or a release) and names no stage skill. Plans the request with `npx qfai workflow plan` and runs the plan's steps in order to its end. Not for a question, an investigation or an operation that changes no tracked file."
 argument-hint: "<the change, in your own words>"
 allowed-tools: [Read, Glob, Grep, Write, Edit, Bash, TodoWrite, Task, Agent]
 steps: []
@@ -13,11 +13,11 @@ mode: execution-focused
 
 In a git worktree, read and follow the worktree's own `.qfai/assistant/skill/qfai-run/SKILL.md`, whatever copy the host loaded. Follow the CLI plan's steps in order. Read no reference up front; each line says when.
 
-- `references/extraction.md`: for an extraction step 1 does not give.
+- `references/extraction.md`: at step 1.
 - `references/plan.md`: for a plan field this file does not name, or a refused plan.
 - `references/operator-screens.md`: when a line below or a step names it, such as to ask or report.
 - `references/stage-points.md`: at a step the plan marks with a point.
-- Run the launcher preflight before planning, `--order` included. When this checkout has `node_modules/.bin/qfai` and no merge since its install changed the lockfile or `package.json`, it passes and `npx qfai` (or `node_modules/.bin/qfai` when PATH reachability is uncertain) is the launcher; read nothing more for it.
+- Run the launcher preflight before planning. When this checkout has `node_modules/.bin/qfai` and no merge since its install changed the lockfile or `package.json`, it passes and `npx qfai` (or `node_modules/.bin/qfai` when PATH reachability is uncertain) is the launcher; read nothing more for it.
   Otherwise, as for a Plug'n'Play project, read `.qfai/assistant/rule/references/launcher-preflight.md`. If the launcher is missing or preflight fails, read `references/operator-screens.md` for recovery.
 - Read `references/codex-cloud-install.md` before configuring an environment-owned Install script or Start skill, or preparing dependencies for a fresh checkout. Use the reviewed target's successful preparation and canonical proof before planning.
 
@@ -45,7 +45,8 @@ values plan nothing.
 
 - For independent targets under one goal, read `references/operator-screens.md`
   before planning or switching during a wait.
-- Plan changes, questions, proposals to decide and reports to close. Questions plan answers without changes; nonrequests get no plan.
+- Plan a request that changes tracked files: a change, a fix, a decision to record, a release. A question, an investigation or an operation that changes no tracked file, such as a push, a pull request or a command to run, gets no plan: answer or run it directly, an operation under `.agents/rules/action-reversibility.md`, and end there.
+  When the answer shows that tracked files must change, say so, and plan the change when the user asked for it.
   An automated notice (task, wake-up, CI) is no request; one that delivers a requested result resumes the waiting step.
 - Replies with a requested answer or result, including failure, resume the same step without
   a new invocation. An independent new request is planned; read `references/operator-screens.md`
@@ -55,12 +56,7 @@ values plan nothing.
 
 ## The work
 
-1. **Extract.** A question one read answers is `{ intent: question-why, qualifiers: [session-answerable] }`
-   (or `question-how`, `question-help`); an operation on finished work, or on a device or system the session reaches, that the session runs itself and
-   that deletes nothing is `{ intent: order, artifacts: [] }`. Write every other required list field of `entryFlags`, `qualifiers`, `signals`, `risks` and `artifacts` as `[]`, since `plan` refuses an omitted one, with `confidence: high`; neither needs a reference.
-   Leave out `alternatives` and `flows`: `plan` refuses either one empty, and any `alternatives` at `confidence: high`.
-   Read any other request as `references/extraction.md` sets out. Then run the launcher preflight above; after it passes, hand the extraction to `npx qfai workflow plan --in <file>`, or `--in -`.
-   The session-run operation that deletes nothing, read above as `{ intent: order, artifacts: [] }`, goes to `npx qfai workflow plan --order` instead, with no file; an order read through `references/extraction.md` keeps `--in`.
+1. **Extract.** Read the request as `references/extraction.md` sets out. Then run the launcher preflight above; after it passes, hand the extraction to `npx qfai workflow plan --in <file>`, or `--in -`.
 2. **Candidates.** When `plan` returns `candidates`, put one single-select
    question, each option saying in the user's words what that route will do,
    then run `npx qfai workflow plan --route <route>` with the same `--in` for the chosen one, keeping the candidate's `decisionPoints`.
@@ -70,7 +66,7 @@ values plan nothing.
 4. **Announce.** Before the first stage, give the goal, the chosen stages in order in plain words,
    and the files the work may change. Ask nothing. On a route that changes files, a branch destination's included, then search once per run for open work on the same problem
    before any edit, as `references/operator-screens.md` says, and on a match wait for the user. Then run `common-policy-check` once, unless the
-   plan's one step is `triage-answer` or `triage-operate`. On a route that changes no file, one that
+   plan's one step is `triage-operate`. On a route that changes no file, one that
    closes, answers or asks, it reads and reports and writes nothing.
 5. **Run the stages.** Run each stage in plan order, and each of its steps in
    order, as `.qfai/assistant/rule/shared-skill-operating-baseline.md#running-steps` says.
@@ -92,7 +88,7 @@ values plan nothing.
    When the release change is produced outside this run (by a release workflow or bot), record its approval in the final report in the same short form, and, when it is to be a row, list the row as a pending follow-up;
    the next change that touches `decisions.md` appends the row, and a `qfai-run` that writes `decisions.md` appends any pending approval row first.
 8. **A finding no stage serves.** Stop, and name the finding, its owner and the stage skill to invoke by name.
-9. **Commit.** `verify-commit` runs last, after any release point; never pushes. A push, pull request, merge or branch update the user asks for after the plan ends is planned next as `{ intent: order, artifacts: [] }` with `npx qfai workflow plan --order`, and its `triage-operate` delivers it.
+9. **Commit.** `verify-commit` runs last, after any release point; never pushes. A push, pull request, merge or branch update the user asks for after the plan ends is an operation: run it directly, as Request kinds says.
 10. **Session feedback.** When the final report closes the user's last task and nothing waits on them, follow `.agents/rules/session-feedback.md` once.
 
 ## Under a no-question mode

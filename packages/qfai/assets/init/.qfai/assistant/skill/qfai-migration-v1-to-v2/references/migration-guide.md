@@ -328,7 +328,7 @@ cover examples. Record a permitted exception in `decisions.md` when a test is
 intentionally absent.
 
 Then send the project's first free-text change request to the `qfai-run`
-skill. The prompt-time hook step 11 installed points agents there.
+skill.
 
 The plan and the ID map are under `tmp/qfai-migration/`, which git ignores, and
 can be deleted once the migration is done. What the migration deleted survives

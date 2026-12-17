@@ -52,7 +52,6 @@ const MANAGED_END = "<!-- qfai:cross-ai-rules:end -->";
 /** How often a wired reminder can print, read off the hook command that prints it. */
 export const FREQUENCY = {
   once: "once per session",
-  brief: "full once, then brief on every later prompt",
   every: "on every matching event",
 };
 
@@ -127,8 +126,8 @@ export function splitFrontmatter(text) {
  * Each reminder `hookWiring` runs, with the event it is wired to and how often it can print.
  *
  * A reminder command reads `reminders.json` and the key it is given as its last two arguments.
- * The command that swaps in `briefContext` prints on every prompt; one that prints only on the
- * first firing tests `n===1`; anything else prints every time its event matches.
+ * A command that prints only on the first firing tests `n===1`; anything else prints every time
+ * its event matches.
  *
  * A key can be wired more than once, to several matchers or events, and each wiring can fire, so
  * every key maps to all of its wirings rather than to the last one read.
@@ -142,11 +141,7 @@ export function reminderWiring(hookWiring) {
         const args = hook.args ?? [];
         if (args.length < 2 || !String(args[args.length - 2]).endsWith("reminders.json")) continue;
         const script = args.join(" ");
-        const frequency = script.includes("briefContext")
-          ? FREQUENCY.brief
-          : script.includes("n===1")
-            ? FREQUENCY.once
-            : FREQUENCY.every;
+        const frequency = script.includes("n===1") ? FREQUENCY.once : FREQUENCY.every;
         const key = String(args[args.length - 1]);
         wired.set(key, [...(wired.get(key) ?? []), { event, frequency }]);
       }
@@ -186,9 +181,6 @@ export function computeFootprint(source) {
         wirings.length > 0 ? distinct(wirings.map((wired) => wired.frequency)) : "not wired",
       wired: wirings.length > 0,
       ...measure(text),
-      ...(typeof entry?.briefContext === "string"
-        ? { briefChars: measure(entry.briefContext).chars }
-        : {}),
     };
   });
   // One entry per wiring, so a reminder wired twice is counted twice.
@@ -219,11 +211,7 @@ export function computeFootprint(source) {
       firstPrompt: sum(onPrompt.map((firing) => firing.reminder.chars)),
       laterPrompt: sum(
         onPrompt.map((firing) =>
-          firing.frequency === FREQUENCY.brief
-            ? (firing.reminder.briefChars ?? firing.reminder.chars)
-            : firing.frequency === FREQUENCY.every
-              ? firing.reminder.chars
-              : 0,
+          firing.frequency === FREQUENCY.every ? firing.reminder.chars : 0,
         ),
       ),
       perSession: sum(firings.map((firing) => firing.reminder.chars)),
@@ -254,9 +242,6 @@ export function footprintRows(footprint) {
       chars: reminder.chars,
       bytes: reminder.bytes,
     });
-    if (reminder.briefChars !== undefined) {
-      rows.push({ label: `reminder ${reminder.key}, brief form`, chars: reminder.briefChars });
-    }
   }
   const totals = footprint.reminderTotals;
   rows.push(
