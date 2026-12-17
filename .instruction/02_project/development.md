@@ -237,7 +237,7 @@ Run the prototyping stage once in each directory.
 
 ### Measure
 
-Read these from what each run left under `.qfai/prototype/`:
+Read these from what each run left in the prototype directory under `.qfai/`:
 
 | Measure                          | Source                                                          |
 | -------------------------------- | --------------------------------------------------------------- |
