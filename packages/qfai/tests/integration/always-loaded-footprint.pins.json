@@ -1,12 +1,10 @@
 {
   "characters": {
-    "AGENTS.md, managed section (every session)": 4989,
-    "reminder free-text-entry (UserPromptSubmit, full once, then brief on every later prompt)": 495,
-    "reminder free-text-entry, brief form": 162,
+    "AGENTS.md, managed section (every session)": 4980,
     "reminder qfai-not-installed (UserPromptSubmit, on every matching event)": 280,
-    "reminders the first prompt of a session can carry (worst case)": 775,
-    "reminders each later prompt can carry (worst case)": 442,
-    "every wired reminder once (worst case per session)": 775,
+    "reminders the first prompt of a session can carry (worst case)": 280,
+    "reminders each later prompt can carry (worst case)": 280,
+    "every wired reminder once (worst case per session)": 280,
     "skill listing qfai-configure (every session)": 204,
     "skill listing qfai-discussion (every session)": 141,
     "skill listing qfai-grilling (every session)": 280,
@@ -14,12 +12,12 @@
     "skill listing qfai-maintain (every session)": 177,
     "skill listing qfai-migration-v1-to-v2 (every session)": 242,
     "skill listing qfai-prototyping (every session)": 165,
-    "skill listing qfai-run (every session)": 314,
+    "skill listing qfai-run (every session)": 392,
     "skill listing qfai-sdd (every session)": 171,
     "skill listing qfai-triage (every session)": 395,
     "skill listing qfai-verify (every session)": 107,
     "skill listing web-research (every session)": 187,
-    "skill listing, total (every session)": 2517
+    "skill listing, total (every session)": 2595
   },
-  "lines": { "AGENTS.md, managed section": 36 }
+  "lines": { "AGENTS.md, managed section": 35 }
 }

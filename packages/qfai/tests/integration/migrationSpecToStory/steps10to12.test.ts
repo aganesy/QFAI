@@ -66,7 +66,8 @@ const EARLIER_CODEX_HOOKS = path.join(
   PACKAGE_ROOT,
   "tests/fixtures/codex-hooks/earlier-hooks.json",
 );
-const FREE_TEXT_HOOK = "QFAI free-text entry reminder";
+const INSTALL_CHECK_HOOK = "QFAI install check reminder";
+const INSTALL_CHECK_KEY = "qfai-not-installed";
 const HOOK_WRITES = HOOK_FILES.map((file) => `${file}: write from the package's hook template`);
 const TRUST_CODEX_HOOKS =
   "Codex runs the hooks in .codex/hooks.json only after you review and trust them with /hooks.";
@@ -287,10 +288,10 @@ async function migratedByEarlierRelease(): Promise<EarlierMigration> {
   await reannotate(root, test, "SPEC-0001:US-0001-0001", "AC-0001-0001-01");
   await deleteE2eCaseAnnotation(root, "tests/e2e/order.test.ts");
   // What an earlier release left: no Claude Code settings, its own Codex hook
-  // file, and a reminder text without the free-text entry.
+  // file, and a reminder text without the install check message.
   await rm(path.join(root, ".claude/settings.json"));
   await cp(EARLIER_CODEX_HOOKS, path.join(root, ".codex/hooks.json"));
-  await writeReminderText(root, await remindersWithout("free-text-entry"));
+  await writeReminderText(root, await remindersWithout(INSTALL_CHECK_KEY));
   return { root, afterStep7 };
 }
 
@@ -311,8 +312,12 @@ function isUnknownArray(value: unknown): value is unknown[] {
   return Array.isArray(value);
 }
 
-/** What the installed free-text hook prints for Claude Code and for Codex, run in `root`. */
-async function freeTextHookOutput(root: string): Promise<{ claude: string; codex: string }> {
+/**
+ * What the installed install check hook prints for Claude Code and for Codex, run in `root`.
+ *
+ * It prints where the checkout has no launcher of its own, which no project here has.
+ */
+async function installCheckHookOutput(root: string): Promise<{ claude: string; codex: string }> {
   const hook = async (file: string): Promise<Record<string, unknown>> => {
     const parsed: unknown = JSON.parse(await readFile(path.join(root, file), "utf8"));
     const groups =
@@ -324,9 +329,9 @@ async function freeTextHookOutput(root: string): Promise<{ claude: string; codex
       : [];
     const found = entries.find(
       (entry): entry is Record<string, unknown> =>
-        isRecord(entry) && entry.statusMessage === FREE_TEXT_HOOK,
+        isRecord(entry) && entry.statusMessage === INSTALL_CHECK_HOOK,
     );
-    if (found === undefined) throw new Error(`${file} has no free-text entry hook`);
+    if (found === undefined) throw new Error(`${file} has no install check hook`);
     return found;
   };
   const claudeHook = await hook(".claude/settings.json");
@@ -349,14 +354,12 @@ async function freeTextHookOutput(root: string): Promise<{ claude: string; codex
   return { claude: claude.stdout.trim(), codex: codex.stdout.trim() };
 }
 
-async function shippedFreeTextReminder(): Promise<string> {
+async function shippedInstallCheckReminder(): Promise<string> {
   const parsed: unknown = JSON.parse(await readFile(SHIPPED_REMINDERS, "utf8"));
   if (!isRecord(parsed)) throw new Error("reminders.json is not an object");
-  const message = parsed["free-text-entry"];
-  if (!isRecord(message)) throw new Error("reminders.json has no free-text entry");
-  return JSON.stringify(
-    Object.fromEntries(Object.entries(message).filter(([key]) => key !== "briefContext")),
-  );
+  const message = parsed[INSTALL_CHECK_KEY];
+  if (!isRecord(message)) throw new Error(`reminders.json has no ${INSTALL_CHECK_KEY} message`);
+  return JSON.stringify(message);
 }
 
 let migrated10 = "";
@@ -681,11 +684,8 @@ describe("migration steps 11 and 12: the free-text entry", () => {
       template.replace('"qfai-not-installed"', '"our-own-install-check"'),
     );
     if (!isRecord(settings) || !isRecord(settings.hooks)) throw new Error("no hooks in template");
-    const prompts: unknown = settings.hooks.UserPromptSubmit;
-    if (!Array.isArray(prompts)) throw new Error("no UserPromptSubmit groups in template");
-    settings.hooks.UserPromptSubmit = prompts.filter(
-      (group: unknown) => !JSON.stringify(group).includes("QFAI free-text entry reminder"),
-    );
+    // The project lacks the turn-end check groups.
+    settings.hooks = { UserPromptSubmit: settings.hooks.UserPromptSubmit };
     settings.permissions = { allow: ["Bash(ls)"] };
     const projectSettings = `${JSON.stringify(settings, null, 2)}\n`;
 
@@ -700,7 +700,7 @@ describe("migration steps 11 and 12: the free-text entry", () => {
     const first = await stepIn(root, 11);
     expect(first.code).toBe(0);
     expect(section(first.output, "Operations")).toContain(
-      ".claude/settings.json: update (reminder hooks: UserPromptSubmit; permission entries; existing settings kept)",
+      ".claude/settings.json: update (reminder hooks: Stop, SubagentStop; permission entries; existing settings kept)",
     );
     expect(section(first.output, "Reminder hooks")).toEqual([
       kept,
@@ -710,7 +710,7 @@ describe("migration steps 11 and 12: the free-text entry", () => {
     const merged = await readFile(path.join(root, ".claude/settings.json"), "utf8");
     expect(merged).toBe(await readFile(path.join(byInit, ".claude/settings.json"), "utf8"));
     expect(merged).toContain('"our-own-install-check"');
-    expect(merged).toContain("QFAI free-text entry reminder");
+    expect(merged).toContain("QFAI turn-end check");
     expect(merged).toContain('"Bash(ls)"');
 
     const before = await fingerprint(root);
@@ -771,8 +771,8 @@ describe("migration steps 11 and 12: the free-text entry", () => {
     }
     expect(await textOrNull(root, REMINDERS)).toBe(await readFile(SHIPPED_REMINDERS, "utf8"));
     git(root, ["init", "-q"]);
-    const printed = await freeTextHookOutput(root);
-    const reminder = await shippedFreeTextReminder();
+    const printed = await installCheckHookOutput(root);
+    const reminder = await shippedInstallCheckReminder();
     expect(printed).toEqual({ claude: reminder, codex: reminder });
   });
 });
@@ -794,7 +794,7 @@ describe("migration step 11: the text the reminder hooks print", () => {
     expect(await textOrNull(absent, REMINDERS)).toBe(shipped);
 
     const differing = await clone(migrated10);
-    await writeReminderText(differing, await remindersWithout("free-text-entry"));
+    await writeReminderText(differing, await remindersWithout(INSTALL_CHECK_KEY));
     const replaced = await stepIn(differing, 11);
     expect(replaced.code, replaced.output).toBe(0);
     expect(section(replaced.output, "Operations")).toContain(
@@ -889,14 +889,30 @@ describe("migration steps 1 to 12 on a project an earlier 2.x release migrated",
         const changed = changedPaths(before, await entries(root));
         expect(changed, `pass ${pass}`).toEqual(pass === 1 ? [REMINDERS, ...HOOK_FILES] : []);
       }
-      for (const file of HOOK_FILES) {
-        expect(await textOrNull(root, file), file).toBe(await textOrNull(getInitAssetsDir(), file));
-      }
+      expect(await textOrNull(root, ".claude/settings.json")).toBe(
+        await textOrNull(getInitAssetsDir(), ".claude/settings.json"),
+      );
+      // The Codex file keeps the group 2.0.0 wrote and gains this release's after it.
+      const codexHooks = async (file: string): Promise<Record<string, unknown>> => {
+        const parsed: unknown = JSON.parse(await readFile(file, "utf8"));
+        if (!isRecord(parsed) || !isRecord(parsed.hooks)) throw new Error(`no hooks in ${file}`);
+        return parsed.hooks;
+      };
+      const promptGroups = (hooks: Record<string, unknown>): unknown[] =>
+        isUnknownArray(hooks.UserPromptSubmit) ? hooks.UserPromptSubmit : [];
+      const shippedCodex = await codexHooks(path.join(getInitAssetsDir(), ".codex/hooks.json"));
+      expect(await codexHooks(path.join(root, ".codex/hooks.json"))).toEqual({
+        ...shippedCodex,
+        UserPromptSubmit: [
+          ...promptGroups(await codexHooks(EARLIER_CODEX_HOOKS)),
+          ...promptGroups(shippedCodex),
+        ],
+      });
       expect(await textOrNull(root, REMINDERS)).toBe(await readFile(SHIPPED_REMINDERS, "utf8"));
 
       git(root, ["init", "-q"]);
-      const printed = await freeTextHookOutput(root);
-      const reminder = await shippedFreeTextReminder();
+      const printed = await installCheckHookOutput(root);
+      const reminder = await shippedInstallCheckReminder();
       expect(printed.claude).toBe(reminder);
       expect(printed.codex).toBe(reminder);
     } finally {

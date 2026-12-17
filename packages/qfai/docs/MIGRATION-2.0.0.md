@@ -224,8 +224,7 @@ first complete run, rerun the steps and confirm that they change no files.
 ## Start with a free-text request
 
 Once step 12 exits 0 and validation passes, send the project's first
-free-text change request to `qfai-run`. The prompt-time hook step 11 installed
-points agents there.
+free-text change request to `qfai-run`.
 
 ## Workflow routes and payloads
 

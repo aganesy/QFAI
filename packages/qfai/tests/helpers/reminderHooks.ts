@@ -12,8 +12,6 @@
  * is a hook that never returns.
  */
 
-import path from "node:path";
-
 import { EXIT_ZERO, spawnCaptured } from "./spawnCaptured.js";
 
 /** The placeholder Claude Code substitutes into each exec-form argument. */
@@ -30,19 +28,6 @@ export const DEFAULT_HOOK_INPUT = JSON.stringify({
   tool_name: "Bash",
   tool_input: { command: "gh api repos/owner/repo/actions/runs" },
 });
-
-/** The project each settings file serves, relative to the repository root. */
-const PROJECT_DIR_OF: ReadonlyMap<string, string> = new Map([
-  [".claude/settings.json", "."],
-  ["packages/qfai/assets/init/.claude/settings.json", "packages/qfai/assets/init/root"],
-]);
-
-/** The project directory a settings file's hooks run against. */
-export function projectDirOf(repoRoot: string, settingsRel: string): string {
-  const relative = PROJECT_DIR_OF.get(settingsRel);
-  if (relative === undefined) throw new Error(`no project directory known for ${settingsRel}`);
-  return path.join(repoRoot, relative);
-}
 
 /**
  * What the entry prints on stdout when run against `projectDir`.

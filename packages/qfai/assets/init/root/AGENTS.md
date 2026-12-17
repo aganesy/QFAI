@@ -9,6 +9,8 @@ Read `REVIEW.md` before reviewing a pull request when that file exists in this r
 
 <!-- qfai:cross-ai-rules:start -->
 
+For a request that changes tracked files and names no skill, invoke `qfai-run` before any edit. Answer a question, and run an investigation or an operation such as a push, directly.
+
 ## Cross-AI rules (master)
 
 The authoritative rule set lives under `.agents/rules/`. Those files are the
@@ -34,13 +36,10 @@ changes, edit the master rather than this file. When a rule has a `<name>.local.
 - `.agents/rules/delegation-steering.md` — read when you delegate a task while the user is present: check its first actions and restart it from a rewritten brief after two corrections that do not land.
 - `.agents/rules/graph-exploration.md` — read before searching, exploring or investigating code or documents: prefer the matching graph CLI first; ordinary search stays acceptable, and no tool blocks it.
 
-This section, markers included, is the only part `npx qfai init` writes, beside
-the review directive it adds when no operative copy exists. A repository that
-already had this file gets the section appended once. A later run adds a bullet
-for a rule it is shipping into this project for the first time, and adds the
-directive if it is missing. It
-changes nothing else: a bullet you deleted stays deleted, and everything you
-wrote inside the section is left as you wrote it.
+`npx qfai init` writes only this section, markers included, and the review
+directive when no operative copy exists. A later run adds a bullet for a rule
+new to this project and changes nothing else: a bullet you deleted stays
+deleted, and your own text inside the section is kept.
 
 <!-- qfai:cross-ai-rules:end -->
 

@@ -217,7 +217,7 @@ describe("shipped assistant docs invoke qfai through the canonical launcher", ()
         await readFile(path.join(repoRoot, root, "skill/qfai-run/SKILL.md"), "utf-8")
       ).replace(/\s+/g, " ");
       const intro = run.split("## What this skill never does")[0] ?? "";
-      expect(intro).toContain("Run the launcher preflight before planning, `--order` included.");
+      expect(intro).toContain("Run the launcher preflight before planning.");
       expect(intro).toContain(
         "When this checkout has `node_modules/.bin/qfai` and no merge since its install changed the lockfile or `package.json`, it passes",
       );

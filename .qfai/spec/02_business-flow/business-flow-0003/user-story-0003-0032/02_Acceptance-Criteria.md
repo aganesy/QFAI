@@ -15,6 +15,6 @@ Feature: Assistant asset size checks
   Scenario: What init makes an agent load in every session stays within its budget
     Given the init tree the package ships
     When its always-loaded text is measured in code points
-    Then the section init owns in `AGENTS.md`, every reminder text and brief form, the reminders the first prompt of a session can carry, every wired reminder once, and the skill listing are each within their ceiling
+    Then the section init owns in `AGENTS.md`, every reminder text, the reminders the first prompt of a session can carry, every wired reminder once, and the skill listing are each within their ceiling
     And every reminder in `.agents/rules/reminders.json` is run by a hook init wires
 ```

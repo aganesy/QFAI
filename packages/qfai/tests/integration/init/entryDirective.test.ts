@@ -1,7 +1,8 @@
 /**
- * Integration: init writes no line into `AGENTS.md` that sends a request to
- * `qfai-run`, whether it seeds the file or edits one the project owns, and keeps a line an earlier
- * init wrote as written, without removing or editing it. The review directive is the only line init still prepends.
+ * Integration: init puts the sentence that sends a change request to `qfai-run` into `AGENTS.md`
+ * inside the managed rules section, whether it seeds the file or appends the section to one the
+ * project owns, and leaves a file that already has the section, and every line the project wrote,
+ * as written.
  */
 // QFAI:AC-0001-0196-03
 import { access, lstat, readFile, readlink, symlink, writeFile } from "node:fs/promises";
@@ -15,8 +16,12 @@ const CLAUDE_MD_LINE =
   "If this project has a CLAUDE.md or CLAUDE.local.md, add the line @AGENTS.md to it: Claude Code reads that file instead of AGENTS.md, and qfai init does not write either.";
 
 const ENTRY_POINTS = ["AGENTS.md"];
-const COPILOT = ".github/copilot-instructions.md";
 const PROJECT_TEXT = "# Project rules\n\nKeep every original byte.\n";
+// The sentence the managed rules section carries.
+const ENTRY_SENTENCE =
+  "For a request that changes tracked files and names no skill, invoke `qfai-run` before any edit. Answer a question, and run an investigation or an operation such as a push, directly.";
+const SECTION_BEGIN = "<!-- qfai:cross-ai-rules:start -->";
+const SECTION_END = "<!-- qfai:cross-ai-rules:end -->";
 // The line that earlier releases seeded, kept as they wrote it.
 const EARLIER_LINE =
   "Send a first free-text change request to the `qfai-run` skill, which takes it through `npx qfai workflow` to completion.";
@@ -24,6 +29,12 @@ const EARLIER_LINE =
 const namesRun = (line: string): boolean => line.includes("`qfai-run`");
 const isReviewDirective = (line: string): boolean =>
   line.startsWith("Read `REVIEW.md` before reviewing a pull request");
+
+/** The lines of `text` between the managed section's markers. */
+function sectionLines(text: string): string[] {
+  const lines = text.split(/\r?\n/);
+  return lines.slice(lines.indexOf(SECTION_BEGIN) + 1, lines.indexOf(SECTION_END));
+}
 
 async function read(root: string, name: string): Promise<string> {
   return readFile(path.join(root, name), "utf-8");
@@ -46,31 +57,45 @@ async function entryPointsAfterInit(root: string, text: string): Promise<string[
 // QFAI:EX-0001-0196-08
 // QFAI:EX-0001-0196-09
 describe("the entry line", () => {
-  it("Fresh init: no line naming qfai-run in AGENTS.md or Copilot", async () => {
+  it("Fresh init: AGENTS.md carries the entry sentence once, inside the managed section", async () => {
     await withEmptyRepo(async (root) => {
       await initQuietly(root);
-      for (const name of [...ENTRY_POINTS, COPILOT]) {
-        const lines = (await read(root, name)).split(/\r?\n/);
-        expect(lines.filter(namesRun), `${name} holds no such line`).toEqual([]);
-      }
       for (const name of ENTRY_POINTS) {
-        const first = (await read(root, name)).split(/\r?\n/)[0] ?? "";
-        expect(first.startsWith("# "), `${name} opens with its heading`).toBe(true);
+        const text = await read(root, name);
+        const lines = text.split(/\r?\n/);
+        expect(lines.filter(namesRun), `${name} names qfai-run once`).toEqual([ENTRY_SENTENCE]);
+        expect(sectionLines(text), `${name} holds it inside the section`).toContain(ENTRY_SENTENCE);
+        expect((lines[0] ?? "").startsWith("# "), `${name} opens with its heading`).toBe(true);
       }
     });
   });
 
-  it("Existing CRLF entry points keep every byte", async () => {
+  it("Existing CRLF entry points keep every byte and gain the sentence with the section", async () => {
     await withEmptyRepo(async (root) => {
       const original = PROJECT_TEXT.replace(/\n/g, "\r\n");
       for (const after of await entryPointsAfterInit(root, original)) {
         expect(after.startsWith(original), "the project's bytes stay first").toBe(true);
-        expect(after.split(/\r?\n/).filter(namesRun)).toEqual([]);
+        expect(after.split(/\r?\n/).filter(namesRun)).toEqual([ENTRY_SENTENCE]);
+        expect(sectionLines(after)).toContain(ENTRY_SENTENCE);
       }
     });
   });
 
-  it("No entry line with or without REVIEW.md; the review directive only with it", async () => {
+  it("A file that already has the section is left as it is", async () => {
+    await withEmptyRepo(async (root) => {
+      await initQuietly(root);
+      for (const name of ENTRY_POINTS) {
+        const seeded = await read(root, name);
+        const edited = seeded.replace(ENTRY_SENTENCE, "Our own entry rule.");
+        expect(edited).not.toBe(seeded);
+        await writeFile(path.join(root, name), edited, "utf-8");
+        await initQuietly(root);
+        expect(await read(root, name), `${name} keeps the project's edit`).toBe(edited);
+      }
+    });
+  });
+
+  it("One entry sentence with or without REVIEW.md; the review directive only with it", async () => {
     for (const withReview of [false, true]) {
       await withEmptyRepo(async (root) => {
         await writeEntryPoints(root, PROJECT_TEXT);
@@ -78,7 +103,9 @@ describe("the entry line", () => {
         await initQuietly(root);
         for (const name of ENTRY_POINTS) {
           const lines = (await read(root, name)).split(/\r?\n/);
-          expect(lines.filter(namesRun), `${name} carries no entry line`).toEqual([]);
+          expect(lines.filter(namesRun), `${name} carries the entry sentence once`).toEqual([
+            ENTRY_SENTENCE,
+          ]);
           expect(
             lines.filter(isReviewDirective),
             `${name} carries the review directive only with REVIEW.md`,
@@ -95,7 +122,7 @@ describe("the entry line", () => {
         expect(after.startsWith(text), "the earlier line and the project text stay first").toBe(
           true,
         );
-        expect(after.split("\n").filter(namesRun)).toHaveLength(1);
+        expect(after.split("\n").filter(namesRun)).toEqual([EARLIER_LINE, ENTRY_SENTENCE]);
       }
       const again = await Promise.all(ENTRY_POINTS.map((name) => read(root, name)));
       await initQuietly(root);
@@ -107,7 +134,7 @@ describe("the entry line", () => {
       await initQuietly(root);
       const after = await read(root, "AGENTS.md");
       expect(after.startsWith(`# Notes\n\n${fence}`), "the fenced copy is unchanged").toBe(true);
-      expect(after.split("\n").filter(namesRun)).toHaveLength(1);
+      expect(after.split("\n").filter(namesRun)).toEqual([EARLIER_LINE, ENTRY_SENTENCE]);
     });
   });
 

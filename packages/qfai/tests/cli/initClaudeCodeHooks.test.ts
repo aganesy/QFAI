@@ -15,7 +15,6 @@ import {
 } from "../../src/core/init/reminderHooks.js";
 import {
   CLAUDE_SETTINGS_RELATIVE_PATH,
-  FREE_TEXT_ENTRY_HOOK_MARKER,
   INSTALL_CHECK_HOOK_MARKER,
 } from "../../src/core/claudeCodeHooks.js";
 import { captureStderr } from "../helpers/stderr.js";
@@ -134,118 +133,13 @@ async function withTempRoot(body: (root: string) => Promise<void>): Promise<void
   }
 }
 
-// Fixed readers from the templates that printed full reminders only.
-const earlierReaders = [
-  {
-    file: ".claude/settings.json",
-    event: "UserPromptSubmit",
-    key: "free-text-entry",
-    program:
-      "try{let p;try{p=JSON.parse(require('fs').readFileSync(0,'utf8')).prompt}catch{}if(!(typeof p==='string'&&/^[ \\t]*(<(task-notification|wake)[\\s>]|\\[SYSTEM NOTIFICATION)/m.test(p))){const m=JSON.parse(require('fs').readFileSync(process.argv[1],'utf8'))[process.argv[2]];if(m!==undefined)console.log(JSON.stringify(m))}}catch{}",
-  },
-  {
-    file: ".codex/hooks.json",
-    event: "UserPromptSubmit",
-    key: "free-text-entry",
-    program:
-      "node -e \"try{const f=require('fs'),p=require('path');let d=process.cwd(),r;for(;;){const c=p.join(d,'.agents','rules','reminders.json');if(r===undefined&&f.existsSync(c))r=c;if(f.existsSync(p.join(d,'.git')))break;const u=p.dirname(d);if(u===d){r=undefined;break}d=u}if(r){const m=JSON.parse(f.readFileSync(r,'utf8'))[process.argv[1]];m===undefined||console.log(JSON.stringify(m))}}catch{}\" free-text-entry",
-  },
-] as const;
-
-function earlierReaderGroup(reader: (typeof earlierReaders)[number]) {
-  const claude = reader.file === ".claude/settings.json";
-  const statusMessage = "QFAI free-text entry reminder";
-  const entry = claude
-    ? {
-        type: "command",
-        statusMessage,
-        command: "node",
-        args: [
-          "-e",
-          reader.program,
-          "${CLAUDE_PROJECT_DIR}/.agents/rules/reminders.json",
-          reader.key,
-        ],
-      }
-    : { type: "command", statusMessage, command: reader.program, timeout: 10 };
-  const hooks = [entry] as const;
-  return claude ? { matcher: "*", hooks } : { hooks };
-}
-
 // QFAI:EX-0001-0021-09
 describe("qfai init and the reminder hooks", () => {
-  it.each(earlierReaders)("upgrades the full-only $key reader in $file", async (reader) => {
-    await withTempRoot(async (root) => {
-      const earlier = earlierReaderGroup(reader);
-      const own = { hooks: [{ type: "command", command: "./own.sh" }] };
-      await seedSettings(
-        root,
-        {
-          permissions: { allow: ["Bash(git status)"] },
-          hooks: { [reader.event]: [own, earlier] },
-        },
-        reader.file,
-      );
-      const shipped = readHookGroups(
-        await readSettings(assetsRoot, reader.file),
-        reader.event,
-      ).filter((group) => JSON.stringify(group).includes(earlier.hooks[0].statusMessage));
-      expect(shipped).toHaveLength(1);
-      expect(shipped[0]).not.toEqual(earlier);
-
-      const stdout = await initReporting(root);
-      const settings = await readSettings(root, reader.file);
-      const groups = readHookGroups(settings, reader.event);
-      expectOwnPermissionFirst(settings);
-      expect(groups.slice(0, 2)).toEqual([own, shipped[0]]);
-      expect(
-        groups.filter((group) => JSON.stringify(group).includes(earlier.hooks[0].statusMessage)),
-      ).toEqual(shipped);
-      expect(stdout).toContain(`updated: ${reader.file}`);
-      expect(stdout).not.toContain("(edited here)");
-      const updated = await readFile(path.join(root, reader.file), "utf-8");
-      for (const force of [false, true]) {
-        await initInto(root, force);
-        expect(await readFile(path.join(root, reader.file), "utf-8")).toBe(updated);
-      }
-    });
-  });
-
-  it.each(earlierReaders)(
-    "keeps a user-edited $key reader in $file, including with force",
-    async (reader) => {
-      await withTempRoot(async (root) => {
-        const earlier = earlierReaderGroup(reader);
-        const edited = {
-          ...earlier,
-          hooks: [{ ...earlier.hooks[0], command: "project-node" }] as const,
-        };
-        await seedSettings(root, { hooks: { [reader.event]: [edited] } }, reader.file);
-        let previous: string | undefined;
-        for (const force of [false, true, false]) {
-          const stdout = await initReporting(root, force);
-          const groups = readHookGroups(await readSettings(root, reader.file), reader.event);
-          expect(groups[0]).toEqual(edited);
-          expect(
-            groups.filter((group) => JSON.stringify(group).includes(edited.hooks[0].statusMessage)),
-          ).toEqual([edited]);
-          expect(stdout).toContain(
-            `kept: ${reader.file} hook group ${reader.event} "${edited.hooks[0].statusMessage}" (edited here)`,
-          );
-          const text = await readFile(path.join(root, reader.file), "utf-8");
-          if (previous !== undefined) expect(text).toBe(previous);
-          previous = text;
-        }
-      });
-    },
-  );
-
   it("seeds the whole settings file into a project that has none", async () => {
     await withTempRoot(async (root) => {
       await initInto(root);
 
       const text = await readFile(path.join(root, SETTINGS), "utf-8");
-      expect(text).toContain(FREE_TEXT_ENTRY_HOOK_MARKER);
       expect(text).toContain(INSTALL_CHECK_HOOK_MARKER);
     });
   });
@@ -338,14 +232,14 @@ describe("qfai init and the reminder hooks", () => {
       expectOwnPermissionFirst(settings);
       const asText = JSON.stringify(settings);
       expect(asText).toContain("./own.sh");
-      expect(asText).toContain(FREE_TEXT_ENTRY_HOOK_MARKER);
-      expect(asText.indexOf("./own.sh")).toBeLessThan(asText.indexOf(FREE_TEXT_ENTRY_HOOK_MARKER));
+      expect(asText).toContain(INSTALL_CHECK_HOOK_MARKER);
+      expect(asText.indexOf("./own.sh")).toBeLessThan(asText.indexOf(INSTALL_CHECK_HOOK_MARKER));
     });
   });
 
-  it("adds a group to a project that carries only the earlier ones", async () => {
+  it("adds the groups a project lacks to one that carries only the install check", async () => {
     // The upgrade path, and the reason the merge decides per group. A project
-    // that installed before a reminder existed carries a settings file the
+    // that installed before a group existed carries a settings file the
     // create-only copy will not touch, so a rerun is the only way the group
     // reaches it.
     await withTempRoot(async (root) => {
@@ -361,11 +255,12 @@ describe("qfai init and the reminder hooks", () => {
 
       await initInto(root);
 
-      const merged = readHookGroups(await readSettings(root));
-      expect(merged.length).toBe(prompt.length);
-      expect(JSON.stringify(merged)).toContain(FREE_TEXT_ENTRY_HOOK_MARKER);
-      // The group it already had is not duplicated by the one it gained.
-      expect(JSON.stringify(merged).split(INSTALL_CHECK_HOOK_MARKER)).toHaveLength(2);
+      const settings = await readSettings(root);
+      for (const event of ["Stop", "SubagentStop"]) {
+        expect(readHookGroups(settings, event), event).toEqual(readHookGroups(shipped, event));
+      }
+      // The group it already had is not duplicated by the ones it gained.
+      expect(readHookGroups(settings)).toEqual(earlier);
     });
   });
 
@@ -379,7 +274,7 @@ describe("qfai init and the reminder hooks", () => {
       const afterSecond = await readFile(path.join(root, SETTINGS), "utf-8");
 
       expect(afterSecond).toBe(afterFirst);
-      expect(afterSecond.split(FREE_TEXT_ENTRY_HOOK_MARKER)).toHaveLength(2);
+      expect(afterSecond.split(INSTALL_CHECK_HOOK_MARKER)).toHaveLength(2);
     });
   });
 
@@ -411,8 +306,7 @@ describe("qfai init and the reminder hooks", () => {
         if (typeof hooks !== "object" || hooks === null) throw new Error("missing hooks");
         const groups: unknown = Reflect.get(hooks, "UserPromptSubmit");
         if (!Array.isArray(groups)) throw new Error("missing UserPromptSubmit groups");
-        expect(groups).toHaveLength(3);
-        expect(groups.slice(0, 2)).toEqual([own, older]);
+        expect(groups).toEqual([own, older]);
         expect(JSON.stringify(groups).split(INSTALL_CHECK_HOOK_MARKER)).toHaveLength(2);
         expectOwnPermissionFirst(settings);
         const text = await readFile(path.join(root, SETTINGS), "utf-8");
@@ -453,64 +347,44 @@ describe("qfai init and the reminder hooks", () => {
   });
 });
 
-/** Immutable official prompt groups captured before CI-monitor filtering. */
-const PRE_CI_MONITOR_PROMPT_GROUPS = [
-  {
-    key: "free-text-entry",
-    group: {
-      matcher: "*",
-      hooks: [
-        {
-          type: "command",
-          statusMessage: "QFAI free-text entry reminder",
-          command: "node",
-          args: [
-            "-e",
-            "try{const f=require('fs');let i={};try{i=JSON.parse(f.readFileSync(0,'utf8'))||{}}catch{}const p=i.prompt;if(!(typeof p==='string'&&/^[ \\t]*(<(task-notification|wake)[\\s>]|\\[SYSTEM NOTIFICATION)/m.test(p))){let n=1;if(typeof i.session_id==='string'){try{const t=require('path').join(require('os').tmpdir(),['qfai-reminder',i.session_id,i.agent_id||'main',process.argv[2]].join('-').replace(/[^\\w.-]/g,'_'));f.appendFileSync(t,'.');n=f.statSync(t).size}catch{}}const e=JSON.parse(f.readFileSync(process.argv[1],'utf8'))[process.argv[2]];if(e!==undefined){const {briefContext,...m}=e;if(n>1&&typeof briefContext==='string')m.hookSpecificOutput.additionalContext=briefContext;console.log(JSON.stringify(m))}}}catch{}",
-            "${CLAUDE_PROJECT_DIR}/.agents/rules/reminders.json",
-            "free-text-entry",
-          ],
-        },
-      ],
-    },
-  },
-] as const;
+/** The install check group as a release wrote it before the program skipped automated prompts. */
+async function groupBeforeNotificationFiltering(): Promise<Record<string, unknown>> {
+  const group: unknown = readHookGroups(await earlierGroups())[1];
+  if (typeof group !== "object" || group === null) throw new Error("fixture has no second group");
+  return { ...group };
+}
 
-describe("init upgrades the official prompt groups before CI-monitor filtering", () => {
+/** The groups among `groups` that carry the install check marker. */
+function installCheckGroups(groups: readonly unknown[]): unknown[] {
+  return groups.filter((candidate) =>
+    JSON.stringify(candidate).includes(INSTALL_CHECK_HOOK_MARKER),
+  );
+}
+
+describe("init upgrades the install check group from before notification filtering", () => {
   // QFAI:EX-0001-0021-09
-  it.each([false, true])("replaces the official group in place with force=%s", async (force) => {
+  it.each([false, true])("replaces the group in place with force=%s", async (force) => {
     await withTempRoot(async (root) => {
       const own = [
         { matcher: "OwnBefore", hooks: [{ type: "command", command: "./before.sh" }] },
         { matcher: "OwnAfter", hooks: [{ type: "command", command: "./after.sh" }] },
       ];
       const custom = { model: "project-model", extra: { keep: true } };
-      const oldGroups = PRE_CI_MONITOR_PROMPT_GROUPS.map(({ group }) => group);
-      const template = readHookGroups(await readSettings(assetsRoot), "UserPromptSubmit");
-      const replacements = oldGroups.map((group) => {
-        const matching = template.filter((candidate) =>
-          JSON.stringify(candidate).includes(group.hooks[0].statusMessage),
-        );
-        expect(matching).toHaveLength(1);
-        return matching[0];
-      });
+      const earlier = await groupBeforeNotificationFiltering();
+      const replacements = installCheckGroups(
+        readHookGroups(await readSettings(assetsRoot), "UserPromptSubmit"),
+      );
+      expect(replacements).toHaveLength(1);
       await seedSettings(root, {
         ...custom,
         permissions: { allow: ["Bash(git status)"], deny: ["Bash(rm:*)"] },
-        hooks: { UserPromptSubmit: [own[0], oldGroups[0], own[1]] },
+        hooks: { UserPromptSubmit: [own[0], earlier, own[1]] },
       });
       const stdout = await initReporting(root, force);
       const settings = await readSettings(root);
       const groups = readHookGroups(settings, "UserPromptSubmit");
-      expect(groups.slice(0, 3)).toEqual([own[0], replacements[0], own[1]]);
-      for (const [index, group] of oldGroups.entries()) {
-        expect(groups[1]).not.toEqual(group);
-        expect(
-          groups.filter((candidate) =>
-            JSON.stringify(candidate).includes(group.hooks[0].statusMessage),
-          ),
-        ).toEqual([replacements[index]]);
-      }
+      expect(groups).toEqual([own[0], replacements[0], own[1]]);
+      expect(groups[1]).not.toEqual(earlier);
       expect(settings).toMatchObject({ ...custom, permissions: { deny: ["Bash(rm:*)"] } });
       expectOwnPermissionFirst(settings);
       expect(stdout).toContain("updated: .claude/settings.json");
@@ -529,38 +403,33 @@ describe("init upgrades the official prompt groups before CI-monitor filtering",
   });
 
   // QFAI:EX-0001-0021-09
-  it.each(PRE_CI_MONITOR_PROMPT_GROUPS)(
-    "retains an edited $key group even with force",
-    async ({ group }) => {
-      await withTempRoot(async (root) => {
-        const edited = {
-          ...group,
-          hooks: [{ ...group.hooks[0], command: "project-node" }],
-        };
-        await seedSettings(root, { hooks: { UserPromptSubmit: [edited] } });
-        const kept = `kept: .claude/settings.json hook group UserPromptSubmit "${group.hooks[0].statusMessage}" (edited here)`;
-        const stdout = await initReporting(root, true);
-        const groups = readHookGroups(await readSettings(root), "UserPromptSubmit");
-        expect(groups[0]).toEqual(edited);
-        expect(
-          groups.filter((candidate) =>
-            JSON.stringify(candidate).includes(group.hooks[0].statusMessage),
-          ),
-        ).toEqual([edited]);
-        expect(stdout).toContain(kept);
-        // A repeated run, forced or not, asks the same planner: it writes nothing
-        // and still names the edited group, which init prints on every run.
-        const written = await readFile(path.join(root, SETTINGS), "utf-8");
-        const plan = await planReminderHooks(assetsRoot, root, CLAUDE_SETTINGS_RELATIVE_PATH);
-        expect(plan.kind).toBe("current");
-        if (plan.kind !== "current") throw new Error(`expected a current plan, got ${plan.kind}`);
-        expect(
-          plan.edited.map((label) => keptHookGroupNote(CLAUDE_SETTINGS_RELATIVE_PATH, label)),
-        ).toContain(kept);
-        expect(await readFile(path.join(root, SETTINGS), "utf-8")).toBe(written);
-      });
-    },
-  );
+  it("retains an edited group even with force", async () => {
+    await withTempRoot(async (root) => {
+      const earlier = await groupBeforeNotificationFiltering();
+      const entries = earlier.hooks;
+      if (!Array.isArray(entries)) throw new Error("fixture group has no entries");
+      const first: unknown = entries[0];
+      if (typeof first !== "object" || first === null) throw new Error("fixture has no entry");
+      const edited = { ...earlier, hooks: [{ ...first, command: "project-node" }] };
+      await seedSettings(root, { hooks: { UserPromptSubmit: [edited] } });
+      const kept = `kept: .claude/settings.json hook group UserPromptSubmit "${INSTALL_CHECK_HOOK_MARKER}" (edited here)`;
+      const stdout = await initReporting(root, true);
+      const groups = readHookGroups(await readSettings(root), "UserPromptSubmit");
+      expect(groups[0]).toEqual(edited);
+      expect(installCheckGroups(groups)).toEqual([edited]);
+      expect(stdout).toContain(kept);
+      // A repeated run, forced or not, asks the same planner: it writes nothing
+      // and still names the edited group, which init prints on every run.
+      const written = await readFile(path.join(root, SETTINGS), "utf-8");
+      const plan = await planReminderHooks(assetsRoot, root, CLAUDE_SETTINGS_RELATIVE_PATH);
+      expect(plan.kind).toBe("current");
+      if (plan.kind !== "current") throw new Error(`expected a current plan, got ${plan.kind}`);
+      expect(
+        plan.edited.map((label) => keptHookGroupNote(CLAUDE_SETTINGS_RELATIVE_PATH, label)),
+      ).toContain(kept);
+      expect(await readFile(path.join(root, SETTINGS), "utf-8")).toBe(written);
+    });
+  });
 });
 
 // QFAI:EX-0001-0196-78

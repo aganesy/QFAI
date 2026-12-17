@@ -10,10 +10,7 @@ import { fileURLToPath } from "node:url";
 
 import { afterEach, describe, expect, it } from "vitest";
 
-import {
-  FREE_TEXT_ENTRY_HOOK_MARKER,
-  INSTALL_CHECK_HOOK_MARKER,
-} from "../../../src/core/claudeCodeHooks.js";
+import { INSTALL_CHECK_HOOK_MARKER } from "../../../src/core/claudeCodeHooks.js";
 import { initQuietly, withEmptyRepo } from "./upgradeStates.js";
 import { expectNoEmbeddedReminderText } from "../../helpers/reminderAssertions.js";
 
@@ -81,7 +78,6 @@ async function earlierInstallCheckGroup(): Promise<unknown> {
 // QFAI:EX-0001-0196-32
 // QFAI:EX-0001-0196-34
 // QFAI:EX-0001-0196-39
-// QFAI:EX-0001-0196-42
 describe("the prompt-time reminder hooks", () => {
   afterEach(() => {
     process.exitCode = undefined;
@@ -94,11 +90,8 @@ describe("the prompt-time reminder hooks", () => {
       expect(await readFile(path.join(root, CODEX), "utf-8")).toBe(
         await readFile(path.join(packageRoot, "assets", "init", CODEX), "utf-8"),
       );
-      expect(await promptMarkers(root, CODEX)).toEqual([
-        [FREE_TEXT_ENTRY_HOOK_MARKER],
-        [INSTALL_CHECK_HOOK_MARKER],
-      ]);
-      expect(await promptMarkers(root, CLAUDE)).toContainEqual([FREE_TEXT_ENTRY_HOOK_MARKER]);
+      expect(await promptMarkers(root, CODEX)).toEqual([[INSTALL_CHECK_HOOK_MARKER]]);
+      expect(await promptMarkers(root, CLAUDE)).toEqual([[INSTALL_CHECK_HOOK_MARKER]]);
       const messages: unknown = JSON.parse(
         await readFile(path.join(root, ".agents", "rules", "reminders.json"), "utf-8"),
       );
@@ -133,18 +126,16 @@ describe("the prompt-time reminder hooks", () => {
 
       const first = await initQuietly(root);
 
-      expect(await promptMarkers(root, CLAUDE)).toEqual([
-        [INSTALL_CHECK_HOOK_MARKER],
-        [FREE_TEXT_ENTRY_HOOK_MARKER],
-      ]);
+      // The settings file had its prompt group; it gains the turn-end check under both events.
+      expect(await promptMarkers(root, CLAUDE)).toEqual([[INSTALL_CHECK_HOOK_MARKER]]);
+      const claude: unknown = JSON.parse(await readFile(path.join(root, CLAUDE), "utf-8"));
+      expect(
+        typeof claude === "object" && claude !== null ? Reflect.get(claude, "hooks") : undefined,
+      ).toEqual(shippedHooks);
       const codex: unknown = JSON.parse(await readFile(path.join(root, CODEX), "utf-8"));
       expect(codex).toMatchObject({ model: "kept" });
       // The project's own group carries no status message.
-      expect(await promptMarkers(root, CODEX)).toEqual([
-        [undefined],
-        [FREE_TEXT_ENTRY_HOOK_MARKER],
-        [INSTALL_CHECK_HOOK_MARKER],
-      ]);
+      expect(await promptMarkers(root, CODEX)).toEqual([[undefined], [INSTALL_CHECK_HOOK_MARKER]]);
       expect(trustLines(first)).toEqual([TRUST_LINE]);
 
       const before = await Promise.all(
@@ -157,7 +148,7 @@ describe("the prompt-time reminder hooks", () => {
     });
   });
 
-  it("A Codex file with only the prompt-time groups gains the other groups, once", async () => {
+  it("A Codex file with only the prompt-time group gains the other groups, once", async () => {
     await withEmptyRepo(async (root) => {
       const templateText = await readFile(path.join(packageRoot, "assets", "init", CODEX), "utf-8");
       const template: unknown = JSON.parse(templateText);
@@ -184,40 +175,14 @@ describe("the prompt-time reminder hooks", () => {
     });
   });
 
-  it("A Codex file an earlier release wrote is brought to this release's, once", async () => {
-    await withEmptyRepo(async (root) => {
-      const templateText = await readFile(path.join(packageRoot, "assets", "init", CODEX), "utf-8");
-      await seed(
-        root,
-        CODEX,
-        await readFile(
-          path.join(packageRoot, "tests", "fixtures", "codex-hooks", "earlier-hooks.json"),
-          "utf-8",
-        ),
-      );
-      expect(await readFile(path.join(root, CODEX), "utf-8")).toContain("commandWindows");
-
-      const first = await initQuietly(root);
-
-      expect(await readFile(path.join(root, CODEX), "utf-8")).toBe(templateText);
-      expect(first).not.toContain("(edited here)");
-      expect(trustLines(first)).toEqual([TRUST_LINE]);
-
-      const second = await initQuietly(root);
-
-      expect(await readFile(path.join(root, CODEX), "utf-8")).toBe(templateText);
-      expect(trustLines(second)).toEqual([]);
-    });
-  });
-
   it("An edited Codex group is kept and named; an earlier one is replaced", async () => {
     await withEmptyRepo(async (root) => {
       const edited = {
         hooks: [
           {
             type: "command",
-            statusMessage: FREE_TEXT_ENTRY_HOOK_MARKER,
-            command: "node ./our-own-entry-reminder.js",
+            statusMessage: INSTALL_CHECK_HOOK_MARKER,
+            command: "node ./our-own-install-check.js",
           },
         ],
       };
@@ -226,9 +191,10 @@ describe("the prompt-time reminder hooks", () => {
       for (let run = 0; run < 2; run += 1) {
         const output = await initQuietly(root);
         const codex: unknown = JSON.parse(await readFile(path.join(root, CODEX), "utf-8"));
-        expect(JSON.stringify(codex)).toContain("our-own-entry-reminder");
+        expect(JSON.stringify(codex)).toContain("our-own-install-check");
+        expect(await promptMarkers(root, CODEX)).toEqual([[INSTALL_CHECK_HOOK_MARKER]]);
         expect(output).toContain(
-          `kept: .codex/hooks.json hook group UserPromptSubmit "${FREE_TEXT_ENTRY_HOOK_MARKER}" (edited here)`,
+          `kept: .codex/hooks.json hook group UserPromptSubmit "${INSTALL_CHECK_HOOK_MARKER}" (edited here)`,
         );
       }
     });
@@ -239,13 +205,9 @@ describe("the prompt-time reminder hooks", () => {
 
       const output = await initQuietly(root);
 
-      // Replaced where it stood, so the group the file lacked follows it.
-      expect(await promptMarkers(root, CODEX)).toEqual([
-        [INSTALL_CHECK_HOOK_MARKER],
-        [FREE_TEXT_ENTRY_HOOK_MARKER],
-      ]);
+      // Replaced where it stood, by the one group the Codex template has under this event.
       const shipped = await promptGroups(path.join(packageRoot, "assets", "init", CODEX));
-      expect((await promptGroups(path.join(root, CODEX)))[0]).toEqual(shipped[1]);
+      expect(await promptGroups(path.join(root, CODEX))).toEqual(shipped);
       expect(output).not.toContain("(edited here)");
     });
   });

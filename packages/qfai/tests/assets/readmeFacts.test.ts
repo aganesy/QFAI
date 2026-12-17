@@ -561,7 +561,7 @@ describe("README facts", () => {
     }
   });
 
-  it("says qfai-run plans the lightest request, as the shipped skill does", async () => {
+  it("says a question, an investigation or an operation gets no plan, as the shipped skill does", async () => {
     const skill = await readFile(
       path.join(
         repoRoot,
@@ -577,10 +577,13 @@ describe("README facts", () => {
       ),
       "utf-8",
     );
-    expect(skill).toContain("the lightest included");
+    expect(skill).toContain("gets no plan");
     for (const readmePath of READMES) {
       const readme = await readFile(readmePath, "utf-8");
-      expect(readme, readmePath).toContain("the lightest included");
+      expect(readme, readmePath).toContain("gets no plan");
+      expect(readme.replace(/\s+/g, " "), readmePath).toContain(
+        "a request that changes tracked files and names no skill goes to `qfai-run` before any edit",
+      );
     }
   });
 });

@@ -70,7 +70,8 @@ const EARLIER_CODEX_HOOKS = path.join(
   PACKAGE_ROOT,
   "tests/fixtures/codex-hooks/earlier-hooks.json",
 );
-const FREE_TEXT_HOOK = "QFAI free-text entry reminder";
+const INSTALL_CHECK_HOOK = "QFAI install check reminder";
+const INSTALL_CHECK_KEY = "qfai-not-installed";
 const CLAUDE_PROJECT_DIR = ["$", "{CLAUDE_PROJECT_DIR}"].join("");
 const temporary: string[] = [];
 
@@ -190,18 +191,18 @@ function record(value: unknown): Record<string, unknown> {
   return Object.fromEntries(Object.entries(value));
 }
 
-/** The free-text entry hook a hook file of `root` declares. */
-async function freeTextHook(root: string, file: string): Promise<Record<string, unknown>> {
+/** The install check hook a hook file of `root` declares. */
+async function installCheckHook(root: string, file: string): Promise<Record<string, unknown>> {
   const hooks = record(record(JSON.parse(await readFile(path.join(root, file), "utf8"))).hooks);
   const groups = isUnknownArray(hooks.UserPromptSubmit) ? hooks.UserPromptSubmit : [];
   for (const group of groups) {
     const entries = record(group).hooks;
     for (const entry of isUnknownArray(entries) ? entries : []) {
       const hook = record(entry);
-      if (hook.statusMessage === FREE_TEXT_HOOK) return hook;
+      if (hook.statusMessage === INSTALL_CHECK_HOOK) return hook;
     }
   }
-  throw new Error(`${file} has no free-text entry hook`);
+  throw new Error(`${file} has no install check hook`);
 }
 
 let journey: Journey;
@@ -287,7 +288,7 @@ describe("BF-0004: the migration from a 1.x project, and again on a migrated one
     const root = journey.root;
     // What a person settles from the first run's reports, then what 2.0.0
     // left: no Claude Code settings, its own Codex hook file, and a reminder
-    // text without the free-text entry.
+    // text without the install check message.
     await rm(path.join(root, ".qfai/spec/spec-0002"), { recursive: true });
     const test = "tests/integration/order.test.ts";
     await reannotate(root, test, "CON-API-0001", "API-0001");
@@ -297,7 +298,7 @@ describe("BF-0004: the migration from a 1.x project, and again on a migrated one
     await cp(EARLIER_CODEX_HOOKS, path.join(root, ".codex/hooks.json"));
     const shipped = await readFile(SHIPPED_REMINDERS, "utf8");
     const messages = record(JSON.parse(shipped));
-    const { "free-text-entry": freeText, ...older } = messages;
+    const { [INSTALL_CHECK_KEY]: installCheck, ...older } = messages;
     const olderText = `${JSON.stringify(older, null, 2)}\n`;
     await writeFile(path.join(root, REMINDERS), olderText);
     // 2.0.0 kept its working state under the evidence tree, which no step reads.
@@ -335,20 +336,27 @@ describe("BF-0004: the migration from a 1.x project, and again on a migrated one
         pass === 1 ? [REMINDERS, ...HOOK_FILES] : [],
       );
     }
-    for (const file of HOOK_FILES) {
-      expect(await textOrNull(root, file), file).toBe(
-        await textOrNull(path.join(PACKAGE_ROOT, "assets/init"), file),
-      );
-    }
-    expect(await textOrNull(root, ".codex/hooks.json")).toBe(
-      await textOrNull(path.join(PACKAGE_ROOT, "assets/init"), ".codex/hooks.json"),
+    expect(await textOrNull(root, ".claude/settings.json")).toBe(
+      await textOrNull(path.join(PACKAGE_ROOT, "assets/init"), ".claude/settings.json"),
     );
+    // The Codex file keeps the group 2.0.0 wrote and gains this release's after it.
+    const codexHooks = async (file: string): Promise<Record<string, unknown>> =>
+      record(record(JSON.parse(await readFile(file, "utf8"))).hooks);
+    const promptGroups = (hooks: Record<string, unknown>): unknown[] =>
+      isUnknownArray(hooks.UserPromptSubmit) ? hooks.UserPromptSubmit : [];
+    const shippedCodex = await codexHooks(path.join(PACKAGE_ROOT, "assets/init/.codex/hooks.json"));
+    expect(await codexHooks(path.join(root, ".codex/hooks.json"))).toEqual({
+      ...shippedCodex,
+      UserPromptSubmit: [
+        ...promptGroups(await codexHooks(EARLIER_CODEX_HOOKS)),
+        ...promptGroups(shippedCodex),
+      ],
+    });
     expect(await textOrNull(root, REMINDERS)).toBe(shipped);
 
-    const { briefContext, ...fullReminder } = record(freeText);
-    expect(typeof briefContext).toBe("string");
-    const reminder = JSON.stringify(fullReminder);
-    const claudeHook = await freeTextHook(root, ".claude/settings.json");
+    // The project has no launcher of its own, so the install check prints.
+    const reminder = JSON.stringify(record(installCheck));
+    const claudeHook = await installCheckHook(root, ".claude/settings.json");
     const claudeArgs = isUnknownArray(claudeHook.args) ? claudeHook.args.map(String) : [];
     const claude = spawnSync(
       process.execPath,
@@ -358,7 +366,7 @@ describe("BF-0004: the migration from a 1.x project, and again on a migrated one
     expect(claude.status, claude.stderr).toBe(0);
     expect(claude.stderr).toBe("");
     expect(claude.stdout.trim()).toBe(reminder);
-    const codexHook = await freeTextHook(root, ".codex/hooks.json");
+    const codexHook = await installCheckHook(root, ".codex/hooks.json");
     const codex = spawnSync(String(codexHook.command), {
       cwd: root,
       encoding: "utf8",

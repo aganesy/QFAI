@@ -54,9 +54,8 @@ const AGENTS = [
   "## Project rules",
 ].join("\n");
 
-const reminder = (event: string, text: string, brief?: string) => ({
+const reminder = (event: string, text: string) => ({
   hookSpecificOutput: { hookEventName: event, additionalContext: text },
-  ...(brief === undefined ? {} : { briefContext: brief }),
 });
 
 async function initTree(eol = "\n"): Promise<string> {
@@ -66,7 +65,6 @@ async function initTree(eol = "\n"): Promise<string> {
     "root/AGENTS.md": AGENTS.split("\n").join(eol),
     "root/.agents/rules/reminders.json": JSON.stringify({
       once: reminder("UserPromptSubmit", "aaaa"),
-      entry: reminder("UserPromptSubmit", "bbbbbb", "bb"),
       check: reminder("UserPromptSubmit", "ccc"),
       tool: reminder("PreToolUse", "dd"),
       orphan: reminder("PostToolUse", "eeeee"),
@@ -75,7 +73,6 @@ async function initTree(eol = "\n"): Promise<string> {
       hooks: {
         UserPromptSubmit: [
           { matcher: "*", hooks: [hook("if(n===1)console.log(e)", "once")] },
-          { matcher: "*", hooks: [hook("if(n>1&&typeof briefContext==='string')x", "entry")] },
           { matcher: "*", hooks: [hook("console.log(m)", "check")] },
         ],
         PreToolUse: [{ matcher: "Bash", hooks: [hook("if(n===1)console.log(e)", "tool")] }],
@@ -133,8 +130,6 @@ describe("always-loaded footprint", () => {
     const byKey = new Map(footprint.reminders.map((entry) => [entry.key, entry]));
 
     expect(byKey.get("once")?.frequency).toBe(FREQUENCY.once);
-    expect(byKey.get("entry")?.frequency).toBe(FREQUENCY.brief);
-    expect(byKey.get("entry")?.briefChars).toBe(2);
     expect(byKey.get("check")?.frequency).toBe(FREQUENCY.every);
     expect(byKey.get("tool")?.event).toBe("PreToolUse");
     expect(byKey.get("orphan")?.wired).toBe(false);
@@ -143,13 +138,13 @@ describe("always-loaded footprint", () => {
   it("totals the reminders per prompt and per session, leaving out an unwired one", async () => {
     const footprint = computeFootprint(fsSource(await initTree()));
 
-    // First prompt: every prompt reminder at full length.
-    // Later prompt: the brief form, plus the one that prints every time.
+    // First prompt: every prompt reminder.
+    // Later prompt: the one that prints every time.
     // Per session: every wired reminder once.
     expect(footprint.reminderTotals).toEqual({
-      firstPrompt: 4 + 6 + 3,
-      laterPrompt: 2 + 3,
-      perSession: 4 + 6 + 3 + 2,
+      firstPrompt: 4 + 3,
+      laterPrompt: 3,
+      perSession: 4 + 3 + 2,
     });
   });
 

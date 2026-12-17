@@ -81,12 +81,22 @@ This changelog follows Keep a Changelog and Semantic Versioning.
   and the tool-time reminders for grilling, documentation clarity, minimal
   implementation and the API budget, and `.agents/rules/reminders.json` loses
   their texts. The rules they pointed at stay, and `AGENTS.md` still says
-  when to read each. The free-text entry reminder, the install check and the
-  turn-end check are unchanged. Init removes no hook group from a project
-  that already has them. A group that reads `reminders.json` prints nothing
+  when to read each. The install check and the turn-end check are unchanged.
+  Init removes no hook group from a project that already has them. A group that reads `reminders.json` prints nothing
   once that file is the shipped one, which `qfai init --force` writes; a
   group from a release that held its text in the command prints until it is
   deleted by hand.
+- **A question, an investigation or an operation no longer enters `qfai-run`.**
+  Only a request that changes tracked files is planned; the agent answers a
+  question, and runs an investigation or an operation such as a push,
+  directly. `qfai init` no longer installs the free-text entry reminder hook
+  or its text, and the `AGENTS.md` rules section it writes carries one
+  sentence that sends a change request to the skill. An `AGENTS.md` that
+  already has the section gains no sentence, and init removes no hook group:
+  in an existing project, add the sentence and delete the
+  `QFAI free-text entry reminder` group from `.claude/settings.json` and
+  `.codex/hooks.json` by hand. `qfai workflow plan` still accepts a question
+  and `--order`.
 
 ## [2.6.0] - 2026-11-30
 

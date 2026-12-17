@@ -20,15 +20,8 @@ import { fileURLToPath } from "node:url";
 
 import { beforeAll, describe, expect, it } from "vitest";
 
-import {
-  FREE_TEXT_ENTRY_HOOK_MARKER,
-  INSTALL_CHECK_HOOK_MARKER,
-} from "../../src/core/claudeCodeHooks.js";
-import {
-  PROJECT_DIR_PLACEHOLDER,
-  projectDirOf,
-  runReminderHook,
-} from "../helpers/reminderHooks.js";
+import { INSTALL_CHECK_HOOK_MARKER } from "../../src/core/claudeCodeHooks.js";
+import { PROJECT_DIR_PLACEHOLDER, runReminderHook } from "../helpers/reminderHooks.js";
 import { flat, sectionOf } from "../helpers/shippedAssistant.js";
 import { reminderSettings } from "../helpers/reminderSettings.js";
 import { removeTempTree } from "../helpers/tempTree.js";
@@ -41,18 +34,14 @@ const MESSAGES_ARG = `${PROJECT_DIR_PLACEHOLDER}/.agents/rules/reminders.json`;
 const SHIPPED_MESSAGES = "packages/qfai/assets/init/root/.agents/rules/reminders.json";
 
 /**
- * What each reminder names, by the marker its entries carry.
+ * The marker each reminder entry carries.
  *
- * The last two cases below hold a property of every entry in the file rather
- * than of a named one, so a reminder added later is covered without touching
- * them. What it costs is a row here, and a marker absent from this table is
- * itself the failure those cases report.
+ * The cases below hold a property of every entry in the file rather than of a
+ * named one, so a reminder added later is covered without touching them. What
+ * it costs is a row here, and a marker absent from this list is itself the
+ * failure the first case reports.
  */
-const RESTATES: ReadonlyMap<string, string> = new Map([
-  // The skill the request is sent to.
-  [FREE_TEXT_ENTRY_HOOK_MARKER, "qfai-run"],
-  [INSTALL_CHECK_HOOK_MARKER, "npm i -D qfai"],
-]);
+const MARKERS: readonly string[] = [INSTALL_CHECK_HOOK_MARKER];
 
 // tests/assets/<this file> -> tests -> packages/qfai -> packages -> repo root
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..");
@@ -145,7 +134,7 @@ describe.each(SETTINGS_PATHS)("%s", (rel) => {
           // so quoting cannot differ between platforms.
           expect(entry.command).toBe("node");
           expect(entry.args[0]).toBe("-e");
-          expect([...RESTATES.keys()]).toContain(entry.statusMessage);
+          expect(MARKERS).toContain(entry.statusMessage);
           // The reader, the file it reads and the key of one message. The text
           // lives in the file, so a release that changes it leaves this alone.
           expect(entry.args).toHaveLength(4);
@@ -155,8 +144,7 @@ describe.each(SETTINGS_PATHS)("%s", (rel) => {
         }
       }
     }
-    // One reader for the free-text entry schedule and one for the install check.
-    expect(readers.size, "each entry uses one of the two readers").toBe(2);
+    expect(readers.size, "every entry uses the install check reader").toBe(1);
     for (const reader of readers) {
       expect(reader).toContain("process.argv[1]");
       expect(reader).toContain("process.argv[2]");
@@ -217,37 +205,6 @@ describe.each(SETTINGS_PATHS)("%s", (rel) => {
       );
     }
   });
-
-  it("prints the documented envelope for its own event", async () => {
-    for (const [event, groups] of hooks) {
-      for (const group of groups) {
-        for (const entry of group.hooks) {
-          // Prints only where this checkout has no launcher, which the checkout
-          // running the suite usually has; its own test builds a project with none.
-          if (entry.statusMessage === INSTALL_CHECK_HOOK_MARKER) continue;
-          const stdout = await runReminderHook(entry, projectDirOf(repoRoot, rel));
-          const payload: unknown = JSON.parse(stdout);
-          if (typeof payload !== "object" || payload === null) {
-            throw new Error("hook printed something other than an object");
-          }
-          const output: unknown = Reflect.get(payload, "hookSpecificOutput");
-          if (typeof output !== "object" || output === null) {
-            throw new Error("hook printed no hookSpecificOutput");
-          }
-          expect(Reflect.get(output, "hookEventName")).toBe(event);
-          const context: unknown = Reflect.get(output, "additionalContext");
-          expect(typeof context).toBe("string");
-          if (typeof context !== "string") return;
-          // The reminder names what it points at, and stays short enough to
-          // sit in front of the model on every fire.
-          const master = RESTATES.get(entry.statusMessage);
-          expect(master, `no name recorded for ${entry.statusMessage}`).toBeDefined();
-          expect(context).toContain(master);
-          expect(context.length).toBeLessThan(1000);
-        }
-      }
-    }
-  });
 });
 
 // The shipped catalog is one file, whichever settings file wires it.
@@ -259,18 +216,10 @@ describe("the shipped reminder catalog", () => {
   });
 
   // QFAI:EX-0001-0196-70
-  it("keeps a brief form for the free-text entry alone, and every full form short", () => {
+  it("keeps every message short", () => {
     if (typeof catalog !== "object" || catalog === null) throw new Error("no reminder catalog");
     for (const [key, message] of Object.entries(catalog)) {
       if (typeof message !== "object" || message === null) continue;
-      if (key !== "free-text-entry") {
-        expect(message, `${key} keeps a brief form`).not.toHaveProperty("briefContext");
-      }
-      const brief: unknown = Reflect.get(message, "briefContext");
-      if (typeof brief === "string") {
-        expect(brief, `${key} brief sends the agent back to the file`).not.toMatch(/\bread\b/i);
-        expect(brief, `${key} brief names no skill`).toContain("qfai-run");
-      }
       const output: unknown = Reflect.get(message, "hookSpecificOutput");
       const full: unknown =
         typeof output === "object" && output !== null

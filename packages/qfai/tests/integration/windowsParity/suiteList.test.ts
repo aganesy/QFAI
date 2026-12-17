@@ -22,7 +22,7 @@ const DECLARED_SUITES = [
   "tests/unit/workflow/",
   "tests/integration/workflow/",
   "tests/assets/codexToolHooks.test.ts",
-  "tests/assets/freeTextEntryHook.test.ts",
+  "tests/assets/codexHookFile.test.ts",
   "tests/cli/init",
   "tests/integration/init/",
   "tests/core/gitignoreGovernanceRecords.test.ts",

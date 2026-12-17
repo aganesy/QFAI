@@ -14,8 +14,7 @@ import {
   ASSISTANT_ASSET_MAX_LINE_CHARS,
   assistantLineCeiling,
 } from "../../../src/core/doctor/assetLineBudget.js";
-import type { WorkflowExtraction } from "../../../src/core/workflow/extraction.js";
-import { extractionFaults, isExtraction } from "../../../src/core/workflow/extractionShape.js";
+import { isExtraction } from "../../../src/core/workflow/extractionShape.js";
 import { routingOutcome } from "../../../src/core/workflow/routeDecision.js";
 import { WORKFLOW_ROUTES } from "../../../src/core/workflow/routes.js";
 import {
@@ -266,8 +265,15 @@ describe("qfai-run", () => {
   });
 
   // QFAI:EX-0001-0196-43
-  it("resumes a waiting step for its requested reply and plans an independent new request", async () => {
-    const kinds = flat(sectionOf(await readShipped(RUN), "## Request kinds"));
+  it("takes a request that changes tracked files, resumes a waiting step for its requested reply and plans an independent new request", async () => {
+    const run = await readShipped(RUN);
+    const description = /^description: "(.*)"$/m.exec(run)?.[1] ?? "";
+    expect(description).toContain("a change to the project's tracked files");
+    expect(description).toContain(
+      "Not for a question, an investigation or an operation that changes no tracked file.",
+    );
+    const kinds = flat(sectionOf(run, "## Request kinds"));
+    expect(kinds).toContain("gets no plan: answer or run it directly");
     expect(kinds).toMatch(/\brepl(?:y|ies)\b.*\brequested\b.*\bresult\b/i);
     expect(kinds).toMatch(/\bresumes?\b.*\b(?:same|waiting) step\b/i);
     expect(kinds).toMatch(
@@ -593,62 +599,6 @@ describe("qfai-run", () => {
   });
 
   // QFAI:AC-0001-0211-05
-  // QFAI:EX-0001-0211-51
-  it("extracts a question the session can answer and an operation from the skill file alone", async () => {
-    const extract = flat(sectionOf(await readShipped(RUN), "## The work"));
-    expect(extract).toMatch(/neither needs a reference/i);
-    expect(extract).toContain("qualifiers: [session-answerable]");
-    expect(extract).toContain("`{ intent: order, artifacts: [] }`");
-    expect(extract).toContain(
-      "The session-run operation that deletes nothing, read above as `{ intent: order, artifacts: [] }`, goes to `npx qfai workflow plan --order` instead, with no file; an order read through `references/extraction.md` keeps `--in`.",
-    );
-    expect(extract).toMatch(/read any other request as `references\/extraction\.md`/i);
-    expect(extract).toMatch(
-      /write every other required list field of `entryFlags`, `qualifiers`, `signals`, `risks` and `artifacts` as `\[\]`, since `plan` refuses an omitted one, with `confidence: high`/i,
-    );
-    expect(extract).toContain(
-      "Leave out `alternatives` and `flows`: `plan` refuses either one empty, and any `alternatives` at `confidence: high`.",
-    );
-    const full = (fields: Partial<WorkflowExtraction>) =>
-      ({
-        ...extraction({ artifacts: [], confidence: "high" }),
-        ...fields,
-      }) satisfies WorkflowExtraction;
-    const shapes = [
-      full({ intent: "question-why", qualifiers: ["session-answerable"] }),
-      full({ intent: "order" }),
-    ];
-    // The same check `plan` runs before routing: a missing field would be refused here.
-    expect(shapes.map((each) => extractionFaults(each))).toEqual([[], []]);
-    // Written as `[]`, the two fields the skill says to leave out are refused.
-    expect(
-      shapes.map((each) => extractionFaults({ ...each, alternatives: [], flows: [] }).sort()),
-    ).toEqual([
-      ["alternatives", "flows"],
-      ["alternatives", "flows"],
-    ]);
-    const routed = shapes.map((each) => routingOutcome(each));
-    expect(routed.map((each) => ("taken" in each ? each.taken.route : undefined))).toEqual([
-      "answer-in-session",
-      "run-operation",
-    ]);
-  });
-
-  // QFAI:AC-0001-0211-05
-  // QFAI:EX-0001-0211-53
-  it("plans the delivery the user asks for after a change plan as an operation", async () => {
-    const commit = flat(sectionOf(await readShipped(RUN), "## The work"));
-    expect(commit).toMatch(/`verify-commit` runs last, after any release point; never pushes\./);
-    expect(commit).toMatch(
-      /A push, pull request, merge or branch update the user asks for after the plan ends is planned next as `\{ intent: order, artifacts: \[\] \}` with `npx qfai workflow plan --order`, and its `triage-operate` delivers it/,
-    );
-    const outcome = routingOutcome({
-      ...extraction({ intent: "order", artifacts: [], confidence: "high" }),
-    });
-    expect("taken" in outcome ? outcome.taken.route : undefined).toBe("run-operation");
-  });
-
-  // QFAI:AC-0001-0211-05
   it("reads no reference up front, and says when each one is read", async () => {
     const skill = await readShipped(RUN);
     const head = skill.slice(0, skill.indexOf("## What this skill never does"));
@@ -664,28 +614,6 @@ describe("qfai-run", () => {
       "`references/plan.md`: for a plan field this file does not name, or a refused plan.",
     );
     for (const line of pointers) expect(line).toMatch(/`: (?:for|when|at) /);
-  });
-
-  // QFAI:AC-0001-0211-05
-  // QFAI:EX-0001-0211-52
-  it("keeps person-only operations and deletions on the extraction reference", async () => {
-    const extract = flat(sectionOf(await readShipped(RUN), "## The work"));
-    expect(extract).toMatch(
-      /an operation on finished work, or on a device or system the session reaches, that the session runs itself and that deletes nothing is `\{ intent: order, artifacts: \[\] \}`/i,
-    );
-    const qualifiers = sectionOf(await readShipped(EXTRACTION), "## Qualifiers");
-    expect(itemOf(qualifiers, "human-run")).toMatch(/with `order`: only a person can run/i);
-    expect(itemOf(qualifiers, "owned-temporary-cleanup")).toMatch(/with `order`: .*deleting/i);
-    const order = (qualifier: WorkflowExtraction["qualifiers"][number]) =>
-      routingOutcome({
-        ...extraction({ intent: "order", artifacts: [], confidence: "high" }),
-        qualifiers: [qualifier],
-      });
-    expect(
-      [order("human-run"), order("owned-temporary-cleanup")].map((each) =>
-        "taken" in each ? each.taken.route : undefined,
-      ),
-    ).toEqual(["hand-off-operation", "run-owned-cleanup"]);
   });
 
   // QFAI:AC-0001-0211-05
