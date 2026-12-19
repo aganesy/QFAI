@@ -2,9 +2,9 @@
 // QFAI:AC-0001-0186-01
 // QFAI:AC-0001-0225-03
 /**
- * Integration: what the steps of a fix route do between the diagnosis and the commit — the failing
+ * Integration: what the steps of fix work do between the diagnosis and the commit — the failing
  * test the diagnosis writes, the example the implement stage appends, the one test run while
- * implementing, and the local commit that ends a change route.
+ * implementing, and the local commit that ends a run.
  *
  * Reads the shipped `STEP.md` files. How a session follows them is not this module's.
  */
@@ -18,7 +18,7 @@ async function section(step: string, heading: string): Promise<string> {
   return text;
 }
 
-describe("a fix route from the diagnosis to the commit", () => {
+describe("fix work from the diagnosis to the commit", () => {
   // QFAI:EX-0001-0186-14
   it("reproduces the failure with a failing test written before any production code changes", async () => {
     const text = await section("implement-diagnose", "## The failing test");
@@ -37,12 +37,11 @@ describe("a fix route from the diagnosis to the commit", () => {
     );
   });
 
+  // QFAI:EX-0001-0186-01
   // QFAI:EX-0001-0186-16
-  it("appends the missing example without asking on revert-culprit too, and reports it", async () => {
+  it("appends the missing example without asking for a reverted change too, and reports it", async () => {
     const text = await section("implement-tdd", "## A diagnosed missing example");
-    expect(text).toMatch(
-      /on every route of the `fix` family, `improve-performance` included, and on `revert-culprit`/i,
-    );
+    expect(text).toMatch(/in `fix` work, whatever the defect, a case no EX states/i);
     expect(text).toMatch(/the behaviour a reverted change broke/i);
     expect(text).toMatch(/the step asks the user nothing/i);
     expect(text).toMatch(/list the EX\b.*\bin the run's final report/i);
@@ -321,7 +320,7 @@ describe("a fix route from the diagnosis to the commit", () => {
   it("works the diagnosis's matched example first, and skips an example under a test exception", async () => {
     const text = await section("implement-tdd", "## Select the examples");
     expect(text).toMatch(
-      /on a fix route, the EX the diagnosis matched or this step appended, first/i,
+      /in `fix` work, the EX the diagnosis matched or this step appended, first/i,
     );
     expect(text).toMatch(/it is still owed/i);
     expect(text).toMatch(/opening `Test exception:` names is exempt while that row exists/i);
@@ -541,15 +540,6 @@ describe("the evidence gates on a fix-intermittent route", () => {
 });
 
 describe("where qfai-run runs the policy check and the commit", () => {
-  it("checks policy after planning, writing nothing on a route that changes nothing", async () => {
-    const work = flat(sectionOf(await readShipped("skill/qfai-run/SKILL.md"), "## The work"));
-    expect(work).toMatch(/then run `common-policy-check` once/i);
-    expect(work).toMatch(
-      /on a route that changes no file, one that closes, answers or asks, it reads and reports and writes nothing/i,
-    );
-    expect(work.indexOf("**Extract.**")).toBeLessThan(work.indexOf("common-policy-check"));
-  });
-
   // QFAI:AC-0001-0223-07
   // QFAI:EX-0001-0223-14
   it("has the final report name the policy check, or say it did not run", async () => {
@@ -585,20 +575,9 @@ describe("where qfai-run runs the policy check and the commit", () => {
     expect(report).toMatch(
       /a step whose gate is UNRUN is `not run`, with the UNRUN reason; a step where some gates are delegated is `ran`, and its gate verdicts show the delegation/i,
     );
-    const run = flat(sectionOf(await readShipped("skill/qfai-run/SKILL.md"), "## The work"));
-    expect(run).toMatch(/note each step's status for the final report/i);
     expect(
       flat(await readShipped("skill/qfai-run/references/reached-step-observations.md")),
     ).toMatch(/list each step of the stage with its status/i);
-  });
-
-  it("commits after an end release point, so the commit holds any approval row written", async () => {
-    const work = flat(
-      sectionOf(await readShipped("skill/qfai-run/references/stage-points.md"), "## Release point"),
-    );
-    expect(work).toMatch(
-      /`verify-commit` runs after that, so the commit holds any approval row written/i,
-    );
   });
 
   it("starts a stage skill invoked by name with the policy check", async () => {

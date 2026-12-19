@@ -75,7 +75,7 @@ delegation holds for this run only. Record those phases `ci-deferred` instead:
   creates no delegation. Without an instruction that can be quoted, nothing is
   deferred and the focused phases run locally; the agent never defers them on
   its own judgment.
-- The route's code review reads the test against the code before the fix and
+- The run's code review reads the test against the code before the fix and
   confirms that its assertion fails there on the stated behavior. A test that
   would pass both before and after the fix is a finding.
 

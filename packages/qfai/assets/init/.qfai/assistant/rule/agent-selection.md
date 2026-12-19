@@ -26,7 +26,7 @@ states. Each card serves one of them:
 | `implementation-reviewer`  | reviewer | The code review of the whole diff                                                                                    |
 | `product-surface-reviewer` | reviewer | A screen change in a review, and the prototyping evaluator                                                           |
 
-Inside a route, the plan's `review` and `common-review-cycle` pick the
+Inside a workflow run, the plan's `review` and `common-review-cycle` pick the
 reviewers. A skill run by name names its own reviewer in its body. No card is
 defined by a technical domain, and no step or skill declares the agents it may
 dispatch.

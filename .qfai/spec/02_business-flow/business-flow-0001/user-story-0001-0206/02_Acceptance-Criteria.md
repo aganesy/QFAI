@@ -6,7 +6,7 @@
 Feature: Seed a diagnosed missing example under an existing criterion
   # AC-0001-0206-01
   Scenario: A missing-example diagnosis becomes one example cited by one rule
-    Given the implement stage of a fix route whose diagnosis names a case that no example of the flow states, and the AC it matched
+    Given the implement stage of a `fix` plan whose diagnosis names a case that no example of the flow states, and the AC it matched
     When defect example seeding runs
     Then exactly one EX is appended to the 03_Example.md of the story that owns that AC, citing that AC
     And the contract rule that already cites an example of that AC gains the new EX ID in its Examples cell

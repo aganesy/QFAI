@@ -91,7 +91,7 @@ describe("parseArgs", () => {
       ["sdd", "merge-docs"],
       ["db-drift"],
       ["session-review"],
-      ["workflow", "plan", "--order"],
+      ["workflow", "plan", "--type", "fix"],
     ];
     for (const stranger of strangers) {
       it(`rejects --profile full on ${stranger.join(" ")}, which never reads it`, () => {

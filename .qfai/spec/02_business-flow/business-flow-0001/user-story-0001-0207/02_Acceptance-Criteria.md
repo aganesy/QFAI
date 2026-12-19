@@ -9,7 +9,7 @@ Feature: Run `/qfai-sdd` as a scoped stage
     Given the operator invokes /qfai-sdd by name
     When SDD completes
     Then the skill stops at SDD
-    And a request to go to the end is handed to qfai-run, which plans the whole route
+    And a request to go to the end is handed to qfai-run, which plans the whole change
 
   # AC-0001-0207-04
   Scenario: /qfai-sdd lists the steps the plans run for story authoring

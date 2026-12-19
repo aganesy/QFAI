@@ -6,26 +6,26 @@
 Feature: Review a change twice: the specification before the code, and the code at the end
   # AC-0001-0225-01
   Scenario: A change to the specification gets two reviews
-    Given a change route whose plan has a specification stage
-    When the route runs
+    Given a `change` plan, or a `fix` plan whose fix changes what a story or a contract states, whose `spec` stage is marked for the specification review
+    When the plan runs
     Then after that stage `requirements-reviewer` reviews the specification change, joined by `architecture-reviewer` when a contract changed
     And after the stage running `verify-change-note`, the last before the gates, `implementation-reviewer` reviews the whole diff
     And a fix the gates stage makes after that review is not reviewed again, and its diff is listed in the final report
 
   # AC-0001-0225-02
-  Scenario: A change route with no specification stage gets one review
-    Given a change route whose plan has no specification stage, a fix route included
-    When the route runs
+  Scenario: A plan whose run holds no specification stage gets one review
+    Given a `fix` plan whose fix changes no statement of a story or a contract, or an `upkeep` plan
+    When the plan runs
     Then `implementation-reviewer` reviews the whole diff once, after the stage running `verify-change-note`, the last before the gates
     And no other review, blocking reviewer or gate observation runs
     And a fix the gates stage makes after that review is not reviewed again, and its diff is listed in the final report
 
   # AC-0001-0225-03
   Scenario: The gates alone verify, once, and the change is committed locally
-    Given the verify stage of a route, or a route that ends at `triage-close`
+    Given the verify stage of a plan, or a run that ends at `triage-close`
     When it runs
     Then it holds no review
-    And lint, typecheck, build, the full tests and `qfai validate` run there and nowhere earlier in the route
+    And lint, typecheck, build, the full tests and `qfai validate` run there and nowhere earlier in the plan
     And for an ordinary verification commit, when every gate passed and both index checks confirm no unrelated staged paths, the change is committed locally, and nothing is pushed
     And an ordinary verification commit uses repository-root-relative paths and runs index checks and staging from the repository root
     And staging treats each authorized filename literally, including characters that Git or the shell would otherwise interpret
@@ -41,7 +41,7 @@ Feature: Review a change twice: the specification before the code, and the code 
 
   # AC-0001-0225-04
   Scenario: A changed screen adds the surface reviewer
-    Given a change route whose change counts as a screen change: an edit to a UI contract's screen, or to the code, tests or styles that render one, or to a path `uiux.surfacePaths` declares, or a change whose effect on a screen is uncertain
+    Given a change that counts as a screen change: an edit to a UI contract's screen, or to the code, tests or styles that render one, or to a path `uiux.surfacePaths` declares, or a change whose effect on a screen is uncertain
     When the first review that reads that screen change runs
     Then `product-surface-reviewer` joins it
     And a review whose target changes no screen runs without it, even on a flow a UI contract with screens serves
@@ -51,13 +51,13 @@ Feature: Review a change twice: the specification before the code, and the code 
     Given a stage its plan marks for the specification review or the code review
     When that review runs
     Then one reviewer reviews for its kind: `requirements-reviewer` for the specification review, `implementation-reviewer` for the code review
-    And `architecture-reviewer` joins only when the target holds a contract change that no earlier review of the route read
+    And `architecture-reviewer` joins only when the target holds a contract change that no earlier review of the run read
     And no reviewer joins but these and `product-surface-reviewer` for a screen change
     And each reviewer reviews once in each review it joins, and none is rerun after a finding is fixed, except that each reviewer whose findings had a behaviour fix re-reviews the combined diff of those fixes once
 
   # AC-0001-0225-06
   Scenario: A review whose target only resolves conflicts between reviewed sides gets no reviewer
-    Given a review its route names whose target's only edits resolve the conflicts of a merge or a branch update between sides that were each already reviewed
+    Given a review its plan names whose target's only edits resolve the conflicts of a merge or a branch update between sides that were each already reviewed
     When the review is reached
     Then no reviewer is dispatched
     And the review is still held, and the stage report names the merge and says no reviewer ran because the edits only resolve conflicts
@@ -65,19 +65,10 @@ Feature: Review a change twice: the specification before the code, and the code 
 
   # AC-0001-0225-07
   Scenario: A code review of a small literal-only change gets no reviewer
-    Given a code review its route names whose target replaces at most five lines, a replaced line counting once, and no line added or removed, each changing only a literal value such as a version, a number, a name or a flag in a configuration or build file
+    Given a code review its plan names whose target replaces at most five lines, a replaced line counting once, and no line added or removed, each changing only a literal value such as a version, a number, a name or a flag in a configuration or build file
     When the review is reached
     Then no reviewer is dispatched
     And the review is still held, and the stage report and the final report both name the skip, the changed lines and why no reviewer ran
     And a target that also changes code, tests, a story-tree or contract file, a screen or a file's structure, or replaces more than five lines, or adds or removes a line, dispatches its reviewers
     And a target that touches permissions, secrets, credentials or tokens; a URL, host, registry, image or action reference; a dependency or tool version resolved from the network; a workflow trigger; a setting that turns a check, lint rule, type check, gate or test on or off; any text inside a shell command, script or recipe; or a package's own version, or any value a release, tag or publish job reads is not literal-only, and dispatches its reviewers
-
-  # AC-0001-0225-08
-  Scenario: A request that names the story tree gets the specification review on any route
-    Given an extraction whose artifacts include `spec` or `contract`, planned on a route with a stage that writes and no stage marked for the specification review
-    When the plan is made
-    Then the plan holds a specification stage marked for the specification review, whatever the request's intent family
-    And a low-confidence request's candidates hold that stage, and so does the plan of the chosen one when it is named with the same extraction
-    And a request that names neither keeps the route's stages as they are
-    And the plan of a private security report, and of a merge that only resolves conflicts, keeps its stages
 ```

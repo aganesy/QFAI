@@ -16,42 +16,56 @@ This file defines the canonical stages and delegation expectations.
 
 ## Change Type
 
-The workflow routes are orthogonal to the Change Type that
+The work types are orthogonal to the Change Type that
 `.qfai/assistant/rule/change-classification.md` defines and the pull request
-body declares. A route of `npx qfai workflow plan`, such as `fix-defect`,
-`add-feature` or `edit-text`, says which stages run; the Change Type says what
+body declares. A work type of `npx qfai workflow plan`, such as `fix`,
+`change` or `upkeep`, says which stages run; the Change Type says what
 kind of change it is. Neither selects the other, and a change declares both: a
-`fix-defect` change may declare `Behavior`, and an `add-feature` change
-`Structural`. No route declares a Change Type, and no route maps to a Change
-Type.
+`fix` change may declare `Behavior`, and a `change` change
+`Structural`. No work type declares a Change Type, and no work type maps to a
+Change Type.
 
 ---
 
-## Workflow routes
+## Work types
 
-A change request follows one route. `npx qfai workflow plan` chooses it from
-the facts `qfai-run` reads out of the request, returns the route's plan and
-writes nothing; the session runs the plan.
+A request that changes tracked files is one type of work. The session reads the
+request and picks the type; `npx qfai workflow plan --type <type>` returns that
+type's plan and writes nothing; the session runs the plan.
 
-- A stage runs every step its plan names, in plan order. Nothing a request says
-  adds, drops or reorders a step.
+| Type      | The request                                                                               |
+| --------- | ----------------------------------------------------------------------------------------- |
+| `fix`     | Behaviour differs from what the project states or should do                               |
+| `change`  | Adds, changes, renames or removes behaviour, or makes the surfaces that state it agree    |
+| `upkeep`  | Tests, tooling, dependencies, structure or wording, with no change to specified behaviour |
+| `decide`  | Settles a design, a scope or a proposal and records it                                    |
+| `release` | Prepares a release, a backport or its notes                                               |
+
+- A step the plan gives a `when` condition runs only where the condition
+  holds. The session judges it, and its report names the conditional steps it
+  ran. Every other step runs, in plan order. Nothing a request says adds,
+  drops or reorders a step.
+- A stage none of whose steps ran is skipped, with its review.
 - A pass-through step still runs. When it can show it has nothing to write, it
-  writes nothing and states why, and the route's review reads that statement.
-- At a decision point the plan names, each critical decision goes to the user
+  writes nothing and states why, and the run's review reads that statement.
+- Wherever a critical decision arises, it goes to the user
   before anything that depends on it changes. A decision is critical when it
   contradicts a specification, a contract or a recorded decision, cannot be
   taken back, or rests on product intent nothing written states. Every other
   decision is taken without a question, and an agent decision is written as an
   Agent decisions row of the run's deliberation record.
-- At the release point the plan names, the user approves the release before
-  anything after it runs. The approval authorizes no push, merge, tag or
-  publication.
-- A stage that finds work no step of its route does, does none of it. At a
-  branch point its plan declares, it reports the outcome that moves the work to
-  another route. Anywhere else the work stops and names the stage skill to
-  invoke.
-- A request that ends without a change to the project runs a route owned by
-  `qfai-triage`.
+- The user approves the release before the stage the plan's `releasePoint`
+  names. The approval authorizes no push, merge, tag or publication beyond
+  what the step's own rules allow.
+- A step reports its result. When the result shows the request is another type
+  of work, the session picks the type again, takes that type's plan and says
+  so in its report. When it shows there is nothing to change, the run ends
+  with the report.
+- A stage that finds work no step of its plan does, does none of it: the work
+  stops and names the stage skill to invoke.
+- A question, an investigation or an operation gets no plan. `qfai-triage`,
+  invoked by name, handles a request that ends without a change to the
+  project.
 
 ---
 
@@ -94,7 +108,7 @@ Prototyping stage policy:
 
 Implementation stage:
 
-- Inside a route, `/qfai-implement` works the examples its work order names and runs no `npx qfai validate`. Invoked by name, it validates the flow once, at completion, with `npx qfai validate --profile tdd --fail-on error --flow BF-NNNN`. For each example it records an observable assertion failure, the passing result, and the refactor check for that EX.
+- Inside a workflow run, `/qfai-implement` works the examples its work order names and runs no `npx qfai validate`. Invoked by name, it validates the flow once, at completion, with `npx qfai validate --profile tdd --fail-on error --flow BF-NNNN`. For each example it records an observable assertion failure, the passing result, and the refactor check for that EX.
 - A collection, import, syntax, or fixture failure is not an admissible RED. When existing behavior already satisfies the EX, record falsifiability evidence under the rule in `.qfai/assistant/skill/qfai-implement/references/red-not-observable.md`. Never weaken a correct test to manufacture RED.
 - While implementing, run only the test being written. Lint, typecheck, build, the full suite and `npx qfai validate` run once, in the verify stage. Parallel execution is only for the units the parallel-unit gate admits, which the session agent decides.
 
@@ -133,8 +147,7 @@ from the skills and baselines that cite it.
 ### Policy check
 
 Once per run, at the start, before the first stage. A stage invoked by name on
-its own is a run of its own. The ultra-light routes `answer-in-session` and
-`run-operation`, each one step that changes no tracked file, run without it.
+its own is a run of its own.
 
 1. Check the current story-tree policy files under `<paths.specsDir>`:
    - `01_policy/objective.md` and `01_policy/initiative.md`
@@ -162,7 +175,7 @@ states: an independent judgement, or parallel units that pass the
 parallel-unit gate. The session agent does all other work itself, analysis and
 contracts included, and consolidates what its sub-agents return.
 
-- Inside a route, the plan's `review` field names the stage's reviewers, from
+- Inside a workflow run, the plan's `review` field names the stage's reviewers, from
   the cards `.qfai/assistant/rule/agent-selection.md` lists. No stage delegates
   by technical role.
 - The verify stage runs the quality gates below. A reviewer reads their

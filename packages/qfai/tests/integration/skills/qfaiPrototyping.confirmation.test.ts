@@ -147,13 +147,10 @@ describe.each(TREES)("%s", (tree) => {
       "except the stylesheet and motion entry points a `restyle` loop edits; a `qfai` command reads only `final/handoff.json` and the plain text of the current `index.html` pages.",
     );
     expect(loop).toContain(
-      "A restyle's edits are product code. The route's implement stage carries them: there they are change-noted, gated, tested and committed.",
+      "A restyle's edits are product code. The run's implement stage carries them: there they are change-noted, gated, tested and committed.",
     );
     expect(loop).toContain(
-      "So a restyle needs a scope that includes the implement stage. A request extracted with the qualifier `restyle` is planned with only such scopes.",
-    );
-    expect(loop).toContain(
-      "If the route's scope has no implement stage, stop and ask the user to re-plan before iteration 00.",
+      "Where no implement stage follows, as when the skill is invoked by name, stop and ask the user to start the restyle as a change request before iteration 00.",
     );
   });
 

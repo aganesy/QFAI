@@ -7,7 +7,7 @@ and the text it comes back as.
 This rule decides which of four reply forms the answer takes. It adds no
 question, step or gate. A form reshapes a question that an existing point
 already puts: a grilling round, the confirmation that closes a grilling
-session, a decision point, a release approval, a question asked against a
+session, a critical decision, a release approval, a question asked against a
 prototype, the session-feedback filing question.
 
 The reason is the cost of a correction. An answer written as free prose, away

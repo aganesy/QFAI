@@ -1,14 +1,11 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:qfai:workflow:plan",
-  "title": "Route plan",
-  "description": "The one JSON document `npx qfai workflow plan` prints: a route's plan, the candidate routes of a low-confidence extraction, or a refusal.",
+  "title": "Work type plan",
+  "description": "The one JSON document `npx qfai workflow plan --type <type>` prints: the plan of a work type, or a refusal.",
   "oneOf": [
     {
       "$ref": "#/$defs/plan"
-    },
-    {
-      "$ref": "#/$defs/candidates"
     },
     {
       "$ref": "#/$defs/refusal"
@@ -16,40 +13,26 @@
   ],
   "$defs": {
     "plan": {
-      "description": "The plan of the route the extraction or `--route` gives.",
+      "description": "The plan of the work type `--type` names.",
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "ok",
-        "route",
-        "family",
-        "stages",
-        "decisionPoints",
-        "releasePoint",
-        "branchPoints"
-      ],
+      "required": ["ok", "type", "summary", "stepPath", "stages", "releasePoint"],
       "properties": {
         "ok": {
           "const": true
         },
-        "route": {
+        "type": {
+          "enum": ["fix", "change", "upkeep", "decide", "release"]
+        },
+        "summary": {
+          "description": "The work the type covers.",
           "type": "string",
           "minLength": 1
         },
-        "family": {
-          "enum": ["close", "decide", "consistency", "change", "fix", "upkeep", "release"]
-        },
-        "rule": {
-          "description": "The decision rule that chose the route, or null when none held. Absent when `--route` named the route.",
-          "anyOf": [
-            {
-              "type": "integer",
-              "minimum": 1
-            },
-            {
-              "type": "null"
-            }
-          ]
+        "stepPath": {
+          "description": "Where a step's file sits from the project root, with `<name>` standing for the step's name.",
+          "type": "string",
+          "pattern": "<name>"
         },
         "stages": {
           "description": "The stages in plan order.",
@@ -59,16 +42,8 @@
             "$ref": "#/$defs/stage"
           }
         },
-        "decisionPoints": {
-          "description": "The steps that put each critical decision they reach to the user before they change what depends on it.",
-          "type": "array",
-          "items": {
-            "type": "string",
-            "minLength": 1
-          }
-        },
         "releasePoint": {
-          "description": "The step before which the user approves the release, `end` for after the last stage, or null when the route releases nothing.",
+          "description": "The ID of the stage that runs only after the user approved the release, or null when the plan has none.",
           "anyOf": [
             {
               "type": "string",
@@ -78,282 +53,88 @@
               "type": "null"
             }
           ]
-        },
-        "branchPoints": {
-          "description": "The steps at which the work may move to another route, each outcome with its destinations.",
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/branchPoint"
-          }
-        },
-        "scopes": {
-          "description": "How far the work may go, narrowest first; present when an extraction gave the plan.",
-          "$ref": "#/$defs/scopes"
         }
-      },
-      "dependentRequired": {
-        "rule": ["scopes"],
-        "scopes": ["rule"]
       }
     },
     "stage": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["id", "kind", "steps"],
+      "required": ["id", "done", "steps"],
       "properties": {
         "id": {
           "type": "string",
           "minLength": 1
         },
-        "kind": {
+        "done": {
+          "description": "What is true when the stage is complete.",
           "type": "string",
           "minLength": 1
         },
         "review": {
-          "description": "The review that follows the stage.",
+          "description": "The review that follows the stage: the specification review or the code review. Absent when no review follows.",
           "enum": ["spec", "code"]
         },
         "steps": {
+          "description": "The steps the stage may run, in order.",
           "type": "array",
           "minItems": 1,
           "items": {
             "$ref": "#/$defs/step"
           }
-        },
-        "workOrders": {
-          "description": "On an implement stage when the extraction declares its flows: one work order per flow, in ascending ID order, each running every step of the stage for its target flow.",
-          "type": "array",
-          "minItems": 1,
-          "uniqueItems": true,
-          "items": {
-            "type": "object",
-            "additionalProperties": false,
-            "required": ["target"],
-            "properties": {
-              "target": {
-                "type": "string",
-                "pattern": "^BF-[0-9]{4}$"
-              }
-            }
-          }
         }
       }
     },
     "step": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": ["name", "path", "mode", "passThrough"],
-      "properties": {
-        "name": {
-          "type": "string",
-          "minLength": 1
-        },
-        "path": {
-          "description": "The step's entry file, relative to the project root.",
-          "type": "string",
-          "pattern": "^\\.qfai/assistant/step/[a-z0-9-]+/STEP\\.md$"
-        },
-        "mode": {
-          "enum": ["settled", "read-only", null]
-        },
-        "passThrough": {
-          "type": "boolean"
-        }
-      }
-    },
-    "branchPoint": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": ["step", "outcomes"],
-      "properties": {
-        "step": {
-          "type": "string",
-          "minLength": 1
-        },
-        "outcomes": {
-          "type": "array",
-          "minItems": 1,
-          "items": {
-            "type": "object",
-            "additionalProperties": false,
-            "required": ["outcome", "routes"],
-            "properties": {
-              "outcome": {
-                "type": "string",
-                "minLength": 1
-              },
-              "routes": {
-                "description": "The destination routes, or `decision-table` for the route the decision rules give the step's new extraction.",
-                "oneOf": [
-                  {
-                    "const": "decision-table"
-                  },
-                  {
-                    "type": "array",
-                    "minItems": 1,
-                    "items": {
-                      "type": "string",
-                      "minLength": 1
-                    }
-                  }
-                ]
-              }
-            }
-          }
-        }
-      }
-    },
-    "scopes": {
-      "description": "The scopes, narrowest first; the first alone is recommended.",
-      "type": "array",
+      "description": "A step with `when` runs only where that condition holds. A pass-through step always runs and may show it has nothing to write. A step with neither always runs.",
       "oneOf": [
         {
-          "prefixItems": [
-            {
-              "$ref": "#/$defs/scope",
-              "properties": {
-                "recommended": {
-                  "const": true
-                }
-              },
-              "type": "object"
+          "description": "A step that always runs.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["name"],
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1
             }
-          ],
-          "minItems": 1,
-          "maxItems": 1,
-          "items": false
+          }
         },
         {
-          "prefixItems": [
-            {
-              "$ref": "#/$defs/scope",
-              "properties": {
-                "recommended": {
-                  "const": true
-                }
-              },
-              "type": "object"
+          "description": "A pass-through step.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["name", "passThrough"],
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1
             },
-            {
-              "$ref": "#/$defs/scope",
-              "properties": {
-                "recommended": {
-                  "const": false
-                }
-              },
-              "type": "object"
+            "passThrough": {
+              "const": true
             }
-          ],
-          "minItems": 2,
-          "maxItems": 2,
-          "items": false
+          }
         },
         {
-          "prefixItems": [
-            {
-              "$ref": "#/$defs/scope",
-              "properties": {
-                "recommended": {
-                  "const": true
-                }
-              },
-              "type": "object"
+          "description": "A conditional step.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["name", "when"],
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1
             },
-            {
-              "$ref": "#/$defs/scope",
-              "properties": {
-                "recommended": {
-                  "const": false
-                }
-              },
-              "type": "object"
-            },
-            {
-              "$ref": "#/$defs/scope",
-              "properties": {
-                "recommended": {
-                  "const": false
-                }
-              },
-              "type": "object"
+            "when": {
+              "description": "The condition under which the step runs.",
+              "type": "string",
+              "minLength": 1
             }
-          ],
-          "minItems": 3,
-          "maxItems": 3,
-          "items": false
+          }
         }
       ]
     },
-    "candidates": {
-      "description": "The distinct routes of a low-confidence extraction's readings, one to three, in the order the decision rules reach them.",
-      "type": "object",
-      "additionalProperties": false,
-      "required": ["ok", "candidates"],
-      "properties": {
-        "ok": {
-          "const": true
-        },
-        "candidates": {
-          "type": "array",
-          "minItems": 1,
-          "maxItems": 3,
-          "items": {
-            "type": "object",
-            "additionalProperties": false,
-            "required": [
-              "route",
-              "family",
-              "rule",
-              "summary",
-              "recommended",
-              "scopes",
-              "decisionPoints"
-            ],
-            "properties": {
-              "route": {
-                "type": "string",
-                "minLength": 1
-              },
-              "family": {
-                "enum": ["close", "decide", "consistency", "change", "fix", "upkeep", "release"]
-              },
-              "rule": {
-                "anyOf": [
-                  {
-                    "type": "integer",
-                    "minimum": 1
-                  },
-                  {
-                    "type": "null"
-                  }
-                ]
-              },
-              "summary": {
-                "description": "What the route does, in one sentence.",
-                "type": "string",
-                "minLength": 1
-              },
-              "recommended": {
-                "description": "True for the main reading's route.",
-                "type": "boolean"
-              },
-              "scopes": {
-                "$ref": "#/$defs/scopes"
-              },
-              "decisionPoints": {
-                "description": "The decision points the route's plan takes for this reading, to use once the candidate is chosen.",
-                "type": "array",
-                "items": {
-                  "type": "string",
-                  "minLength": 1
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "refusal": {
+      "description": "Why no plan is printed.",
       "type": "object",
       "additionalProperties": false,
       "required": ["ok", "message", "reasons"],
@@ -362,7 +143,7 @@
           "const": false
         },
         "message": {
-          "description": "What happened and what to do next, in one sentence.",
+          "description": "What is wrong and what to do about it.",
           "type": "string",
           "minLength": 1
         },
@@ -370,65 +151,43 @@
           "type": "array",
           "minItems": 1,
           "items": {
-            "type": "object",
-            "additionalProperties": false,
-            "required": ["reason", "subject"],
-            "properties": {
-              "reason": {
-                "enum": [
-                  "invalid-input",
-                  "schema",
-                  "unknown-route",
-                  "plan-invalid",
-                  "artifact-unserved",
-                  "io-error",
-                  "stale-install"
-                ]
-              },
-              "subject": {
-                "description": "The operation, flag, file, field, route or step the reason is about.",
-                "type": "string",
-                "minLength": 1
-              },
-              "file": {
-                "description": "For `plan-invalid`: the plan file that does not load.",
-                "type": "string",
-                "minLength": 1
-              },
-              "cause": {
-                "description": "For `plan-invalid`: why the plan does not load. For `schema`: how the field departs from the extraction, as `missing`, `unknown`, `wrong-type`, `wrong-value` or `invalid` and the detail.",
-                "type": "string",
-                "minLength": 1
-              }
-            }
+            "$ref": "#/$defs/reason"
           }
         }
       }
     },
-    "scope": {
+    "reason": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["scope", "stages", "recommended"],
+      "required": ["reason", "subject"],
       "properties": {
-        "scope": {
-          "enum": ["narrow", "medium", "broad"]
+        "reason": {
+          "description": "`invalid-input`: the command line is not `workflow plan --type <type>`. `unknown-type`: no work type has the name given. `plan-invalid`: a plan the package ships does not load, or a step it names is not installed. `stale-install`: the installed package is older than the project's lockfile asks for.",
+          "enum": ["invalid-input", "unknown-type", "plan-invalid", "stale-install"]
         },
-        "stages": {
-          "description": "The ids of the stages the scope runs, in plan order.",
-          "type": "array",
-          "minItems": 1,
-          "items": {
-            "type": "string",
-            "minLength": 1
-          }
+        "subject": {
+          "description": "The flag, type, step, plan key or file the refusal is about.",
+          "type": "string",
+          "minLength": 1
         },
-        "recommended": {
-          "description": "True for the narrowest scope listed.",
-          "type": "boolean"
+        "file": {
+          "description": "For `plan-invalid`: the plan file.",
+          "type": "string",
+          "minLength": 1
         },
-        "testsPending": {
-          "description": "Present when the scope writes the specification and leaves out an implement stage of the route: the QFAI gate lists the missing tests for the IDs the run wrote as pending.",
-          "const": true
+        "cause": {
+          "description": "For `plan-invalid`: why the plan does not load.",
+          "enum": [
+            "file-missing",
+            "unreadable",
+            "not-mapping",
+            "unknown-key",
+            "type-name",
+            "shape",
+            "seam",
+            "point",
+            "step-missing"
+          ]
         }
       }
     }

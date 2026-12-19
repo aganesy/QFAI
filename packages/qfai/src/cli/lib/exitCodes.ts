@@ -137,9 +137,9 @@ const EXIT_CODE_ROWS: readonly ExitCodeRow[] = [
   {
     label: "workflow",
     lines: [
-      `${EXIT_CODES.ok} = a plan or candidate routes,`,
-      `${EXIT_CODES.findings} = a file cannot be read, a shipped plan does not load, or the installed`,
-      "      qfai is not the version the lockfile pins,",
+      `${EXIT_CODES.ok} = the plan of a work type,`,
+      `${EXIT_CODES.findings} = a shipped plan does not load or names a step that is not installed, or the`,
+      "      installed qfai is not the version the lockfile pins,",
       `${EXIT_CODES.inputError} = the input is refused`,
     ],
   },

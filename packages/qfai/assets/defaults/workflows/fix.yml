@@ -1,0 +1,52 @@
+type: fix
+summary: Repair behaviour that differs from what the project states or should do, slowness, intermittent failures and vulnerabilities included.
+stages:
+  - id: diagnose
+    done: The cause is stated with the failing test or measurement that shows it.
+    steps:
+      - {
+          step: triage-security-intake,
+          when: "The report describes an exploitable weakness; run it before anything is written in a public place",
+        }
+      - {
+          step: triage-request-info,
+          when: "The failure shows only in an environment the session cannot reach",
+        }
+      - { step: implement-stress-harness, when: "The failure is intermittent" }
+      - { step: implement-oracle-parity, when: "The project must match an outside reference" }
+      - { step: implement-benchmark, when: "The defect is slowness; it records the baseline" }
+      - { step: implement-bisect, when: "A behaviour that worked on an earlier revision now fails" }
+      - implement-diagnose
+  - id: spec
+    done: The story tree and the contracts state the behaviour the fix establishes.
+    review: spec
+    steps:
+      - { step: sdd-story, when: "The fix changes what a story states" }
+      - { step: sdd-contract, when: "The fix changes what a contract states" }
+  - id: implement
+    done: The reproduction passes and every example the fix touches is covered.
+    steps:
+      - { step: implement-revert, when: "The bisection named a change to undo" }
+      - { step: implement-regression-fix, when: "An existing correct test catches the regression" }
+      - { step: implement-tdd, passThrough: true }
+      - {
+          step: implement-benchmark,
+          when: "A baseline was recorded; it measures the result against it",
+        }
+      - { step: verify-repeat-run, when: "The failure was intermittent" }
+      - { step: verify-advisory, when: "The fix closes a vulnerability" }
+  - id: note
+    done: The changelog states what a user needs to know, or the step shows nothing is needed.
+    review: code
+    steps:
+      - { step: verify-change-note, passThrough: true }
+  - id: verify
+    done: Every gate in scope passed and the change is committed locally.
+    steps: [verify-qfai-gate, verify-repo-gate, verify-commit]
+  - id: confirm
+    done: The reporter or the outside environment confirmed the fix, or the request to confirm it is reported.
+    steps:
+      - {
+          step: verify-external,
+          when: "Only the reporter or an outside environment can confirm the fix",
+        }

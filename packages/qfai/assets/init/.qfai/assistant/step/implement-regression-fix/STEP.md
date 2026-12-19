@@ -27,7 +27,7 @@ else.
 3. Re-run the same test. The same test turning GREEN again confirms the fix.
 4. The fix and the re-run are reported in the stage report.
 
-The route's code review judges the fix. A fix that changes a screen, as
+The run's code review judges the fix. A fix that changes a screen, as
 `common-review-cycle`'s reviewer set defines it, adds `product-surface-reviewer`
 to that review. The full suite and the
 project gates run once, in the verify stage.

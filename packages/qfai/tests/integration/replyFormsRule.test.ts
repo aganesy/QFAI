@@ -168,7 +168,7 @@ describe.each(MASTERS)("%s adds nothing that waits on the user", (rel) => {
     const master = await read(rel);
     expect(master).toContain("It adds no question, step or gate.");
     expect(master).toContain(
-      "already puts: a grilling round, the confirmation that closes a grilling session, a decision point,",
+      "already puts: a grilling round, the confirmation that closes a grilling session, a critical decision,",
     );
     expect(master).toContain("Under a no-question mode nothing is published and nothing is asked.");
   });

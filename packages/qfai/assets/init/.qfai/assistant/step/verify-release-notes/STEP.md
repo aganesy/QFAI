@@ -19,11 +19,10 @@ Drafts what a user reads about a release. It releases nothing.
 
 ## Writes
 
-Only the release-notes files the work order's scope names, or, invoked by
-name, the file the request names, and the run's deliberation record and its
-`open-questions.md` rows.
+Only the release-notes files the request names, and the run's deliberation
+record and its `open-questions.md` rows.
 
-Where this step ends the route, it commits locally only the run's deliberation
+Where this step ends the run, it commits locally only the run's deliberation
 record and the `open-questions.md` rows the run wrote, and pushes nothing. The
 release-notes draft stays uncommitted for the user.
 

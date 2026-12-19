@@ -56,7 +56,8 @@ text in the same file says what each does; read it before relying on this list.
   with `--run-validate`, and writes `report.md` (or `report.json` with `--format json`) under
   `paths.outDir` (`.qfai/report/` by default) unless `--out` names another file
 - `qfai doctor` diagnoses the configuration, the paths and the output preconditions
-- `qfai workflow plan` prints, as one JSON document, the route plan the `qfai-run` skill follows
+- `qfai workflow plan --type <type>` prints, as one JSON document, the plan of the work type the
+  `qfai-run` skill picked
 - `qfai sdd preflight`, `sdd next-id` and `sdd merge-docs` serve the `qfai-sdd` skill: the Stage 0
   gate, the next free story-tree ID, and the merge of conflicted story-tree documents
 - `qfai atdd scaffold` generates test skeletons for a story's ACs or for a flow

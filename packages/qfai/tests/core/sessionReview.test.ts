@@ -329,7 +329,7 @@ describe("what a Claude Code transcript shows", () => {
       },
     ]);
     expect(qfaiCommandsIn('git commit -m "make qfai validate faster"')).toEqual([]);
-    expect(qfaiCommandsIn("cd app && npx qfai report\nqfai workflow plan --order")).toEqual([
+    expect(qfaiCommandsIn("cd app && npx qfai report\nqfai workflow plan --type fix")).toEqual([
       "qfai report",
       "qfai workflow plan",
     ]);

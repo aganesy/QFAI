@@ -4,8 +4,13 @@
  */
 import { describe, expect, it } from "vitest";
 
-import { loadBuiltInPlans } from "../../../src/core/workflow/plans.js";
-import { flat, frontMatterOf, readShipped, sectionOf } from "../../helpers/shippedAssistant.js";
+import {
+  flat,
+  frontMatterOf,
+  planStageSteps,
+  readShipped,
+  sectionOf,
+} from "../../helpers/shippedAssistant.js";
 
 const STEP = "common-domain-language";
 
@@ -16,36 +21,21 @@ async function skillSteps(skill: string): Promise<unknown> {
 describe("where the plans run the domain-language step", () => {
   // QFAI:AC-0001-0318-01
   // QFAI:EX-0001-0318-01
-  it("runs it between research and interview in each discussion stage", async () => {
-    const plans = await loadBuiltInPlans();
-    const discussion = plans.flatMap((plan) =>
-      plan.stages
-        .filter((stage) => stage.kind === "discussion")
-        .map((stage) => [plan.route, stage.steps.map((step) => [step.name, step.passThrough])]),
-    );
-    expect(discussion.map(([route]) => route).sort()).toEqual(["decide-design", "decompose-epic"]);
-    for (const [, steps] of discussion) {
-      expect(steps).toEqual([
-        ["discussion-research", undefined],
-        [STEP, true],
-        ["discussion-interview", undefined],
-      ]);
-    }
+  it("runs it between research and interview in the discussion stage", async () => {
+    const stage = (await planStageSteps("decide")).find((each) => each.id === "discussion");
+    expect(stage?.steps.slice(0, 3)).toEqual([
+      { name: "discussion-research" },
+      { name: STEP, passThrough: true },
+      { name: "discussion-interview" },
+    ]);
   });
 
   // QFAI:EX-0001-0318-02
-  it("runs it first, pass-through, in every sdd stage", async () => {
-    const plans = await loadBuiltInPlans();
-    const sdd = plans.flatMap((plan) =>
-      plan.stages
-        .filter((stage) => stage.kind === "sdd")
-        .map((stage) => ({ route: plan.route, steps: stage.steps })),
-    );
-    expect(sdd.length).toBeGreaterThan(0);
-    for (const { route, steps } of sdd) {
-      expect(steps[0], route).toMatchObject({ name: STEP, passThrough: true });
-      expect(steps[1]?.name, route).toBe("sdd-triage");
-    }
+  it("runs it pass-through, just before sdd-triage, in the specification stage", async () => {
+    const steps = (await planStageSteps("change")).find((each) => each.id === "spec")?.steps ?? [];
+    const at = steps.findIndex((step) => step.name === STEP);
+    expect(steps[at]).toEqual({ name: STEP, passThrough: true });
+    expect(steps[at + 1]?.name).toBe("sdd-triage");
   });
 });
 

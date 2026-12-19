@@ -1436,7 +1436,7 @@ export const ALLOWED_INIT_CONTENT: ReadonlyMap<string, string> = new Map([
   // and after a Markdown file is written, and the implementation rule after any
   // file is written or edited. Each entry runs `node` in exec form — no shell, no
   // network — and prints one JSON envelope, which
-  // `tests/assets/documentationClarityHooks.test.ts` executes and parses. The
+  // `tests/assets/claudeSettingsHooks.test.ts` executes and parses. The
   // bytes are what an adopter's agent runs, so the bytes are the pin.
   //
   // Re-pinned when the messages left this file. Every entry now runs the same

@@ -7,7 +7,7 @@ Feature: Fix a defective test with its coverage untouched
   # AC-0001-0203-01
   Scenario: A test fix leaves example coverage untouched
     Given diagnosis found a defective existing test that checks a BF, an AC or an EX
-    When /qfai-implement fixes the test in a test_fix stage
+    When /qfai-implement fixes the test
     Then the fix names the ID the expectation checks before and after it, and the test is re-run
     And the fixed test annotates the same IDs it annotated before the fix
     And no story, contract or decisions.md file changes
@@ -23,5 +23,5 @@ Feature: Fix a defective test with its coverage untouched
   Scenario: Implement takes a test fix at every layer
     Given a diagnosis with the verdict defective-test
     When the first ID it matches is a BF, an AC or an EX
-    Then `implement-test-fix` repairs the test in the test-fix stage
+    Then `implement-test-fix` repairs the test
 ```

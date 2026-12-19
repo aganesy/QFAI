@@ -50,13 +50,13 @@ working. The pass names the revisions tried.
 
 ## Whether to revert
 
-Report `branch: { outcome: "revert" }` when all three hold:
+Report that the culprit is to be reverted when all three hold:
 
 - the culprit is one self-contained commit;
 - no later commit changes the lines it changed;
 - it adds no behaviour a story or contract of the project states.
 
-Otherwise, and when the result is inconclusive, report no `branch`. The route goes on to diagnose the failure and
+Otherwise, and when the result is inconclusive, report no revert. The run goes on to diagnose the failure and
 fix it forward.
 
 ## What it writes

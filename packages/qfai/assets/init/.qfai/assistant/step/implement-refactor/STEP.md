@@ -8,9 +8,9 @@ requires:
 
 # implement-refactor
 
-Outside the `rename-concept` route, the request changes how the code is
+Unless the request renames a concept, it changes how the code is
 arranged, not what it does. Nothing in the story tree changes, so the step
-adds no example and runs no RED. In that route,
+adds no example and runs no RED. For a rename,
 [Renaming a concept](#renaming-a-concept) says what changes.
 
 ## Reads
@@ -26,15 +26,15 @@ adds no example and runs no RED. In that route,
    behaviour that was already broken.
 2. Move in small steps: rename, extract, inline, move a file. Run the suite
    after each one.
-3. Outside the `rename-concept` route, a test may change only where it names
+3. Unless the request renames a concept, a test may change only where it names
    something that moved, such as an import path. What a test asserts does not
-   change. In that route, [Renaming a concept](#renaming-a-concept) says how a
+   change. For a rename, [Renaming a concept](#renaming-a-concept) says how a
    test changes.
 4. Delete code nothing calls and nothing declares.
 
 ## Renaming a concept
 
-In the `rename-concept` route, the user asked to rename a concept across the
+Here the user asked to rename a concept across the
 project, and the specification stage before this step already renamed it in
 the glossary, business-flow documents, stories, examples and contract rules,
 keeping every ID. This step renames
@@ -50,12 +50,8 @@ name. When the rename would change anything beyond the name, stop as
 ## When behaviour has to change
 
 When finishing the move would change what the code does, stop before
-changing it and report a branch:
-
-- `branch: { outcome: "behaviour-change", route: "add-feature" }` when the
-  change adds behaviour and nobody relies on the old;
-- `branch: { outcome: "behaviour-change", route: "change-compatibility" }`
-  when callers or users rely on what would change.
+changing it and report the behaviour that would change, and whether callers
+or users rely on it: a behaviour change is `change` work.
 
 ## What it writes
 
@@ -66,5 +62,4 @@ changing it and report a branch:
 ## Gate
 
 The step is done when the suite passed before and after every move, no
-assertion changed except to carry a renamed concept's new name in the
-`rename-concept` route.
+assertion changed except to carry a renamed concept's new name.

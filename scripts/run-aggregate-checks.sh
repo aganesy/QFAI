@@ -12,6 +12,9 @@ set -uo pipefail
 # SHIPPED-CI: not-applicable
 # Because: the shipped templates run no lint aggregate, so there is no list on that side for these to move into.
 #
+# SHIPPED-CI: not-applicable
+# Because: the removed route catalog check read this repository's own route plans, which are gone, and the shipped templates never ran it.
+#
 # ONE argument, the aggregate it runs, named after the manifest entry that calls it:
 #
 #   lint:structure   what `pnpm ci:lint:structure` runs on every pull request
@@ -52,7 +55,6 @@ case "${aggregate}" in
     node ./scripts/check-instructions-size.mjs || status=1
     node ./scripts/check-instruction-links.mjs || status=1
     node ./scripts/check-shipped-ci-parity.mjs || status=1
-    node ./scripts/check-route-catalog.mjs || status=1
     node ./scripts/check-changelog-released-sections.mjs || status=1
     node ./scripts/check-changelog-entries.mjs || status=1
     node ./scripts/check-doc-clarity.mjs || status=1

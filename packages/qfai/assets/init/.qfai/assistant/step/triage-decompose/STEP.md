@@ -28,8 +28,9 @@ requests. Each child is then handled as a request of its own.
 4. Hand the children to `triage-close`, which records each as a follow-up.
    Route none of them here.
 
-The split is this step's decision point. Where the run stops there for the
-operator, put the proposed children to them before recording them. Otherwise
+The split is this step's decision. Where it is critical, as
+`.qfai/assistant/rule/workflow.md#work-types` defines, put the proposed
+children to the operator before recording them. Otherwise
 the split is an Agent decisions row of the run's deliberation record.
 
 ## What it writes

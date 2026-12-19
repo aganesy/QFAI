@@ -3,19 +3,19 @@
 ## Criteria
 
 ```gherkin
-Feature: Follow a route in the session
+Feature: Follow a plan in the session
   # AC-0001-0224-01
   Scenario: The session announces the plan and runs its steps in order
     Given a free-text change request in workflow mode `active`
     When the session has planned it
-    Then it states the goal, the stages in plain words and the files it may change before the first stage
-    And on a route that changes files it determines whether the project has a forge remote and the session can reach its API without making an API call
+    Then it states the goal, the stages in plain words and the kinds of file it may change before the first stage, asking nothing
+    And it determines whether the project has a forge remote and the session can reach its API without making an API call
     And when both are available it runs the forge's single supported search for matching open work after the announcement and before the policy check or any edit
     And in an interactive run with matches it presents them, asks whether to continue, and waits without editing
     And in that interactive run it proceeds only when the user chooses to continue
     And in a no-question run with matches it continues and lists the matches first in the final report as an assumption
-    And on a route that changes files, if the forge remote is missing or the session cannot reach the API, the announcement says no search was made and the work continues
-    And it runs every step the plan names, in plan order
+    And if the forge remote is missing or the session cannot reach the API, the announcement says no search was made and the work continues
+    And it runs the plan's steps in plan order, a conditional step only where its condition holds
     And the user names no stage
 
   # AC-0001-0224-02
@@ -27,17 +27,18 @@ Feature: Follow a route in the session
     And on Codex a sub-agent costs one self-contained brief and one final answer, with no polling between them
 
   # AC-0001-0224-04
-  Scenario: A branch point moves the work to its destination route
-    Given a step the plan marks as a branch point
-    When it reports an outcome the plan pairs with a destination
-    Then the session takes the destination's plan with `npx qfai workflow plan --route` and continues on it
-    And a third such move is put to the user first
+  Scenario: A result that shows another kind of work moves the session to that type's plan
+    Given a step of the plan
+    When its result shows the request is another type of work
+    Then the session picks the work type again, takes that type's plan with `npx qfai workflow plan --type` and continues on it
+    And it says so in its report
 
   # AC-0001-0224-05
-  Scenario: A finding no step of the route serves stops the work
-    Given a finding whose owner no stage of the route serves
+  Scenario: Work no step of the plan does is never done inside it
+    Given a finding that needs work no step of the plan does
     When the session meets it
-    Then it stops and names the stage skill to invoke by name
+    Then it does none of that work in the plan
+    And it picks the work type again where the work is of another type, and otherwise names the work in its report with the stage skill that does it
 
   # AC-0001-0224-06
   Scenario: The workflow mode decides whether the session plans at all
@@ -49,10 +50,10 @@ Feature: Follow a route in the session
   Scenario: A goal keeps independent targets on separate plans
     Given a goal whose targets have settled independent scopes
     When the session takes an eligible target
-    Then it extracts and plans that target separately with the existing planner
-    And it keeps each target's chosen scope and ordered stages and steps
-    And an unmet dependency is not treated as independence, and unresolved mixed findings still take the existing bundle or decomposition route
-    And a newly eligible target within the goal's selection criteria is planned separately; a finding outside a target's scope is not inserted into its route
+    Then it picks that target's work type and takes its plan separately
+    And it keeps each target's ordered stages and steps
+    And an unmet dependency is not treated as independence, and unresolved mixed findings are settled first in a `decide` plan that splits them
+    And a newly eligible target within the goal's selection criteria is planned separately; a finding outside a target's scope is not inserted into its plan
 
   # AC-0001-0224-08
   Scenario: The shared checkout changes only when its users and files are safe
@@ -85,7 +86,7 @@ Feature: Follow a route in the session
   # AC-0001-0224-10
   Scenario: Authorization is applied to the target it covers
     Given a goal delegating ordinary choices or asking that no questions be put
-    When a target reaches a choice, critical decision or release point
+    When a target reaches a choice, critical decision or release approval
     Then ordinary choices and external actions proceed only when prior user instruction or project policy actually covers them
     And the report names an agent-selected choice under that authorization without attributing an individual option selection to the user
     And no-question wording alone supplies no missing approval
@@ -111,14 +112,14 @@ Feature: Follow a route in the session
     And ordinary completion causes no unsolicited upload, existing verification and routing contracts remain unchanged, and no new exporter, schema, state engine or atomic filesystem guarantee is claimed
 
   # AC-0001-0224-12
-  Scenario: Reached scoped steps have assessable observations
-    Given a target following its selected plan scope before a declared stop or termination
+  Scenario: Reached steps have assessable observations
+    Given a target following its plan before a declared stop or termination
     When the session reaches the existing boundary of a stage
     Then its existing stage report compares the finite set of reached steps with their actual observations and evidence
     And each entry identifies the plan step, owner, purpose, target and source identity, actual input reads, action or output, and artifact references
     And applicable Gate observations identify the actual command, purpose, status and observed result, with available exit outcomes and executed case counts for test commands without invented non-test counts
     And a no-write pass names the actual Passes when inputs and declared reason; writing nothing does not mean the step did not run
-    And scope exclusions and declared termination leave legitimate unreached work outside the comparison, preserving plan order, stops and pass-through
+    And a conditional step whose condition does not hold and declared termination leave legitimate unreached work outside the comparison, preserving plan order, stops and pass-through
     And missing, stale, ambiguous or wrong-purpose proof leaves completion UNVERIFIED, distinct from an omission established by actual evidence
     And plans, declarations, content-read receipts and unrelated green commands cannot establish the required procedural action, understanding or adherence
     And the session checks target and source identity and inspects existing receipts before obtaining missing proof or resuming only genuinely owed authorized work, without blindly repeating irreversible or external actions
@@ -128,15 +129,22 @@ Feature: Follow a route in the session
   # AC-0001-0224-13
   Scenario: An authorized procedure has its own documentation writer
     Given a request to author an ordinary operational Markdown procedure within existing policy
-    When the session extracts and plans the request
-    Then it uses intent procedure and the actual docs deliverable without inventing code, tests, specification or contract artifacts
-    And rule 29 selects write-procedure after refactor and before docs, while rules 1 through 28 retain priority
-    And the plan runs implement-procedure in a documentation stage, followed by the existing change-note code review and QFAI, repository and commit verification
-    And every step keeps the existing four output keys and applicable checks; no release point, branch point or extra review is added
-    And qfai-implement owns the route-only step; ordinary named business-flow implementation and wording-only maintenance keep their existing procedures
+    When the session plans the request
+    Then it picks `upkeep` and writes the actual docs deliverable without inventing code, tests, specification or contract artifacts
+    And the plan runs implement-procedure in its edit stage, followed by the existing change-note code review and QFAI, repository and commit verification
+    And every step keeps the existing four output keys and applicable checks; no release approval or extra review is added
+    And qfai-implement owns the plan-only step; ordinary named business-flow implementation and wording-only maintenance keep their existing procedures
     And the writer changes only authorized procedure documents within existing policy, stopping before protected-owner edits or invented required facts
     And a script the procedure names for the operator to run is edited only as far as the procedure change requires, keeping its existing tests and checks passing
     And writing the procedure grants no permission to execute its actions or expand external authority
     And a mixed request retains its actual artifacts and existing checks rather than hiding implementation in a docs-only reading
     And unavailable required checks remain UNRUN; unobserved procedure execution is not reported as completed
+
+  # AC-0001-0224-14
+  Scenario: The session picks the work type, and a question or an operation gets no plan
+    Given a request in workflow mode `active`
+    When the session reads it
+    Then for a request that changes tracked files it picks one of `fix`, `change`, `upkeep`, `decide` and `release` and takes that type's plan
+    And it asks the user nothing about the choice
+    And a question, an investigation or an operation on finished work gets no plan and is answered or run directly
 ```

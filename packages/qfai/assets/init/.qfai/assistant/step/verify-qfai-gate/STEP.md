@@ -14,7 +14,7 @@ obligations this gate lists as pending.
 
 ## Reads
 
-- The scope: `full` in a route, whose verify stage runs only the gates, and
+- The scope: `full` in a workflow run, whose verify stage runs only the gates, and
   the scope `verify-context` declared when `qfai-verify` is invoked by name. The
   scopes and their profiles are the `## Scope` table of `verify-context`.
 - The result the gate's own validate run wrote: the configured
@@ -31,8 +31,8 @@ obligations this gate lists as pending.
   `run-*/` directory, whose `run.json` holds the counts and whose
   `validator.json` lists its unsuppressed errors and warnings by `code`.
 - `.qfai/waivers.yml`, where the project has one.
-- In a route, whether the plan scope the session chose at the scope question
-  carries `testsPending`, as `qfai-run`'s `references/plan.md` `## Scopes` says.
+- In a workflow run, whether the run wrote specification and ran no step that
+  writes its tests.
 
 ## Writes
 
@@ -92,20 +92,17 @@ needs an E2E test, an AC an integration or API test, and an EX a selected
 non-E2E test. Record each uncovered ID and its flow. `QFAI-SCAN-002` means the
 scan cannot prove coverage; a missing layer is never a passing scan.
 
-### Test obligations a scope leaves pending
+### Test obligations a run leaves pending
 
-When the chosen plan scope carries `testsPending`, the run writes the
-specification and leaves out the implement stage that writes its tests. The
+Where the run wrote the specification and ran no step that writes its tests, the
 scan stays full, and the gate is still `FAIL` when validation reports any
 error. Its result lists as `PENDING` each `QFAI-STORY-006` error for a BF, AC
 or EX the run's specification stage wrote, with its uncovered ID and its flow:
-its test comes with the implement stage. Only those are pending. A
+its test comes with a later implement stage. Only those are pending. A
 `QFAI-STORY-006` error for an ID the run did not write, and every other error,
 is an ordinary failure, and an older one is handled as `common-gate-run`'s
-`## A failure that predates the change` says. A scope without `testsPending`
-leaves no obligation pending. A left-out stage of kind `test_fix` sets no
-`testsPending`: it repairs tests and writes none for a new ID, so in a
-scope without `testsPending` a `QFAI-STORY-006` error for an ID the run wrote is
+`## A failure that predates the change` says. A run whose steps write tests
+leaves no obligation pending: there a `QFAI-STORY-006` error for an ID the run wrote is
 an ordinary failure, which
 `verify-repo-gate`'s fix loop handles like any other. Whether a `FAIL` whose only errors are pending
 obligations stops the commit is decided by `verify-commit`.
@@ -140,6 +137,6 @@ The step is done when:
 
 - validation ran in the profile the scope names, and its result is recorded;
 - `error=0` for a pass; otherwise the failing findings are recorded for the
-  fix loop, and under a `testsPending` scope the result lists each pending
+  fix loop, and the result lists each pending
   test obligation as `PENDING`;
 - where the accessibility layer applies, it is recorded as present or missing.

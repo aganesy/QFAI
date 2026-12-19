@@ -1,15 +1,12 @@
 /**
- * Integration: what `/qfai-prototyping` does when a route plans it.
+ * Integration: what `/qfai-prototyping` does when a plan runs it.
  *
  * Reads the shipped parent skill and its steps, and what they, the research protocol, the UI
  * research brief and the visual reference survey say about the UI research register.
  */
 import { describe, expect, it } from "vitest";
 
-import { loadBuiltInPlans } from "../../../src/core/workflow/plans.js";
-import { routingOutcome } from "../../../src/core/workflow/routeDecision.js";
-import { extraction } from "../../helpers/workflowExtraction.js";
-import { flat, readShipped, sectionOf } from "../../helpers/shippedAssistant.js";
+import { flat, planStageSteps, readShipped, sectionOf } from "../../helpers/shippedAssistant.js";
 
 const PROTOTYPING_SCOPE_STEP = "step/prototyping-grill/STEP.md";
 const UI_RESEARCH = "## UI research for uncovered screens";
@@ -76,29 +73,13 @@ describe("qfai-prototyping in a workflow run", () => {
   // QFAI:AC-0001-0204-05
   // QFAI:EX-0001-0204-05
   it("researches, before implementation, only the screen types and regions the catalogues do not cover", async () => {
-    // Both readings of a change that adds screens reach a plan that runs the grill before it
-    // implements anything.
-    const addsScreens = [
-      extraction({ intent: "feature", qualifiers: ["visual-open"] }),
-      extraction({
-        intent: "order",
-        entryFlags: ["upstream"],
-        qualifiers: ["settled-design", "new-screens"],
-        signals: ["approved-record-task"],
-        artifacts: ["spec", "contract", "ui", "code", "tests"],
-      }),
-    ];
-    const plans = await loadBuiltInPlans();
-    for (const reading of addsScreens) {
-      const outcome = routingOutcome(reading);
-      const route = "taken" in outcome ? outcome.taken.route : undefined;
-      const steps = (plans.find((plan) => plan.route === route)?.stages ?? []).flatMap((stage) =>
-        stage.steps.map((step) => `${stage.kind}:${step.name}`),
-      );
-      const grill = steps.indexOf("prototype:prototyping-grill");
-      expect(grill, `${String(route)} runs the grill`).toBeGreaterThanOrEqual(0);
-      expect(grill).toBeLessThan(steps.findIndex((step) => step.startsWith("implement:")));
-    }
+    // A change that adds screens runs the grill before it implements anything.
+    const steps = (await planStageSteps("change")).flatMap((stage) =>
+      stage.steps.map((step) => `${stage.id}:${step.name}`),
+    );
+    const grill = steps.indexOf("prototype:prototyping-grill");
+    expect(grill).toBeGreaterThanOrEqual(0);
+    expect(grill).toBeLessThan(steps.findIndex((step) => step.startsWith("implement:")));
 
     const text = await section(PROTOTYPING_SCOPE_STEP, UI_RESEARCH);
     expect(text).toContain(

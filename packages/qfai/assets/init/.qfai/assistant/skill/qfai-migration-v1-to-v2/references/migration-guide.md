@@ -81,7 +81,7 @@ The same steps serve two runs:
 
 | Project                                    | What the steps do                                                                                                        |
 | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------ |
-| On the 1.x spec-pack layout                | Every step runs: steps 1 to 10 migrate the spec packs, and step 11 installs the free-text entry and the reminder hooks   |
+| On the 1.x spec-pack layout                | Every step runs: steps 1 to 10 migrate the spec packs, and step 11 installs the free-text entry and the hooks            |
 | Migrated already by an earlier 2.x release | Steps 1 to 10 each find no 1.x layout and change nothing; step 11 adds only what that release lacked, the hooks among it |
 
 Steps 1 to 10 each print one line before their report, in a dry run and a real
@@ -107,7 +107,7 @@ place. It names the directory it looked in and leaves the check to the person.
 
 After upgrading a project the second row describes:
 
-1. Run `npx qfai init` without `--force`. It installs the reminder hooks and
+1. Run `npx qfai init` without `--force`. It installs the hooks and
    `.agents/rules/reminders.json`. It leaves the skill copies the earlier
    release installed as they are, and names them as differing.
 2. Run step 11 of the installed skill, `--dry-run` first:
@@ -131,7 +131,7 @@ network call. The scripts write only these targets:
 | Managed block of `.gitignore`                                                                             | 10, 11                               |
 | `tmp/qfai-migration/contract-map.json` and `tmp/qfai-migration/id-map.json`                               | 3, 4                                 |
 | Shipped skill and step directories under `.qfai/assistant/skill/` and `.qfai/assistant/step/`             | 11                                   |
-| `.claude/settings.json` and `.codex/hooks.json`, only to add the reminder hooks                           | 11                                   |
+| `.claude/settings.json` and `.codex/hooks.json`, only to add the hooks                                    | 11                                   |
 | `.agents/rules/reminders.json`                                                                            | 11                                   |
 
 No step writes under `.qfai/evidence/`. Step 12 writes nothing.
@@ -252,7 +252,7 @@ host skill link and brings the managed `.gitignore` block up to date. A
 path it cannot write is reported with the reason. It leaves `AGENTS.md` and
 `CLAUDE.md` as they are, a line an earlier `npx qfai init` wrote included.
 
-Step 11 also installs the reminder hooks `npx qfai init` installs, through the
+Step 11 also installs the hooks `npx qfai init` installs, through the
 same merge, into `.claude/settings.json` and `.codex/hooks.json`:
 
 - a missing file is written from the package's template;

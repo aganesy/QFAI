@@ -30,7 +30,7 @@ changed, needs a link, not new work.
 4. Record the result:
    - a duplicate, linked to the item it repeats;
    - a premise that no longer holds, linked to the change that ended it;
-   - neither, which leaves the request to the rest of the route.
+   - neither, which leaves the request to the rest of the run.
 
 ## What it writes
 

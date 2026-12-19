@@ -75,7 +75,7 @@ no-question mode when the prototype is put to the user.
 Read `.qfai/assistant/step/<step>/STEP.md` for the current step only, run it,
 then move to the next.
 
-Inside an `npx qfai workflow` run, the work order lists the steps to run and
+Inside an `npx qfai workflow` run, the plan lists the steps to run and
 this file adds nothing to it.
 Select roles by `.qfai/assistant/rule/shared-skill-delegation-baseline.md`.
 

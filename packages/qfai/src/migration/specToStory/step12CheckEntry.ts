@@ -21,9 +21,9 @@ function skillPath(skill: string, ...rest: string[]): string {
 function refusalItem(refusal: PlanRefusal): string {
   switch (refusal.reason) {
     case "step-missing":
-      return `plan-invalid: .qfai/assistant/step/${refusal.subject}/STEP.md: the ${refusal.route} plan runs this step and it is not installed`;
+      return `plan-invalid: .qfai/assistant/step/${refusal.subject}/STEP.md: the ${refusal.type} plan names this step and it is not installed`;
     default:
-      return `plan-invalid: the built-in ${refusal.route} plan: it does not load (${refusal.reason} at ${refusal.subject}); reinstall the qfai package`;
+      return `plan-invalid: the built-in ${refusal.type} plan: it does not load (${refusal.reason} at ${refusal.subject}); reinstall the qfai package`;
   }
 }
 

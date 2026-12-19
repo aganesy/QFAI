@@ -125,32 +125,28 @@
 | US-0001-0194 | Claim a host as supported only with evidence                                           | `user-story-0001-0194/` |
 | US-0001-0195 | A stage skill picked up by free text hands over                                        | `user-story-0001-0195/` |
 | US-0001-0196 | Install or upgrade and get the free-text entry                                         | `user-story-0001-0196/` |
-| US-0001-0199 | Discussion steps as a stage of a route                                                 | `user-story-0001-0199/` |
-| US-0001-0200 | Implement as a stage of a route                                                        | `user-story-0001-0200/` |
+| US-0001-0199 | Discussion steps as a stage of a plan                                                  | `user-story-0001-0199/` |
+| US-0001-0200 | Implement as a stage of a plan                                                         | `user-story-0001-0200/` |
 | US-0001-0201 | Diagnose a reported defect without changing product code                               | `user-story-0001-0201/` |
 | US-0001-0202 | Fix a regression an existing correct test catches, leaving the covered example covered | `user-story-0001-0202/` |
 | US-0001-0203 | Fix a defective test with its coverage untouched                                       | `user-story-0001-0203/` |
-| US-0001-0204 | Settle one visual decision as a stage of a route                                       | `user-story-0001-0204/` |
+| US-0001-0204 | Settle one visual decision as a stage of a plan                                        | `user-story-0001-0204/` |
 | US-0001-0206 | Seed a diagnosed missing example under an existing criterion                           | `user-story-0001-0206/` |
 | US-0001-0207 | Run `/qfai-sdd` as a scoped stage                                                      | `user-story-0001-0207/` |
-| US-0001-0208 | Verify as the final stage of a route                                                   | `user-story-0001-0208/` |
-| US-0001-0209 | Run every step of the route                                                            | `user-story-0001-0209/` |
-| US-0001-0210 | Refuse a step tree that a route or a stage skill cannot use                            | `user-story-0001-0210/` |
-| US-0001-0211 | Route a request through a fixed decision table                                         | `user-story-0001-0211/` |
+| US-0001-0208 | Verify as the final stage of a plan                                                    | `user-story-0001-0208/` |
+| US-0001-0209 | Run every step of the plan                                                             | `user-story-0001-0209/` |
+| US-0001-0210 | Refuse a step tree that a plan or a stage skill cannot use                             | `user-story-0001-0210/` |
 | US-0001-0214 | Close, answer or hand back a request without a change                                  | `user-story-0001-0214/` |
-| US-0001-0215 | Re-route when diagnosis shows the work is on the wrong route                           | `user-story-0001-0215/` |
+| US-0001-0215 | Pick the work type again when a step shows the work is of another kind                 | `user-story-0001-0215/` |
 | US-0001-0216 | Pass a step that has nothing to write                                                  | `user-story-0001-0216/` |
-| US-0001-0217 | Keep the route catalog and the shipped plans together                                  | `user-story-0001-0217/` |
-| US-0001-0218 | Refuse a route catalog a session cannot use                                            | `user-story-0001-0218/` |
-| US-0001-0220 | Get one fixed plan for every kind of request                                           | `user-story-0001-0220/` |
-| US-0001-0221 | Judge the router against labelled requests before a release                            | `user-story-0001-0221/` |
-| US-0001-0222 | Plan a request's route with one command                                                | `user-story-0001-0222/` |
+| US-0001-0218 | Refuse a plan a session cannot use                                                     | `user-story-0001-0218/` |
+| US-0001-0220 | Get one fixed plan for each of five work types                                         | `user-story-0001-0220/` |
+| US-0001-0222 | Get a work type's plan with one command                                                | `user-story-0001-0222/` |
 | US-0001-0223 | Answer only the critical decisions, and approve each release                           | `user-story-0001-0223/` |
-| US-0001-0224 | Follow a route in the session                                                          | `user-story-0001-0224/` |
+| US-0001-0224 | Follow a plan in the session                                                           | `user-story-0001-0224/` |
 | US-0001-0225 | Review a change twice: the specification before the code, and the code at the end      | `user-story-0001-0225/` |
 | US-0001-0226 | Write the bodies of empty acceptance tests in a quality phase                          | `user-story-0001-0226/` |
 | US-0001-0228 | Finish prototyping when I confirm the prototype                                        | `user-story-0001-0228/` |
-| US-0001-0229 | Choose how far the work on a request goes before it starts                             | `user-story-0001-0229/` |
 | US-0001-0231 | Send session feedback to QFAI when the work is complete                                | `user-story-0001-0231/` |
 | US-0001-0232 | Find forbidden identifiers in the tracked worktree                                     | `user-story-0001-0232/` |
 | US-0001-0233 | Report acceptance scaffold evidence and follow-up                                      | `user-story-0001-0233/` |

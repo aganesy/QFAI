@@ -211,8 +211,7 @@ journey's file or the reason the app has none, and the role-to-screen mapping
 it used.
 
 The step also passes when the work order names no flow because it carries
-only a delegated release's hand-made edit: the extraction names the `release`
-artifact and the `release-delegated` qualifier, and `implement-settled-edit`
+only a delegated release's hand-made edit, and `implement-settled-edit`
 made the edit in files the release documents name. That edit has no business
 flow and owes no test. The pass names the edit. Any other work order that
 names no flow still stops this step.

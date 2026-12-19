@@ -23,8 +23,7 @@ assembled and captured as `## Assemble the flow's screens` says. The pass names
 the examples and their tests.
 
 The step also passes when the work order names no flow because it carries
-only a delegated release's hand-made edit: the extraction names the `release`
-artifact and the `release-delegated` qualifier, and `implement-settled-edit`
+only a delegated release's hand-made edit, and `implement-settled-edit`
 made the edit in files the release documents name. That edit has no example
 to take through a cycle. The pass names the edit. Any other work order that
 names no flow resolves its flow as this step says, or stops.
@@ -93,8 +92,7 @@ obstacles. Do not reopen settled requirements as implementation preferences.
 
 ## A diagnosed missing example
 
-On every route of the `fix` family, `improve-performance` included, and on
-`revert-culprit`, a case no EX states has this step append one EX before it
+In `fix` work, whatever the defect, a case no EX states has this step append one EX before it
 makes the failing test pass: the case a `missing-test` diagnosis found, or the
 behaviour a reverted change broke. The EX states what an existing AC already
 requires, so the step asks the user nothing:
@@ -133,7 +131,7 @@ states the case, append nothing and annotate the failing test with that EX.
 
 Work the examples in this order:
 
-1. On a fix route, the EX the diagnosis matched or this step appended, first.
+1. In `fix` work, the EX the diagnosis matched or this step appended, first.
    The diagnosis's failing test may already annotate it; it is still owed.
 2. The EX IDs the caller names, each after confirming it is in the current
    flow.

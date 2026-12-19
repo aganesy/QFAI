@@ -12,12 +12,12 @@
     "skill listing qfai-maintain (every session)": 177,
     "skill listing qfai-migration-v1-to-v2 (every session)": 242,
     "skill listing qfai-prototyping (every session)": 165,
-    "skill listing qfai-run (every session)": 392,
+    "skill listing qfai-run (every session)": 382,
     "skill listing qfai-sdd (every session)": 171,
-    "skill listing qfai-triage (every session)": 395,
+    "skill listing qfai-triage (every session)": 385,
     "skill listing qfai-verify (every session)": 107,
     "skill listing web-research (every session)": 187,
-    "skill listing, total (every session)": 2595
+    "skill listing, total (every session)": 2575
   },
   "lines": { "AGENTS.md, managed section": 35 }
 }

@@ -17,7 +17,7 @@ import {
   widestMeasurableLine,
 } from "../../../src/core/doctor/assetLineBudget.js";
 import { runLintShipping } from "../../../scripts/lint-shipping.js";
-import { WORKFLOW_ROUTES } from "../../../src/core/workflow/routes.js";
+import { WORK_TYPES } from "../../../src/core/workflow/types.js";
 import { removeTempTree } from "../../helpers/tempTree.js";
 
 const packageRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
@@ -41,7 +41,7 @@ async function filesUnder(relative: string): Promise<string[]> {
     .map((entry) => path.relative(packageRoot, path.join(entry.parentPath, entry.name)));
 }
 
-// The workflow's shipped assets: the two entry skills, the plans and the schemas.
+// The workflow's shipped assets: the two entry skills, the plans and the schema.
 async function workflowAssets(): Promise<string[]> {
   return [
     ...(await filesUnder(path.join(assistant, "skill", "qfai-run"))),
@@ -54,7 +54,7 @@ async function workflowAssets(): Promise<string[]> {
 // QFAI:EX-0001-0194-14
 // QFAI:EX-0001-0194-15
 // QFAI:EX-0001-0194-16
-it("Run the asset line budget over qfai-run, qfai-maintain, the plans and the schemas", async () => {
+it("Run the asset line budget over qfai-run, qfai-maintain, the plans and the schema", async () => {
   const files = await workflowAssets();
   const over: string[] = [];
   for (const file of files) {
@@ -74,7 +74,7 @@ it("Run the asset line budget over qfai-run, qfai-maintain, the plans and the sc
     schemas: files.filter((file) => file.endsWith(".schema.json")).length,
     plans: files.filter((file) => file.endsWith(".yml")).length,
     over,
-  }).toEqual({ budget: [500, 800, 400], schemas: 2, plans: WORKFLOW_ROUTES.length, over: [] });
+  }).toEqual({ budget: [500, 800, 400], schemas: 1, plans: WORK_TYPES.length, over: [] });
 });
 
 // A bash that runs the guard. A process started from PowerShell has no `bash` on its PATH, so a
@@ -97,7 +97,7 @@ function findBash(): string | undefined {
 
 const bash = findBash();
 
-// The post-build guard over a package that publishes only the plans and the schemas.
+// The post-build guard over a package that publishes only the plans and the schema.
 async function postBuildGuard(shell: string): Promise<{ status: number | null; output: string }> {
   const root = await mkdtemp(path.join(os.tmpdir(), "qfai-workflow-leakage-"));
   roots.push(root);
@@ -116,7 +116,7 @@ async function postBuildGuard(shell: string): Promise<{ status: number | null; o
   return { status: run.status, output: `${run.stdout}${run.stderr}` };
 }
 
-it("Read the two shipped schemas and the plans", async () => {
+it("Read the shipped schema and the plans", async () => {
   const schemas = (await filesUnder(SCHEMAS)).sort();
   const ids: string[] = [];
   const versioned: string[] = [];
@@ -134,10 +134,7 @@ it("Read the two shipped schemas and the plans", async () => {
   );
 
   expect({ ids, versioned, planLeaks }).toEqual({
-    ids: [
-      "extraction.schema.json urn:qfai:workflow:extraction",
-      "plan.schema.json urn:qfai:workflow:plan",
-    ],
+    ids: ["plan.schema.json urn:qfai:workflow:plan"],
     versioned: [],
     planLeaks: [],
   });
@@ -152,7 +149,7 @@ const POST_BUILD_GUARD_TIMEOUT = 300_000;
 
 // Skipped, not passed, where no bash can be found.
 it.skipIf(bash === undefined)(
-  "Run the post-build guard over a package that publishes the plans and the schemas",
+  "Run the post-build guard over a package that publishes the plans and the schema",
   { timeout: POST_BUILD_GUARD_TIMEOUT },
   async () => {
     if (bash === undefined) return;

@@ -3,7 +3,7 @@ import path from "node:path";
 
 import {
   CODEX_HOOKS_RELATIVE_PATH,
-  mergeDocumentationClarityHooks,
+  mergeHookGroups,
   serializeClaudeSettings,
 } from "../claudeCodeHooks.js";
 import { hasErrnoCode, isEnoent } from "../fs/errno.js";
@@ -160,7 +160,7 @@ export async function planReminderHooks(
     return { kind: "create", target, relativePath, text: template.text };
   }
 
-  const merged = mergeDocumentationClarityHooks(existing.text, template.text);
+  const merged = mergeHookGroups(existing.text, template.text);
   if (merged.outcome === "unreadable") return copyByHand(relativePath, merged.reason);
   if (merged.outcome === "already-present") return { kind: "current", edited: merged.edited };
   return {

@@ -95,8 +95,20 @@ This changelog follows Keep a Changelog and Semantic Versioning.
   already has the section gains no sentence, and init removes no hook group:
   in an existing project, add the sentence and delete the
   `QFAI free-text entry reminder` group from `.claude/settings.json` and
-  `.codex/hooks.json` by hand. `qfai workflow plan` still accepts a question
-  and `--order`.
+  `.codex/hooks.json` by hand.
+- **Breaking: `qfai workflow plan` plans a work type, and the route catalog is
+  gone.** The command takes `--type fix|change|upkeep|decide|release` and
+  prints that type's stages, steps and completion criteria. A step with a
+  condition runs only where the session judges the condition to hold. The
+  `qfai-run` skill picks the work type itself, puts each critical decision to
+  the user wherever it arises, and asks for approval before a release. Removed:
+  the flags `--in`, `--route` and `--order`; the extraction and
+  `extraction.schema.json`; the route catalog and its 43 plans; candidates,
+  scopes, branch points and decision points; the steps `triage-answer` and
+  `triage-investigate`; and the `qfai-run` references `extraction.md`,
+  `plan.md` and `stage-points.md`. On upgrade, run `qfai init --force` to
+  install the new skill and steps, and change a script that called the old
+  flags to call `--type`.
 
 ## [2.6.0] - 2026-11-30
 

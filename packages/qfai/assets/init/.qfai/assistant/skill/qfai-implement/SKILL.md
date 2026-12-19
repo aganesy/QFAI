@@ -69,10 +69,11 @@ Every step follows `.qfai/assistant/rule/shared-skill-operating-baseline.md`,
 | `implement-credentials` | `.qfai/assistant/step/implement-credentials/STEP.md` | Only when an acceptance test in scope needs an authenticated actor  |
 | `implement-tdd`         | `.qfai/assistant/step/implement-tdd/STEP.md`         | Every owed example, Red, Green, Refactor                            |
 
-In the `apply-settled` route, `implement-settled-edit`
-(`.qfai/assistant/step/implement-settled-edit/STEP.md`) runs first, before
-`implement-scaffold` and `implement-tdd`. It makes a delegated release's
-hand-made edit and passes on any other work order.
+Where a delegated release reported a hand-made edit to make, the plan runs
+`implement-settled-edit`
+(`.qfai/assistant/step/implement-settled-edit/STEP.md`) before
+`implement-scaffold` and `implement-tdd`. It makes that edit and passes on
+any other request.
 
 Acceptance tests come in two phases. `implement-scaffold` writes them with
 empty bodies before the examples are implemented; `implement-acceptance`
@@ -80,8 +81,8 @@ writes their bodies once the system's shape has settled. Unit and component
 tests stay test first, in `implement-tdd`.
 
 The completion gate above therefore leaves the acceptance bodies empty, by
-design. They are written by the `write-acceptance-tests` route, or by
-`implement-acceptance` run alone, and the report says which BF and AC tests
+design. They are written by `implement-acceptance`, in `upkeep` work or
+run alone, and the report says which BF and AC tests
 still have an empty body.
 
 For that report or a handoff of unfinished BF/AC bodies, read
@@ -118,7 +119,7 @@ Each step names the common steps it runs in `requires`; read those when the
 step reaches them.
 
 Inside an `npx qfai workflow` run, the plan's stage lists the steps to run, and
-its work order names the flow; this file adds nothing.
+the work order names the flow; this file adds nothing.
 
 ### Reviewer Gate
 
@@ -134,7 +135,7 @@ and reporting requirement, and states any assumption it built on
 (`.qfai/assistant/rule/test-layers.md#test-suite-sizing`,
 `.agents/rules/minimal-implementation.md` § 4).
 
-## Route-only procedure authoring
+## Procedure authoring
 
 When the plan names `implement-procedure`, follow
 `.qfai/assistant/step/implement-procedure/STEP.md`.
@@ -147,7 +148,7 @@ every finding of its one review is fixed or answered. Invoked by name, it runs
 `npx qfai validate --profile tdd --fail-on error --flow BF-NNNN` once, at
 completion; when that fresh validate result has no test-obligation EX finding
 for this BF, the invocation reports "nothing to do", and reads or writes no
-ledger status. Inside a route it runs no validate: the verify stage does.
+ledger status. Inside a workflow run it runs no validate: the verify stage does.
 When the next step needs the user's answer, ask a question listing the next
 actions, `/qfai-verify` recommended, per `.agents/rules/user-questions.md` § 6.
 Completion-only reports ask nothing. Under a no-question mode, list remaining

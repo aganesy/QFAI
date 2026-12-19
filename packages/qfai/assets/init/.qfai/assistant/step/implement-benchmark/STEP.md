@@ -7,7 +7,7 @@ requires: [common-gate-run]
 
 # implement-benchmark
 
-A route that makes something faster runs this step twice: first to take the
+A run that makes something faster runs this step twice: first to take the
 baseline, and again after the change to compare against it. Which run this
 is follows from whether the run already carries a baseline record.
 

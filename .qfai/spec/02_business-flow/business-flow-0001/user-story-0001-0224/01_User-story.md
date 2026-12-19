@@ -1,4 +1,4 @@
-# US-0001-0224: Follow a route in the session
+# US-0001-0224: Follow a plan in the session
 
 ## User Story
 

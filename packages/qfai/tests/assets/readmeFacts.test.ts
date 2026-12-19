@@ -438,10 +438,10 @@ describe("README facts", () => {
     }
   });
 
-  it("documents every form of qfai workflow plan the help prints", async () => {
-    // The flags come from the help text, so a new form fails here until both READMEs list it.
+  it("documents every flag of qfai workflow plan the help prints", async () => {
+    // The flags come from the help text, so a new flag fails here until both READMEs list it.
     const flags = new Set(WORKFLOW_HELP.match(/--[a-z]+/g) ?? []);
-    expect([...flags].sort()).toEqual(["--in", "--order", "--route"]);
+    expect([...flags].sort()).toEqual(["--type"]);
     for (const readmePath of READMES) {
       const readme = await readFile(readmePath, "utf-8");
       const start = readme.indexOf("- `npx qfai workflow plan`");
@@ -450,7 +450,6 @@ describe("README facts", () => {
       for (const flag of flags) {
         expect(entry, `${readmePath} must document ${flag}`).toContain(`\`${flag}`);
       }
-      expect(entry, readmePath).toContain("`--route <route> --in <path>`");
     }
   });
 

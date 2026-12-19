@@ -6,10 +6,10 @@
 Feature: Settle the domain terms before the interview and the specification
   # AC-0001-0318-01
   Scenario: The step runs between research and interview, and first in every specification stage
-    Given the shipped route plans
-    When `npx qfai workflow plan` returns a plan with a discussion stage or an `sdd` stage
+    Given the shipped plans
+    When `npx qfai workflow plan` returns a plan with a discussion stage or a specification stage
     Then the discussion stage runs `common-domain-language` after `discussion-research` and before `discussion-interview`
-    And every `sdd` stage runs `common-domain-language` before `sdd-triage`
+    And every specification stage runs `common-domain-language` before `sdd-triage`
     And the step is marked pass-through in every plan
 
   # AC-0001-0318-02

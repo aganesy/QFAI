@@ -5,10 +5,10 @@
 ```gherkin
 Feature: Write the bodies of empty acceptance tests in a quality phase
   # AC-0001-0226-01
-  Scenario: The quality-phase route writes the bodies and ends with the gates
+  Scenario: The quality-phase work writes the bodies and ends with the gates
     Given a request to write the acceptance tests of a business flow
     When it is planned
-    Then its route is `write-acceptance-tests`
+    Then its work type is `upkeep` and `implement-acceptance` runs
     And it ends with the verify gates after one code review
 
   # AC-0001-0226-02

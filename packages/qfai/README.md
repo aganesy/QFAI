@@ -117,7 +117,7 @@ Then open your AI coding agent in the repository and describe the change in your
 
 If you only have an idea, say so: the run starts with a discussion that structures scope and open questions.
 
-The agent announces the goal, the stages it will run and the files it may change, then runs them.
+The agent announces the goal, the stages it will run and the kinds of file it may change, then runs them.
 It asks you only what it cannot decide for you, such as whether to create a new story.
 Answer its questions, or say `stop` to end the run.
 The stages fill the seeded story tree and follow the project's Standard commands in
@@ -137,10 +137,18 @@ See [Invoking a stage directly](#invoking-a-stage-directly-expert-path).
 ## Operating model (free-text entry)
 
 You state the change once, in your own words.
-The `qfai-run` skill reads it into facts: what it asks for, its risks, and how sure that reading is.
-`npx qfai workflow plan` then picks one of the fixed routes from those facts by ordered decision rules
-and returns the route's plan, writing nothing. The session runs each step of the plan in order.
+The `qfai-run` skill reads it and picks one of five work types.
+`npx qfai workflow plan --type <type>` returns that type's stages, steps and completion criteria,
+writing nothing, and the session runs the stages in order.
 It asks you to make decisions only you can make and to approve each release. You type no stage name.
+
+| Type      | The request                                                                               |
+| --------- | ----------------------------------------------------------------------------------------- |
+| `fix`     | Behaviour differs from what the project states or should do                               |
+| `change`  | Adds, changes, renames or removes behaviour, or makes the surfaces that state it agree    |
+| `upkeep`  | Tests, tooling, dependencies, structure or wording, with no change to specified behaviour |
+| `decide`  | A design, a scope or a proposal to settle and record                                      |
+| `release` | A release, a backport or its notes                                                        |
 
 `npx qfai init` writes one sentence into the rules section of `AGENTS.md`: a request that changes
 tracked files and names no skill goes to `qfai-run` before any edit. A question, an investigation
@@ -165,21 +173,23 @@ A hook checks that this checkout has its own `node_modules/.bin/qfai`, or `.pnp.
 parent directory. Where it is missing the hook says to run the project's install command, or
 `npm i -D qfai` when `package.json` does not list `qfai`.
 
-- Every run on a route runs the same steps. A step with nothing to do records why and passes.
-- Two modifiers, `gate:user` and `gate:release`, can add a stop for your approval. They never change the steps, and a run never loses one.
-- A duplicate, a request missing information or an operation only a person can run takes a route
-  that changes no file, run by `qfai-triage`.
-- When a diagnosis shows the work is on the wrong route, it moves at a point its route
-  declares. A third move asks you first.
+- A step with a condition runs only where the condition holds. The session judges it, and its
+  report names the conditional steps it ran. Every other step runs, and some may show that they
+  have nothing to write.
+- A stage none of whose steps ran is skipped, with its review.
+- When a step's result shows the request is another type of work, the session takes that type's
+  plan and says so in its report. When it shows there is nothing to change, the run ends with
+  the report.
+- A duplicate, a request missing information or an operation only a person can run changes no
+  tracked file. `qfai-triage`, invoked by name, handles it.
 
-The package ships one plan file per route under `assets/defaults/workflows/`,
-named after the route.
+The package ships one plan file per work type under `assets/defaults/workflows/`.
 
 - Say `stop` to end the work.
-- You are asked only which route a request that reads two ways should take, each decision that
-  contradicts a specification, a contract or a recorded decision, cannot be taken back or rests
-  on product intent nothing written states, each release, and a fact only you hold. Every other
-  decision is taken and listed in the final report.
+- You are asked only each decision that contradicts a specification, a contract or a recorded
+  decision, cannot be taken back or rests on product intent nothing written states, each release,
+  and whether to continue when open work on the same problem exists. The agent takes every other
+  decision and writes it in the run's deliberation record.
 
 `workflow.mode` in `qfai.config.yaml` sets how far the entry goes:
 
@@ -205,11 +215,11 @@ The agent reads QFAI assets under `.qfai/assistant/` and writes story-tree docum
 
 QFAI includes a small set of custom skills (stored under `.qfai/assistant/skill/`) designed to keep the workflow opinionated and repeatable.
 
-- **qfai-run**: The free-text entry. Takes a change stated in your own words through the steps of
-  the plan the CLI returns, and reports what changed and each gate's verdict.
-- **qfai-triage**: Answer a question, close a duplicate, ask for missing information, split a
-  request, group automated reports, take in a security report or hand over an operation only a
-  person can run. It changes no tracked file, and records any work needed as a follow-up request.
+- **qfai-run**: The free-text entry. Takes a change stated in your own words through the stages of
+  its work type's plan, and reports what changed and each gate's verdict.
+- **qfai-triage**: Close a duplicate, ask for missing information, split a request, group automated
+  reports, take in a security report or hand over an operation only a person can run. It changes
+  no tracked file, and records any work needed as a follow-up request.
 - **qfai-maintain**: Fix a typo or other non-normative text inside a run, and show that no
   behaviour changed.
 - **qfai-configure**: Analyze the repository (language, frameworks, test layout, directory structure)
@@ -271,13 +281,13 @@ O->>R: Run npx qfai init
 R-->>O: Story tree and assistant kit installed
 
 O->>AG: Describe the change in your own words
-AG->>W: plan, with the facts read from the request
-W-->>AG: The route the rules chose, and its plan
-AG-->>O: The goal, the stages in order and the files it may change
+AG->>W: plan --type, with the work type it picked
+W-->>AG: That type's stages, steps and completion criteria
+AG-->>O: The goal, the stages in order and the kinds of file it may change
 
 loop Each stage of the plan
 AG->>R: Run each step: story tree, tests, implementation or verification
-opt A decision point reaches a critical decision
+opt A critical decision arises
 AG-->>O: Ask the decision
 O->>AG: Answer
 end
@@ -459,19 +469,13 @@ flowchart LR
     shadow in a current prototype page that `DESIGN.md` does not state, and about a page whose
     `@theme` block is not the generated one (`QFAI-DCAT-004` to `QFAI-DCAT-008`).
 - `npx qfai workflow plan`
-  - The route planning behind the free-text entry. It prints one JSON document: the route's stages
-    and step files with its decision, release and branch points, the candidate routes of an unsure
-    extraction, or a refusal. It starts nothing and writes no file. Give it one of these forms:
-
-    | Form                          | Plans                                                                                                                                                                                                         |
-    | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-    | `--in <path>`, or `--in -`    | The route a request's extraction gives, read from the file or from standard input.                                                                                                                            |
-    | `--route <route>`             | The named route on its own.                                                                                                                                                                                   |
-    | `--route <route> --in <path>` | The route chosen from an unsure extraction's candidates, with that extraction: the plan gains the stages its artifacts need, and a route that cannot serve them is refused. Use it when you pick a candidate. |
-    | `--order`                     | An operation on finished work, with no extraction.                                                                                                                                                            |
-
-    Any other combination is refused. Exit codes: 0 (a plan or candidates), 2 (input refused),
-    1 (the `--in` file cannot be read, or a shipped plan does not load).
+  - The planning behind the free-text entry. `--type <type>` names one work type: `fix`, `change`,
+    `upkeep`, `decide` or `release`. It prints one JSON document: that type's stages, each with its
+    steps, its completion criterion and the review that follows it, the path pattern of a step file,
+    and the stage the release approval comes before. A refusal is one JSON document with its reasons.
+    The command starts nothing and writes no file. Exit codes: 0 (a plan), 2 (the command line is
+    refused or the type is unknown), 1 (a shipped plan does not load, a step it names is not
+    installed, or the checkout's install is out of date).
 - `npx qfai sdd preflight`
   - Runs the Stage 0 gate of `/qfai-sdd`: selects the source, resolves the blockers, and writes the summary
     run-scoped at `<paths.outDir>/preflight/run-<timestamp>/preflight_summary.md`
@@ -1193,8 +1197,7 @@ to refresh them (and any other wrapper asset that has drifted).
 
 ### Supported hosts
 
-A host is declared supported for quality-gated automation once its adapter test passes and its routing eval is recorded for this release.
-No host is declared supported in this release.
+A host is declared supported for quality-gated automation once its adapter test passes.
 
 ### Cross-AI rules and the hooks
 
@@ -1217,9 +1220,9 @@ readable JSON is left untouched and reported.
 
 The install check runs `node` directly, with no shell and no network, and prints its
 message from `.agents/rules/reminders.json`. A missing or unreadable message
-file prints nothing. `qfai init` refreshes that file wherever the project has
-not edited it, so a new release's wording reaches an existing project without
-changing `.claude/settings.json`. Remove the entries from that file and from
+file prints nothing. `qfai init` writes that file when it is missing and leaves
+an existing one as it is; `qfai init --force` overwrites it with the shipped
+text. Remove the entries from `.claude/settings.json` and from
 `.codex/hooks.json` to turn a hook off.
 
 Codex runs the hooks in `.codex/hooks.json` once you trust the

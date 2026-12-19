@@ -19,7 +19,7 @@ import {
 const OPERATING = "rule/shared-skill-operating-baseline.md";
 const DELEGATION = "rule/shared-skill-delegation-baseline.md";
 const RUN = "skill/qfai-run/SKILL.md";
-const EXTRACTION = "skill/qfai-run/references/extraction.md";
+
 const SCREENS = "skill/qfai-run/references/operator-screens.md";
 const TARGETS = "## Independent targets under one goal";
 const CLOUD_PREPARATION = "skill/qfai-run/references/codex-cloud-install.md";
@@ -144,18 +144,16 @@ describe("supported native preparation and host evidence", () => {
 describe("governance inside a run", () => {
   // QFAI:AC-0001-0004-04
   // QFAI:EX-0001-0004-07
-  it("keeps the workflow routes apart from the Change Type", async () => {
+  it("keeps the work types apart from the Change Type", async () => {
     const workflow = flat(await readShipped("rule/workflow.md"));
-    expect(workflow).toMatch(/the workflow routes are orthogonal to the Change Type/i);
-    expect(workflow).toMatch(
-      /such as `fix-defect`, `add-feature` or `edit-text`, says which stages run/,
-    );
+    expect(workflow).toMatch(/the work types are orthogonal to the Change Type/i);
+    expect(workflow).toMatch(/such as `fix`, `change` or `upkeep`, says which stages run/);
     expect(workflow).toMatch(/neither selects the other, and a change declares both/i);
     expect(workflow).toMatch(
-      /a `fix-defect` change may declare `Behavior`, and an `add-feature` change `Structural`/,
+      /a `fix` change may declare `Behavior`, and a `change` change `Structural`/,
     );
-    expect(workflow).toMatch(/no route maps to a Change Type/i);
-    expect(workflow).toMatch(/no route declares a Change Type/i);
+    expect(workflow).toMatch(/no work type maps to a Change Type/i);
+    expect(workflow).toMatch(/no work type declares a Change Type/i);
     expect(workflow).not.toMatch(/Do not proceed without a declared Change Type/i);
   });
 
@@ -194,25 +192,12 @@ describe("governance inside a run", () => {
 describe("independent targets under one goal", () => {
   // QFAI:AC-0001-0224-07
   // QFAI:EX-0001-0224-09
-  it("extracts and plans each settled target separately, including newly eligible targets", async () => {
-    const kinds = await passage(RUN, "## Request kinds");
-    expect(kinds).toMatch(
-      /(?:goal.*independent targets|independent targets.*goal).*references\/operator-screens\.md/i,
-    );
-    expect(kinds).toMatch(/before planning.*switching.*wait/i);
-    const extraction = await passage(EXTRACTION, "## Procedure");
-    expect(extraction).toMatch(
-      /settled independent scopes.*extract each target separately.*planner/i,
-    );
-    expect(extraction).toMatch(
-      /standing instruction to work through a queue.*is such a goal.*each queue item whose scope is settled is a target with its own extraction and plan.*merge item extracts as `\{ intent: order, artifacts: \[\] \}`.*waits on another.*stacked pull request.*waits as an unfinished prerequisite/i,
-    );
-    expect(extraction).toMatch(/newly eligible target.*goal's selection criteria.*own extraction/i);
+  it("plans each settled target separately, including newly eligible targets", async () => {
     const targets = await passage(SCREENS, TARGETS);
-    expect(targets).toMatch(/plan each target separately.*scope is settled and independent/i);
     expect(targets).toMatch(
-      /keep each plan's scope, stage order, steps, review and release points/i,
+      /plan each target separately only when what it covers is settled and independent/i,
     );
+    expect(targets).toMatch(/keep each plan's stage order, steps, reviews and release approval/i);
     expect(targets).toMatch(/newly eligible targets.*goal's criteria.*own plans/i);
     expect(targets).toMatch(/out-of-scope finding.*follow-up.*never as an extra step/i);
     expect(targets).toMatch(
@@ -223,16 +208,9 @@ describe("independent targets under one goal", () => {
 
   // QFAI:AC-0001-0224-07
   // QFAI:EX-0001-0224-10
-  it("keeps unmet prerequisites and unsettled mixed findings on their existing paths", async () => {
-    const extraction = await passage(EXTRACTION, "## Procedure");
-    expect(extraction).toMatch(/do not infer independence.*prerequisite is unfinished/i);
-    expect(extraction).toMatch(/unsettled mixed findings.*bundle\/decomposition handling/i);
-    expect(extraction).toMatch(/goal is not a new intent/i);
+  it("keeps a target with an unmet prerequisite waiting", async () => {
     const targets = await passage(SCREENS, TARGETS);
     expect(targets).toMatch(/target with an unfinished prerequisite waits/i);
-    expect(targets).toMatch(
-      /mixed findings with unsettled scopes.*existing bundle\/decomposition handling/i,
-    );
   });
 
   // QFAI:AC-0001-0224-08
@@ -285,7 +263,7 @@ describe("independent targets under one goal", () => {
     const targets = await passage(SCREENS, TARGETS);
     expect(targets).toMatch(/existing stage reports and handoff messages.*each target's/i);
     expect(targets).toMatch(
-      /plan and scope, stage and step, branch and exact head, evidence, open approval or blocker, and resume condition/i,
+      /plan, stage and step, branch and exact head, evidence, open approval or blocker, and resume condition/i,
     );
     expect(targets).toMatch(/report waiting targets as waiting/i);
     expect(targets).toMatch(/before writing or using a result, confirm its target and head/i);
@@ -534,10 +512,8 @@ const LEGACY_RECORD_GUIDES = [
   "step/implement-tooling/STEP.md",
   "step/maintain-edit/STEP.md",
   "step/prototyping-grill/STEP.md",
-  "step/triage-answer/STEP.md",
   "step/triage-close/STEP.md",
   "step/triage-cluster/STEP.md",
-  "step/triage-investigate/STEP.md",
   "step/triage-owned-cleanup/STEP.md",
   "step/triage-security-intake/STEP.md",
   "step/verify-external/STEP.md",
@@ -708,7 +684,7 @@ describe("reached-step observations in the existing report", () => {
     expect(omission).toMatch(/positive target-bound evidence.*required action was not performed/i);
     expect(omission).toMatch(/observed omission.*evidence.*incomplete/i);
     expect(omission).toMatch(/existing authorized owner procedure/i);
-    expect(omission).toMatch(/do not add.*step.*route.*review.*gate/i);
+    expect(omission).toMatch(/do not add.*step.*plan.*review.*gate/i);
   });
 
   // QFAI:EX-0001-0224-37
@@ -766,7 +742,7 @@ describe("reached-step observations in the existing report", () => {
       /already-planned independent reviewer.*reached work.*actual observations/i,
     );
     expect(review).toMatch(/unresolved proof.*without.*extra review or gate/i);
-    expect(review).toMatch(/preserve.*reviewer independence.*count.*route.*plan order/i);
+    expect(review).toMatch(/preserve.*reviewer independence.*count.*plan order/i);
     expect(review).toMatch(
       /no engine.*command.*plan key.*runtime schema.*ledger.*automatic obedience detector/i,
     );

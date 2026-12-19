@@ -7,5 +7,5 @@ As an adopter maintainer, I want a human-readable report to distinguish acceptan
 ## Non-goals
 
 - Removing the existing exemption for legitimate empty test bodies or changing acceptance-writing completion rules.
-- Adding a runtime counter, JSON field, result status, gate, route or scope.
+- Adding a runtime counter, JSON field, result status, gate, plan or step.
 - Requiring the report for a lint-only scope without acceptance scaffolds or unfinished BF/AC bodies.

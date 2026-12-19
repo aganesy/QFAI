@@ -1,15 +1,13 @@
 ---
 name: qfai-triage
 title: QFAI Triage (Requests that end without a tracked change)
-description: "Use when invoked by name or handed a QFAI work order for a question, duplicate, missing information, split, automated or security report, operation only a person can run or the user named on finished work, or authorized current-task temp dir cleanup. Ordinary triage writes only its deliberation record, open questions and approval row. Authorized operations follow the Reviewer Gate."
+description: "Use when invoked by name or handed a QFAI work order for a duplicate, missing information, split, automated or security report, operation only a person can run or the user named on finished work, or authorized current-task temp dir cleanup. Ordinary triage writes only its deliberation record, open questions and approval row. Authorized operations follow the Reviewer Gate."
 argument-hint: "<the request, as it was reported>"
 allowed-tools: [Read, Glob, Grep, Write, Bash, TodoWrite, Task, Agent]
 steps:
   - triage-security-intake
   - triage-dedupe
   - triage-request-info
-  - triage-investigate
-  - triage-answer
   - triage-decompose
   - triage-cluster
   - triage-handoff
@@ -26,7 +24,7 @@ Run the entry check of
 `.qfai/assistant/rule/shared-skill-operating-baseline.md#workflow-run-entry-check`
 first.
 
-This skill answers, closes, splits or hands over a request, or carries out an
+This skill closes, splits or hands over a request, or carries out an
 operation the user named, and changes no file git tracks except the ones the
 Reviewer Gate below allows. Work the request needs is recorded as a follow-up request,
 never done here except the exact current-task temporary cleanup that
@@ -66,8 +64,6 @@ run it, then move to the next.
 | `triage-security-intake` | Takes a vulnerability report in privately                                  | The request reports no exploitable weakness                                      |
 | `triage-dedupe`          | Finds the same or a successor item, and links it                           | The request neither may repeat an existing item nor rests on a premise that aged |
 | `triage-request-info`    | Asks for the facts the request is missing                                  | The request states every fact its handling needs                                 |
-| `triage-investigate`     | Reads internals, history and outside facts to find the answer              | The documents and code as they stand answer the question                         |
-| `triage-answer`          | Answers, citing what shows the answer                                      | The request asks no question                                                     |
 | `triage-decompose`       | Splits the request into child requests with their dependencies             | The request is one piece of work                                                 |
 | `triage-cluster`         | Groups automated reports by signature                                      | The request is not a set of automated reports                                    |
 | `triage-handoff`         | Gives a person the steps of an operation only they can run                 | The request needs no operation that only a person can run                        |
@@ -81,7 +77,7 @@ privately before any other step can write about it in a public place.
 Invoked by name, the skill ends at this stage. It starts no other stage and
 routes no follow-up: a request to carry a follow-up out goes to `qfai-run`.
 
-Inside an `npx qfai workflow` run, the work order lists the steps to run and
+Inside an `npx qfai workflow` run, the plan lists the steps to run and
 this file adds nothing to it.
 
 ## Review
@@ -100,7 +96,7 @@ except these:
 - the approval row, if any, that `qfai-run` records in `decisions.md` before
   `triage-handoff` runs;
 - changes `triage-operate` brings in through an authorized base merge;
-- in `run-operation`, the separate commit `triage-operate` makes when a
+- outside a release, the separate commit `triage-operate` makes when a
   union merge restores an open-question row that one side deleted. Delete
   that row again and commit only that deletion before pushing. Keep all
   other register rows and IDs as merged.
@@ -118,7 +114,7 @@ Follow `.qfai/assistant/rule/shared-skill-operating-baseline.md#completion-contr
 **Smallest applicable smoke check** (this skill's override):
 `git status --porcelain --untracked-files=no` lists no file the stage did not
 find changed when it started. Apart from an authorized base merge, the stage
-commits only the records the Reviewer Gate allows and, in `run-operation`,
+commits only the records the Reviewer Gate allows and, outside a release,
 the separate deletion of a restored question row.
 After a private security intake, the stage made no commit, and its report
 stays private, as `triage-security-intake` says.
@@ -135,11 +131,11 @@ list any remaining actions instead.
 ## Default Autopilot Policy
 
 - hard-required:
-  - triage request (the request to answer, close, split or hand over; an empty request is asked for, never guessed)
+  - triage request (the request to close, split or hand over; an empty request is asked for, never guessed)
 
 project_memory:
 
-- Triage follows the Reviewer Gate's tracked-write limits. `triage-operate` may bring in changes through an authorized base merge. Only in `run-operation` may it commit the separate deletion of a restored question row.
+- Triage follows the Reviewer Gate's tracked-write limits. `triage-operate` may bring in changes through an authorized base merge. Only outside a release may it commit the separate deletion of a restored question row.
 - Only `triage-owned-cleanup` and `triage-operate` execute an operation.
 - Other work it finds is a follow-up request.
 - A follow-up is recorded, never routed inside the run that found it.

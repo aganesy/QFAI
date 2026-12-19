@@ -2,4 +2,4 @@
 
 ## User Story
 
-As a project lead, I want a change route that writes specifications to review the specification change once before implementation, every change route to review the whole diff once at the end, and the gates to run once, before a local commit, so that a specification error is caught before it is built, with the fewest reviews and gate runs.
+As a project lead, I want a change that goes through the specification to have its specification change reviewed once before implementation, every plan that changes files to have its whole diff reviewed once at the end, and the gates to run once, before a local commit, so that a specification error is caught before it is built, with the fewest reviews and gate runs.

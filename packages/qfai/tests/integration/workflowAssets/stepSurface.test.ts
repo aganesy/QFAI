@@ -7,8 +7,8 @@
  */
 import { describe, expect, it } from "vitest";
 import {
-  PLAN_ROUTES,
   PLAN_STEP_OWNERS,
+  PLAN_TYPES,
   flat,
   frontMatterOf,
   planStageSteps,
@@ -32,31 +32,26 @@ const VERIFY_STEPS = [
   "verify-release-notes",
 ];
 
-/** The verify block every change route runs. */
+/** The verify block every plan with a verify stage runs. */
 const VERIFY_BLOCK = ["verify-qfai-gate", "verify-repo-gate", "verify-commit"];
 
-/** Every step each plan kind runs, across the built-in plans, in first-seen order. */
-async function kindSteps(kinds: string[]): Promise<{ names: string[]; passThrough: string[] }> {
+/** Every step the built-in plans name, in first-seen order. */
+async function planSteps(): Promise<string[]> {
   const names: string[] = [];
-  const passThrough: string[] = [];
-  for (const route of PLAN_ROUTES) {
-    for (const stage of await planStageSteps(route)) {
-      if (!kinds.includes(stage.kind)) continue;
+  for (const type of PLAN_TYPES) {
+    for (const stage of await planStageSteps(type)) {
       for (const step of stage.steps) {
         if (!names.includes(step.name)) names.push(step.name);
-        if (step.passThrough && !passThrough.includes(step.name)) passThrough.push(step.name);
       }
     }
   }
-  return { names, passThrough };
+  return names;
 }
 
-/** The steps of one plan's stages of one kind, as names. */
-async function stageNames(route: string, kind: string): Promise<string[][]> {
-  const stages = await planStageSteps(route);
-  return stages
-    .filter((stage) => stage.kind === kind)
-    .map((stage) => stage.steps.map((step) => step.name));
+/** The steps of one stage of one type's plan, as names. */
+async function stageNames(type: string, id: string): Promise<string[]> {
+  const stage = (await planStageSteps(type)).find((each) => each.id === id);
+  return (stage?.steps ?? []).map((step) => step.name);
 }
 
 describe("the skills a workflow run's steps belong to", () => {
@@ -181,62 +176,51 @@ describe("the skills a workflow run's steps belong to", () => {
         "implement-settled-edit",
       ].sort(),
     );
-    const implement = await kindSteps([
-      "diagnose",
-      "implement",
-      "documentation",
-      "test_fix",
-      "regression_fix",
-    ]);
-    expect(implement.names.filter((step) => !owned.includes(step))).toEqual([]);
-    expect((await stageNames("repair-test", "test_fix")).flat()).toContain("implement-test-fix");
-    const every = await kindSteps(Object.keys(await everyKind()));
-    expect(every.names).not.toContain("implement-seam");
+    const every = await planSteps();
+    const implement = every.filter((step) => step.startsWith("implement-"));
+    expect(implement.filter((step) => !owned.includes(step))).toEqual([]);
+    expect(await stageNames("upkeep", "edit")).toContain("implement-test-fix");
+    expect(every).not.toContain("implement-seam");
   });
 
   // QFAI:AC-0001-0207-04
   // QFAI:EX-0001-0207-04
-  it("runs only qfai-sdd's own steps in the story-authoring stages", async () => {
+  it("runs only qfai-sdd's own steps for story authoring", async () => {
     const owned = await skillSteps("qfai-sdd");
-    const authoring = await kindSteps(["sdd"]);
-    expect(authoring.names.filter((step) => !owned.includes(step))).toEqual([]);
-    expect(await stageNames("fix-defect", "sdd")).toEqual([]);
+    const authoring = (await planSteps()).filter((step) => step.startsWith("sdd-"));
+    expect(authoring.length).toBeGreaterThan(0);
+    expect(authoring.filter((step) => !owned.includes(step))).toEqual([]);
   });
 
   // QFAI:AC-0001-0208-07
   // QFAI:EX-0001-0208-08
-  it("lists qfai-verify's ten steps and runs the whole verify block in every change route", async () => {
+  it("lists qfai-verify's ten steps and runs the whole verify block in every verify stage", async () => {
     expect(await skillSteps("qfai-verify")).toEqual(VERIFY_STEPS);
-    let changeRoutes = 0;
-    for (const route of PLAN_ROUTES) {
-      const blocks = (await stageNames(route, "verify")).filter((steps) =>
-        steps.includes("verify-repo-gate"),
-      );
-      if (blocks.length === 0) continue;
-      changeRoutes += 1;
-      expect(blocks, route).toEqual([VERIFY_BLOCK]);
+    let verifying = 0;
+    for (const type of PLAN_TYPES) {
+      const block = await stageNames(type, "verify");
+      if (block.length === 0) continue;
+      verifying += 1;
+      expect(block, type).toEqual(VERIFY_BLOCK);
     }
-    expect(changeRoutes).toBeGreaterThan(0);
+    expect(verifying).toBeGreaterThan(0);
   });
 
   // QFAI:AC-0001-0199-03
   // QFAI:EX-0001-0199-03
-  it("runs only qfai-discussion's three steps in the decide plans, only the domain-language step pass-through", async () => {
+  it("runs qfai-discussion's three steps first in the decide plan", async () => {
     const owned = await skillSteps("qfai-discussion");
     expect(owned).toEqual([
       "discussion-research",
       "common-domain-language",
       "discussion-interview",
     ]);
-    expect(await stageNames("decide-design", "discussion")).toEqual([owned]);
-    const discussion = await kindSteps(["discussion"]);
-    expect(discussion.names).toEqual(owned);
-    expect(discussion.passThrough).toEqual(["common-domain-language"]);
+    expect((await stageNames("decide", "discussion")).slice(0, owned.length)).toEqual(owned);
   });
 
   // QFAI:AC-0001-0204-02
   // QFAI:EX-0001-0204-02
-  it("runs the four prototyping steps of the loop in the prototype-feature plan", async () => {
+  it("runs the four prototyping steps of the loop in the change plan", async () => {
     const owned = await skillSteps("qfai-prototyping");
     expect(owned).toEqual([
       "prototyping-grill",
@@ -244,7 +228,7 @@ describe("the skills a workflow run's steps belong to", () => {
       "prototyping-loop",
       "prototyping-handoff",
     ]);
-    expect(await stageNames("prototype-feature", "prototype")).toEqual([owned]);
+    expect(await stageNames("change", "prototype")).toEqual(owned);
   });
 });
 
@@ -311,12 +295,3 @@ describe("a parent skill invoked by name", () => {
     expect(review).toContain("`architecture-reviewer`");
   });
 });
-
-/** Every stage kind the built-in plans use. */
-async function everyKind(): Promise<Record<string, true>> {
-  const kinds: Record<string, true> = {};
-  for (const route of PLAN_ROUTES) {
-    for (const stage of await planStageSteps(route)) kinds[stage.kind] = true;
-  }
-  return kinds;
-}

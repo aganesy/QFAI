@@ -1,8 +1,8 @@
 /**
- * Integration: the `qfai-implement` steps the routes add, the diagnosis verdicts, and the surface
+ * Integration: the `qfai-implement` steps the plans add, the diagnosis verdicts, and the surface
  * alignment `implement-tdd` takes on.
  *
- * Reads the shipped `STEP.md` files, the skill that lists them and the routing defaults. What the
+ * Reads the shipped `STEP.md` files and the skill that lists them. What the
  * workflow core accepts from a result is not this module's.
  */
 import { describe, expect, it } from "vitest";
@@ -16,7 +16,7 @@ import {
   skillSteps,
 } from "../../helpers/shippedAssistant.js";
 
-/** Each step the routes add to `qfai-implement`, with the review profile it carries: none of its own. */
+/** Each step the plans add to `qfai-implement`, with the review profile it carries: none of its own. */
 const ROUTE_STEPS: Record<string, string> = {
   "implement-bisect": "default",
   "implement-revert": "default",
@@ -53,7 +53,7 @@ async function stepText(name: string): Promise<string> {
   return text;
 }
 
-describe("the steps the routes add to qfai-implement", () => {
+describe("the steps the plans add to qfai-implement", () => {
   // QFAI:AC-0001-0200-02
   // QFAI:EX-0001-0200-02
   it("lists each one, owned by qfai-implement", async () => {
@@ -69,12 +69,12 @@ describe("the steps the routes add to qfai-implement", () => {
 
   // QFAI:AC-0001-0200-02
   // QFAI:EX-0001-0200-02
-  it("lists implement-settled-edit as the step apply-settled runs first, not instead of scaffold and TDD", async () => {
+  it("lists implement-settled-edit as a step the plan runs before scaffold and TDD, not instead of them", async () => {
     expect(await skillSteps("qfai-implement")).toContain("implement-settled-edit");
     const skill = await readShipped("skill/qfai-implement/SKILL.md");
     expect(rowOf(skill, "| `implement-settled-edit`")).toBe("");
     expect(flat(skill)).toMatch(
-      /In the `apply-settled` route, `implement-settled-edit` \(`\.qfai\/assistant\/step\/implement-settled-edit\/STEP\.md`\) runs first, before `implement-scaffold` and `implement-tdd`\. It makes a delegated release's hand-made edit and passes on any other work order/,
+      /Where a delegated release reported a hand-made edit to make, the plan runs `implement-settled-edit` \(`\.qfai\/assistant\/step\/implement-settled-edit\/STEP\.md`\) before `implement-scaffold` and `implement-tdd`\. It makes that edit and passes on any other request/,
     );
     const front = frontMatterOf(await stepText("implement-settled-edit"));
     expect([front.name, front.owner]).toEqual(["implement-settled-edit", "qfai-implement"]);
@@ -100,7 +100,7 @@ describe("the steps the routes add to qfai-implement", () => {
   // QFAI:EX-0001-0224-14
   it("states each step's own obligation", async () => {
     const bisect = flat(await stepText("implement-bisect"));
-    expect(bisect).toMatch(/report `branch: \{ outcome: "revert" \}` when all three hold/i);
+    expect(bisect).toMatch(/report that the culprit is to be reverted when all three hold/i);
     expect(bisect).toMatch(/run `git bisect reset` on every exit path/i);
     expect(bisect).toMatch(/start the session with `git bisect start <bad> <good>`/i);
     expect(bisect).toMatch(/125 when the revision cannot be built or started/i);
@@ -109,21 +109,23 @@ describe("the steps the routes add to qfai-implement", () => {
     const refactor = flat(await stepText("implement-refactor"));
     expect(refactor).toMatch(/adds no example and runs no RED/i);
     expect(refactor).toMatch(/what a test asserts does not change/i);
-    expect(refactor).toMatch(/outcome: "behaviour-change", route: "change-compatibility"/);
+    expect(refactor).toMatch(/a behaviour change is `change` work/);
 
     const retire = flat(await stepText("implement-retire"));
     expect(retire).toMatch(/add no test asserting that the mechanism is gone/i);
 
     const sweep = flat(await stepText("implement-sweep"));
     expect(sweep).toMatch(/record it in the check's baseline with the reason/i);
-    expect(sweep).toMatch(/under `gate:user`, put the list of findings/i);
+    expect(sweep).toMatch(/where a choice is critical, .*put the list of findings/i);
 
     const quarantine = flat(await stepText("implement-quarantine"));
     expect(quarantine).toMatch(/a recorded number of consecutive passing runs/i);
     expect(quarantine).toMatch(
       /When all of at least five recorded runs fail, nothing is quarantined/i,
     );
-    expect(quarantine).toMatch(/report the outcome `failing-consistently` with an extraction/i);
+    expect(quarantine).toMatch(
+      /report the outcome `failing-consistently`: the test fails every run/i,
+    );
     expect(quarantine).toMatch(
       /flaky only when the runs at that one revision hold at least one failure matching the report and at least one pass/i,
     );
@@ -141,9 +143,11 @@ describe("the steps the routes add to qfai-implement", () => {
     expect(bump).toMatch(/names a spec contract to change, leave the contract unchanged/i);
     expect(bump).toMatch(/to the operator as a critical decision: return `awaiting_input`/i);
     expect(bump).toMatch(
-      /on approval, report `branch: \{ outcome: contract-finding \}` naming the contract's path, the finding, the fix, who approved it and when/i,
+      /on approval, report the contract finding, naming the contract's path, the finding, the fix, who approved it and when/i,
     );
-    expect(bump).toMatch(/`apply-settled`, whose `spec` stage edits the contract as approved/i);
+    expect(bump).toMatch(
+      /applying it is `change` work, whose `spec` stage edits the contract as approved/i,
+    );
     expect(bump).toMatch(
       /when every other part of the update is met and recorded and the only finding left is the contract one, which it reports as `contract-finding`/i,
     );
@@ -203,9 +207,9 @@ describe("the steps the routes add to qfai-implement", () => {
 
   // QFAI:AC-0001-0220-04
   // QFAI:EX-0001-0220-55
-  it("lets implement-retire retire a feature whose specification the route already rewrote, adding no test", async () => {
+  it("lets implement-retire retire a feature whose specification an earlier stage already rewrote, adding no test", async () => {
     const retiring = flat(sectionOf(await stepText("implement-retire"), "## Retiring a feature"));
-    expect(retiring).toMatch(/in the `retire-feature` route/i);
+    expect(retiring).toMatch(/where the user asked to remove a feature/i);
     expect(retiring).toMatch(
       /the specification stage before this step already removed or rewrote/i,
     );
@@ -228,10 +232,10 @@ describe("the steps the routes add to qfai-implement", () => {
 
   // QFAI:AC-0001-0220-04
   // QFAI:EX-0001-0220-61
-  it("lets implement-refactor rename a concept the route's specification stage already renamed, adding no test", async () => {
+  it("lets implement-refactor rename a concept the specification stage already renamed, adding no test", async () => {
     const step = await stepText("implement-refactor");
     const renaming = flat(sectionOf(step, "## Renaming a concept"));
-    expect(renaming).toMatch(/in the `rename-concept` route/i);
+    expect(renaming).toMatch(/the user asked to rename a concept across the project/i);
     expect(renaming).toMatch(
       /the specification stage before this step already renamed it in the glossary, business-flow documents, stories, examples and contract rules, keeping every ID/i,
     );
@@ -242,7 +246,7 @@ describe("the steps the routes add to qfai-implement", () => {
     expect(renaming).toMatch(/no test is added or deleted, and no example annotation changes/i);
     expect(renaming).toMatch(/a name the specification did not rename keeps its old name/i);
     expect(flat(sectionOf(step, "## Gate"))).toMatch(
-      /no assertion changed except to carry a renamed concept's new name in the `rename-concept` route/i,
+      /no assertion changed except to carry a renamed concept's new name\./i,
     );
   });
 
@@ -283,6 +287,7 @@ describe("implement-diagnose", () => {
   });
 
   // QFAI:AC-0001-0215-01
+  // QFAI:EX-0001-0215-02
   it("changes no tracked file in read-only mode", async () => {
     const text = await stepText("implement-diagnose");
     const readOnly = flat(sectionOf(text, "## Read-only mode"));
@@ -290,6 +295,28 @@ describe("implement-diagnose", () => {
     expect(readOnly).toMatch(/not the operation the request asks a person to run/i);
     expect(flat(sectionOf(text, "## What it writes"))).toMatch(
       /elsewhere, and in read-only mode, the step changes no file git tracks/i,
+    );
+    expect(flat(sectionOf(text, "## What it writes"))).toContain(
+      "Its reproduction record goes in the stage report, not in a file.",
+    );
+  });
+
+  // QFAI:AC-0001-0186-04
+  // QFAI:AC-0001-0187-01
+  // QFAI:EX-0001-0186-08
+  // QFAI:EX-0001-0187-01
+  // QFAI:EX-0001-0187-06
+  // QFAI:EX-0001-0215-03
+  it("reports the verdict and leaves the type of work it shows to the session, keeping no new test for another type", async () => {
+    const text = await stepText("implement-diagnose");
+    expect(flat(sectionOf(text, "## Procedure"))).toContain(
+      "The verdict is what the run acts on. Some verdicts show the request is another type of work, or that there is nothing to change; the step reports the verdict and the session picks the type.",
+    );
+    expect(flat(sectionOf(text, "## The failing test"))).toContain(
+      "A verdict that shows another type of work leaves no new test behind: remove the test written here.",
+    );
+    expect(flat(sectionOf(await readShipped("rule/workflow.md"), "## Work types"))).toContain(
+      "A step reports its result. When the result shows the request is another type of work, the session picks the type again, takes that type's plan and says so in its report. When it shows there is nothing to change, the run ends with the report.",
     );
   });
 });
@@ -327,7 +354,7 @@ async function procedureText(): Promise<string> {
   return readShipped("step/implement-procedure/STEP.md");
 }
 
-describe("the route-only procedure writer", () => {
+describe("the procedure writer", () => {
   // QFAI:AC-0001-0224-13
   // QFAI:EX-0001-0224-49
   it("belongs to qfai-implement while named business-flow implementation skips it", async () => {
@@ -336,7 +363,7 @@ describe("the route-only procedure writer", () => {
     const front = frontMatterOf(text);
     expect([front.name, front.owner]).toEqual(["implement-procedure", "qfai-implement"]);
     const skill = await readShipped("skill/qfai-implement/SKILL.md");
-    const routeOnly = flat(sectionOf(skill, "## Route-only procedure authoring"));
+    const routeOnly = flat(sectionOf(skill, "## Procedure authoring"));
     expect(routeOnly).toMatch(/(?:only|when).*plan.*names.*implement-procedure/iu);
     expect(routeOnly).toMatch(
       /invocation.*business[ -]flow.*skip|business[ -]flow.*invocation.*skip/iu,
@@ -442,13 +469,6 @@ describe("the route-only procedure writer", () => {
     );
     expect(flat(sectionOf(text, "## Stage report"))).toContain(
       "and the coverage added, or that the repository has no tests for it,",
-    );
-    const extraction = flat(await readShipped("skill/qfai-run/references/extraction.md"));
-    expect(extraction).toContain(
-      "where the change also needs that script edited, takes `procedure`, not `docs` or `ci`, and lists `docs` and `ci`.",
-    );
-    expect(extraction).toContain(
-      "When the script change is the point of the request and the runbook line is a side effect, it stays `ci`.",
     );
   });
 

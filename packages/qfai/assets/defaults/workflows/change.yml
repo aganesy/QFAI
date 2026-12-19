@@ -1,0 +1,49 @@
+type: change
+summary: Add, change, rename or remove behaviour, or make the surfaces that state it agree.
+stages:
+  - id: spec
+    done: The story tree and the contracts state the behaviour after the change.
+    review: spec
+    steps:
+      - {
+          step: implement-diagnose,
+          when: "Surfaces disagree and which one is right is not yet known",
+        }
+      - { step: common-domain-language, passThrough: true }
+      - sdd-triage
+      - { step: sdd-flow, passThrough: true }
+      - { step: sdd-story, passThrough: true }
+      - { step: sdd-contract, passThrough: true }
+      - { step: common-design-md, passThrough: true }
+      - { step: sdd-cycle, passThrough: true }
+  - id: prototype
+    done: The user confirmed the prototype and its handoff is recorded.
+    steps:
+      - { step: prototyping-grill, when: "The change adds or reshapes a screen" }
+      - { step: prototyping-preflight, when: "The change adds or reshapes a screen" }
+      - { step: prototyping-loop, when: "The change adds or reshapes a screen" }
+      - { step: prototyping-handoff, when: "The change adds or reshapes a screen" }
+  - id: implement
+    done: Every example the change adds or alters is covered by a test that passes.
+    steps:
+      - { step: implement-retire, when: "The change removes a feature or a mechanism" }
+      - {
+          step: implement-refactor,
+          when: "The change renames or moves code and alters no behaviour",
+        }
+      - {
+          step: implement-settled-edit,
+          when: "A delegated release reported a hand-made edit to make",
+        }
+      - { step: implement-scaffold, passThrough: true }
+      - { step: implement-tdd, passThrough: true }
+      - { step: implement-sweep, when: "The change widens a check that runs over the whole tree" }
+      - { step: maintain-edit, passThrough: true }
+  - id: note
+    done: The changelog states what a user needs to know, or the step shows nothing is needed.
+    review: code
+    steps:
+      - { step: verify-change-note, passThrough: true }
+  - id: verify
+    done: Every gate in scope passed and the change is committed locally.
+    steps: [verify-qfai-gate, verify-repo-gate, verify-commit]

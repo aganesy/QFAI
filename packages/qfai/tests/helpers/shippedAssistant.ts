@@ -69,58 +69,14 @@ export const PLAN_STEP_OWNERS = [
   "qfai-triage",
 ] as const;
 
-/** The built-in plans, one per route of the catalog. */
-export const PLAN_ROUTES = [
-  "close-no-change",
-  "answer-question",
-  "request-info",
-  "close-duplicate",
-  "cluster-reports",
-  "decide-design",
-  "decompose-epic",
-  "retriage-bundle",
-  "repair-consistency",
-  "retire-mechanism",
-  "restate-records",
-  "resolve-conflicts",
-  "add-feature",
-  "prototype-feature",
-  "change-compatibility",
-  "retire-feature",
-  "rename-concept",
-  "apply-settled",
-  "apply-settled-prototype",
-  "refactor-code",
-  "write-procedure",
-  "edit-text",
-  "fix-defect",
-  "improve-performance",
-  "fix-vulnerability",
-  "fix-intermittent",
-  "fix-env-bound",
-  "fix-conformance",
-  "quarantine-flaky",
-  "repair-test",
-  "fix-red-main",
-  "change-tooling",
-  "bump-dependency",
-  "revert-culprit",
-  "write-acceptance-tests",
-  "hand-off-operation",
-  "backport-fix",
-  "draft-release-notes",
-  "verify-manually",
-  "run-owned-cleanup",
-  "answer-in-session",
-  "run-operation",
-  "run-release",
-] as const;
+/** The built-in plans, one per work type. */
+export const PLAN_TYPES = ["fix", "change", "upkeep", "decide", "release"] as const;
 
-/** One step of a built-in plan stage, whether the plan marks it pass-through, and its mode. */
+/** One step of a built-in plan stage: pass-through, conditional with its condition, or neither. */
 export interface ShippedPlanStep {
   name: string;
   passThrough?: boolean;
-  mode?: string;
+  when?: string;
 }
 
 function planStepOf(entry: unknown): ShippedPlanStep[] {
@@ -128,22 +84,22 @@ function planStepOf(entry: unknown): ShippedPlanStep[] {
   if (typeof entry !== "object" || entry === null || !("step" in entry)) return [];
   const { step } = entry;
   const passThrough = "passThrough" in entry ? entry.passThrough : undefined;
-  const mode = "mode" in entry ? entry.mode : undefined;
+  const when = "when" in entry ? entry.when : undefined;
   if (typeof step !== "string") return [];
   return [
     {
       name: step,
       ...(passThrough === true ? { passThrough } : {}),
-      ...(typeof mode === "string" ? { mode } : {}),
+      ...(typeof when === "string" ? { when } : {}),
     },
   ];
 }
 
-/** Each stage of a built-in plan: its ID and kind, and its steps in order. */
+/** Each stage of a built-in plan: its ID, the review that follows it, and its steps in order. */
 export async function planStageSteps(
-  route: string,
-): Promise<{ id: string; kind: string; steps: ShippedPlanStep[] }[]> {
-  const parsed: unknown = parse(await readDefault(`workflows/${route}.yml`));
+  type: string,
+): Promise<{ id: string; review?: string; steps: ShippedPlanStep[] }[]> {
+  const parsed: unknown = parse(await readDefault(`workflows/${type}.yml`));
   const stages: unknown[] =
     typeof parsed === "object" && parsed !== null && "stages" in parsed
       ? Array.isArray(parsed.stages)
@@ -157,7 +113,7 @@ export async function planStageSteps(
     return [
       {
         id: String(record.id),
-        kind: String(record.kind),
+        ...(typeof record.review === "string" ? { review: record.review } : {}),
         steps: steps.flatMap(planStepOf),
       },
     ];

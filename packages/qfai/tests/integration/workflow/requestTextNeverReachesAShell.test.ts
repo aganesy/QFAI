@@ -6,7 +6,6 @@ import { fileURLToPath } from "node:url";
 
 import { afterEach, expect, it } from "vitest";
 
-import { extraction } from "../../helpers/workflowExtraction.js";
 import { field, listTree, minimalProject, removeProjects, workflow } from "./workflowProject.js";
 
 afterEach(removeProjects);
@@ -23,13 +22,9 @@ const TEXT =
   "Export it $(touch pwned) `touch pwned`; touch pwned & echo | more > pwned %PATH% ^pwned";
 
 // QFAI:EX-0001-0190-05
-it("An extraction carrying the request text is refused, and nothing it holds runs", async () => {
+it("Request text given as the work type is refused, and nothing it holds runs", async () => {
   const root = await minimalProject();
-  const planned = workflow(
-    root,
-    ["plan", "--in", "-"],
-    JSON.stringify({ ...extraction(), request: { text: TEXT } }),
-  );
+  const planned = workflow(root, ["plan", "--type", TEXT]);
 
   expect({
     status: planned.status,
@@ -39,9 +34,7 @@ it("An extraction carrying the request text is refused, and nothing it holds run
     ),
   }).toEqual({
     status: 2,
-    reasons: [
-      { reason: "schema", subject: "request", cause: "unknown: request is not a field here" },
-    ],
+    reasons: [{ reason: "unknown-type", subject: TEXT }],
     pwned: false,
   });
 });

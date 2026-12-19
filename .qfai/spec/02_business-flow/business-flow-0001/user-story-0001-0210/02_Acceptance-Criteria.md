@@ -3,7 +3,7 @@
 ## Criteria
 
 ```gherkin
-Feature: Refuse a step tree that a route or a stage skill cannot use
+Feature: Refuse a step tree that a plan or a stage skill cannot use
   # AC-0001-0210-01
   Scenario: The shipped step tree passes
     Given the assistant tree `qfai init` writes

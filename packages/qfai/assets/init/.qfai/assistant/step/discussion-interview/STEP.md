@@ -58,11 +58,10 @@ No other story-tree file, no policy file, no contract and no root `DESIGN.md`.
    `.agents/rules/grilling.md#terms-against-the-glossary` says.
 7. Invoked by name, this step is the run's last step: commit locally only the
    run's deliberation record and the `open-questions.md` rows the run wrote,
-   and push nothing. In a route, the route's last step commits them.
+   and push nothing. In a workflow run, the run's last step commits them.
 
-Inside a workflow run, what the work order's `settled` field records is not
-asked again
-(`.qfai/assistant/rule/shared-skill-operating-baseline.md#a-plans-steps`),
+Inside a workflow run, what the request cites as already decided and recorded
+is not asked again,
 and the interview covers only the product scope it leaves unresolved.
 
 ## How the session ends

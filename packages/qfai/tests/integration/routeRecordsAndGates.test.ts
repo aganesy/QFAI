@@ -102,7 +102,7 @@ describe("implement invoked by name validates its flow once", () => {
     expect(skill).toContain(
       "Invoked by name, it runs `npx qfai validate --profile tdd --fail-on error --flow BF-NNNN` once, at completion",
     );
-    expect(skill).toContain("Inside a route it runs no validate: the verify stage does.");
+    expect(skill).toContain("Inside a workflow run it runs no validate: the verify stage does.");
   });
 });
 
@@ -118,26 +118,27 @@ describe("a step with no open design decision starts no griller", () => {
       ),
     );
 
-  /** The steps `npx qfai workflow plan --route <route>` runs, in order. */
-  async function plannedSteps(route: string): Promise<string[]> {
-    const document = await planOf(await minimalProject(), { route });
-    if (!document.ok || !("stages" in document)) throw new Error(`${route} does not plan`);
-    return document.stages.flatMap((stage) => stage.steps.map((step) => step.name));
+  /** The steps `npx qfai workflow plan --type <type>` names, in order, each with its condition. */
+  async function plannedSteps(type: string): Promise<{ name: string; when?: string }[]> {
+    const document = await planOf(await minimalProject(), type);
+    if (!document.ok) throw new Error(`${type} does not plan`);
+    return document.stages.flatMap((stage) => stage.steps);
   }
 
-  /** The planned steps whose own text calls for a grilling session or a griller. */
-  async function grillingSteps(route: string): Promise<string[]> {
-    const steps = await plannedSteps(route);
-    expect(steps.length, route).toBeGreaterThan(0);
+  /** The planned steps whose own text calls for a grilling session or a griller, as `name: condition`. */
+  async function grillingSteps(type: string): Promise<string[]> {
+    const steps = await plannedSteps(type);
+    expect(steps.length, type).toBeGreaterThan(0);
     const texts = await Promise.all(
-      steps.map((step) => readFile(path.join(assistant, "step", step, "STEP.md"), "utf-8")),
+      steps.map((step) => readFile(path.join(assistant, "step", step.name, "STEP.md"), "utf-8")),
     );
-    return steps.filter((_, index) => /grill/i.test(texts[index] ?? ""));
+    return steps
+      .filter((_, index) => /grill/i.test(texts[index] ?? ""))
+      .map((step) => `${step.name}: ${step.when ?? "always"}`);
   }
 
   // QFAI:EX-0001-0223-10
-  it("plans a merge with no step that starts a griller, and the rule holds no session for it", async () => {
-    expect(await grillingSteps("run-operation")).toEqual([]);
+  it("holds no session for an operation such as a merge", async () => {
     const text = await rule();
     expect(text).toContain(
       "**Most steps hold no session.** An operation such as a merge or a push,",
@@ -150,7 +151,11 @@ describe("a step with no open design decision starts no griller", () => {
 
   // QFAI:EX-0001-0223-11
   it("plans a fix the story tree states with no step that starts a griller", async () => {
-    expect(await grillingSteps("fix-defect")).toEqual([]);
+    // Only the steps a fix runs when it changes what the tree states can start one.
+    expect(await grillingSteps("fix")).toEqual([
+      "sdd-story: The fix changes what a story states",
+      "sdd-contract: The fix changes what a contract states",
+    ]);
     expect(await rule()).toContain(
       "a fix whose expected behaviour the story tree already states have no open design decision.",
     );
@@ -158,8 +163,12 @@ describe("a step with no open design decision starts no griller", () => {
 
   // QFAI:EX-0001-0223-12
   it("still grills a design decision the repository cannot settle, and only a critical one reaches the user", async () => {
-    const steps = await plannedSteps("add-feature");
-    expect(steps.slice(0, 2)).toEqual(["common-domain-language", "sdd-triage"]);
+    const steps = (await plannedSteps("change")).map((step) => step.name);
+    expect(steps.slice(0, 3)).toEqual([
+      "implement-diagnose",
+      "common-domain-language",
+      "sdd-triage",
+    ]);
     const triage = flat(await read("step/sdd-triage/STEP.md"));
     expect(triage).toContain("references/sdd-pre-draft-grilling.md");
     const checkpoint = flat(await read("skill/qfai-sdd/references/sdd-pre-draft-grilling.md"));

@@ -16,7 +16,7 @@
 | CLI-0011 | Prototyping | `.qfai/spec/03_contract/cli/cli-0011-qfai-prototyping.md` | - | - | UI contract loop, review scoring, user confirmation and handoff. |
 | CLI-0013 | `qfai report` | `.qfai/spec/03_contract/cli/cli-0013-qfai-report.md` | - | - | Report rendering and flow scope. |
 | CLI-0014 | `qfai validate` | `.qfai/spec/03_contract/cli/cli-0014-qfai-validate.md` | - | - | Profiles, findings, and validation output. |
-| CLI-0015 | `qfai workflow` | `.qfai/spec/03_contract/cli/cli-0015-qfai-workflow.md` | - | - | Route planning, the route catalog, decisions and reviews. |
+| CLI-0015 | `qfai workflow` | `.qfai/spec/03_contract/cli/cli-0015-qfai-workflow.md` | - | - | Work type plans, decisions and reviews. |
 | CLI-0016 | Repository CI | `.qfai/spec/03_contract/cli/cli-0016-repository-ci.md` | - | - | This repository's own CI workflows, hygiene lane, test runner and release gate. |
 | CLI-0017 | Research Protocol | `.qfai/spec/03_contract/cli/cli-0017-research-protocol.md` | - | - | Provider-independent source handling. |
 | CLI-0018 | Shipped GitHub Actions workflow set | `.qfai/spec/03_contract/cli/cli-0018-shipped-workflows.md` | - | - | Distributed CI workflow ownership and shape. |

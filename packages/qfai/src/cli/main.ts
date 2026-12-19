@@ -404,28 +404,26 @@ async function workflowEntry(
   }
   const subjects = workflowRefusalSubjects(invalid, options);
   if (subjects.length > 0) {
-    error(
-      invalidReason ??
-        "qfai workflow plan: give one of --in, --route and --order, or --route with --in.",
-    );
+    error(invalidReason ?? "qfai workflow plan: give --type <type>.");
     const diagnosis =
       options.unknownSubcommand !== undefined
         ? await unavailableCommandDiagnosis(options.root)
         : null;
     if (diagnosis !== null) error(diagnosis);
     const message =
-      "The command line is not `workflow plan` with one of --in, --route and --order, or --route with --in, so run it with --help to see the form.";
+      "The command line is not `workflow plan --type <type>`, so run it with --help to see the form.";
     return emitPlanDocument({
       ok: false,
       message: diagnosis ?? message,
-      reasons: subjects.map((subject) => ({ reason: "invalid-input", subject })),
+      reasons: subjects.map((subject) => ({
+        reason: "invalid-input",
+        subject: subject || "arguments",
+      })),
     });
   }
   return runWorkflowPlan({
     root: await resolveRoot(options, true),
-    ...(options.workflowIn !== undefined ? { inPath: options.workflowIn } : {}),
-    ...(options.workflowRoute !== undefined ? { route: options.workflowRoute } : {}),
-    ...(options.workflowOrder === true ? { order: true } : {}),
+    type: options.workflowType ?? "",
   });
 }
 
@@ -452,19 +450,13 @@ async function unavailableCommandDiagnosis(root: string): Promise<string> {
 }
 
 // What a `workflow` command line gets wrong: an unknown operation or flag, a missing operation,
-// or not one of `--in`, `--route` and `--order`, or `--route` with `--in`.
+// or no `--type`.
 function workflowRefusalSubjects(invalid: boolean, options: ParsedArgs["options"]): string[] {
   if (options.unknownSubcommand !== undefined) return [options.unknownSubcommand];
   if (options.unknownFlags.length > 0) return options.unknownFlags;
   if (!options.workflowAction) return ["operation"];
   if (invalid) return [options.invalidOption ?? "arguments"];
-  const given = [
-    ...(options.workflowIn !== undefined ? ["--in"] : []),
-    ...(options.workflowRoute !== undefined ? ["--route"] : []),
-    ...(options.workflowOrder === true ? ["--order"] : []),
-  ];
-  if (given.length === 1 || given.join(" ") === "--in --route") return [];
-  return given.length === 0 ? ["--in"] : given;
+  return options.workflowType === undefined ? ["--type"] : [];
 }
 
 /** The subcommand the parser accepted, where the command takes one. */
@@ -521,7 +513,7 @@ Commands:
   atdd scaffold --flow <BF-ID>  Generate an E2E test skeleton for a flow
   catalog components           Write .qfai/catalog/components.yaml from the components the uiux.surfacePaths files export (--check compares and writes nothing; --brief prints a brief of the committed catalogue for an agent's prompt)
   catalog design               Write .qfai/catalog/design.tokens.json and the Tailwind 4 theme .qfai/catalog/theme.css from root DESIGN.md (--check compares and writes nothing)
-  workflow plan                Print the route plan for a request extraction (--in <path|->), a route (--route <route>, with --in for a chosen candidate's extraction), or an operation on finished work (--order)
+  workflow plan                Print the stages and steps of a work type (--type fix|change|upkeep|decide|release)
 
 Options:
   --root <path>   Target directory (for init, the output directory when --dir is absent)
