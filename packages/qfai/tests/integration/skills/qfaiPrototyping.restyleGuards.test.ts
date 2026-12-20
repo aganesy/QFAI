@@ -104,7 +104,7 @@ describe.each(TREES)("%s", (tree) => {
     expect(loop).toContain("A screen that is already good is not changed to be different");
     expect(loop).toContain("iteration 00 applies only the refinements the user accepted");
     expect(loop).toContain(
-      "when the user accepts none, the run ends there as **Stopped**, with no edit and no handoff; the route's later stages then change nothing",
+      "when the user accepts none, the run ends there as **Stopped**, with no edit and no handoff; the run's later stages then change nothing",
     );
     expect(loop).toContain("A restyle at `none` with no refinement accepted ends the same way");
     expect(loop).toContain("the level is taken as an assumption the report names");
