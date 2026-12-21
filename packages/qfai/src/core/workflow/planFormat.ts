@@ -2,7 +2,7 @@ import { parse as parseYaml } from "yaml";
 
 import { isRecord } from "./parse.js";
 import { SEAM_STEP } from "./steps.js";
-import { isWorkType } from "./types.js";
+import { isWorkType, type WorkType } from "./types.js";
 
 // One step of a stage. A step with `when` runs only where that condition holds; a pass-through
 // step always runs and may show it has nothing to write.
@@ -22,7 +22,7 @@ export interface PlanStage {
 }
 
 export interface WorkflowPlanFile {
-  type: string;
+  type: WorkType;
   summary: string;
   stages: PlanStage[];
   // The stage that runs only after the user approved the release.
@@ -138,9 +138,9 @@ export function parsePlan(text: string, expected: string): PlanLoad {
   if (releasePoint !== undefined && !(isText(releasePoint) && ids.includes(releasePoint))) {
     faults.push({ reason: "point", subject: "releasePoint" });
   }
-  if (faults.length > 0 || !isText(summary)) return refuse(faults);
+  if (faults.length > 0 || !isText(summary) || !isWorkType(type)) return refuse(faults);
   return {
     ok: true,
-    plan: { type: expected, summary, stages, ...(isText(releasePoint) ? { releasePoint } : {}) },
+    plan: { type, summary, stages, ...(isText(releasePoint) ? { releasePoint } : {}) },
   };
 }

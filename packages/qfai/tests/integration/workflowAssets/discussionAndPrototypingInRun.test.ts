@@ -46,7 +46,7 @@ describe("qfai-prototyping in a workflow run", () => {
   it("works only on the UI contracts that serve the bound flow and creates none", async () => {
     const text = await section(PROTOTYPING_SCOPE_STEP, "## Scope");
     expect(text).toMatch(
-      /works only on the UI-bearing UI contracts that serve the business flow the work order's `target` binds/i,
+      /works only on the UI-bearing UI contracts that serve the business flow the request names, or the one the session settles from the request/i,
     );
     expect(text).toMatch(
       /a contract serves a flow when one of its rules cites an example of one of that flow's stories/i,

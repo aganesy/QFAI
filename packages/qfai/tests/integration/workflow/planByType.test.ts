@@ -257,6 +257,7 @@ it.each<[string, string[], string]>([
   ["no --type", ["plan"], "--type"],
   ["--type given twice", ["plan", "--type", "fix", "--type", "change"], "--type"],
   ["--type without a value", ["plan", "--type"], "--type"],
+  ["--type with an empty value", ["plan", "--type", ""], "--type"],
   ["a flag of another command", ["plan", "--type", "fix", "--in", "request.json"], "--in"],
   ["an unknown flag", ["plan", "--type", "fix", "--sideways"], "--sideways"],
   ["a stray token after plan", ["plan", "typo", "--type", "fix"], "typo"],

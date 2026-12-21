@@ -44,11 +44,12 @@ A Markdown UI contract contributes its declared responsibility to the loop. Deri
 covers all of them: it does not ask which contract is primary, and reads no
 spec-level marker.
 
-Inside an `npx qfai workflow` run the work order narrows that set:
+Inside a plan `qfai-run` follows, the run's flow narrows that set:
 
 - The run works only on the UI-bearing UI contracts that serve the business
-  flow the work order's `target` binds. A contract serves a flow when one of its
-  rules cites an example of one of that flow's stories. The app frame, the UI
+  flow the request names, or the one the session settles from the request. A
+  contract serves a flow when one of its rules cites an example of one of that
+  flow's stories. The app frame, the UI
   contract that holds the app shell and the home, serves no flow and is read
   with every one, so the prototype renders the flow's screens inside the shell.
 - It settles the one visual decision the plan needs within the existing root
@@ -56,7 +57,7 @@ Inside an `npx qfai workflow` run the work order narrows that set:
   another flow, and creates no contract.
 - When no UI-bearing contract serves the bound flow, the run writes no
   `DESIGN.md`, no UI contract and no surface declaration. Stop with outcome
-  `blocked`. In the session report, name the missing UI surface, the bound
+  `blocked`. In the session report, name the missing UI surface, the
   flow and the operator responsible for supplying the UI-bearing contract.
   Resume only when that contract serves the bound flow.
 

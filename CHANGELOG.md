@@ -109,6 +109,10 @@ This changelog follows Keep a Changelog and Semantic Versioning.
   `plan.md` and `stage-points.md`. On upgrade, run `qfai init --force` to
   install the new skill and steps, and change a script that called the old
   flags to call `--type`.
+- **The verify steps no longer leave a missing test pending.** No plan ends
+  with a specification whose tests a later run writes, so a
+  `QFAI-STORY-006` error is an ordinary gate failure: `verify-repo-gate`
+  repairs it and `verify-commit` stops on it.
 
 ## [2.6.0] - 2026-11-30
 

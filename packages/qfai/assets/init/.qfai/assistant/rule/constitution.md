@@ -10,7 +10,7 @@ in-scope delegation may authorize reversible requested judgment without a
 fictional individual approval answer. It supplies no unknown fact or authority
 for an operation outside its scope.
 
-Inside an `npx qfai workflow` run, what authorizes the run's work and the one target a work order binds its stage to are stated in `.qfai/assistant/rule/shared-skill-operating-baseline.md#what-authorizes-a-runs-work`. They add to these articles and except none.
+Inside an `npx qfai workflow` run, what authorizes the run's work and the business flow a stage works on are stated in `.qfai/assistant/rule/shared-skill-operating-baseline.md#what-authorizes-a-runs-work`. They add to these articles and except none.
 
 ---
 

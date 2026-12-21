@@ -210,10 +210,10 @@ needs no setup. The pass names the test for each item, and the navigation
 journey's file or the reason the app has none, and the role-to-screen mapping
 it used.
 
-The step also passes when the work order names no flow because it carries
+The step also passes when the request names no flow because it carries
 only a delegated release's hand-made edit, and `implement-settled-edit`
 made the edit in files the release documents name. That edit has no business
-flow and owes no test. The pass names the edit. Any other work order that
+flow and owes no test. The pass names the edit. Any other request that
 names no flow still stops this step.
 
 ## Gate

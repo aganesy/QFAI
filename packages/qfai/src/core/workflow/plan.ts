@@ -1,9 +1,10 @@
 // `npx qfai workflow plan --type <type>`: the stages of a work type, each with the steps it may
 // run and what is true when it is complete. It starts nothing and writes nothing.
 
+import type { PlanRefusalReason } from "./planFormat.js";
 import { loadInstalledPlan, type PlanRefusal, type WorkflowPlanFile } from "./plans.js";
 import { stepPath } from "./steps.js";
-import { isWorkType, WORK_TYPES } from "./types.js";
+import { isWorkType, WORK_TYPES, type WorkType } from "./types.js";
 
 export type PlanReason = "invalid-input" | "unknown-type" | "plan-invalid" | "stale-install";
 
@@ -12,7 +13,7 @@ export interface PlanReasonEntry {
   subject: string;
   // For `plan-invalid`: the plan file and why it does not load.
   file?: string;
-  cause?: string;
+  cause?: PlanRefusalReason;
 }
 
 // A step with `when` runs only where that condition holds, a pass-through step always runs and
@@ -33,7 +34,7 @@ export interface PlannedStage {
 export type PlanDocument =
   | {
       ok: true;
-      type: string;
+      type: WorkType;
       summary: string;
       // Where a step's file sits, with `<name>` standing for the step's name.
       stepPath: string;

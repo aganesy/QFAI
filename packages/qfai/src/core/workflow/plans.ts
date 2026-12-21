@@ -8,15 +8,7 @@ import { stepPath } from "./steps.js";
 import { WORK_TYPES, type WorkType } from "./types.js";
 
 export { WORK_TYPES, type WorkType } from "./types.js";
-export {
-  parsePlan,
-  type PlanLoad,
-  type PlanRefusal,
-  type PlanRefusalReason,
-  type PlanStage,
-  type PlanStep,
-  type WorkflowPlanFile,
-} from "./planFormat.js";
+export { parsePlan, type PlanLoad, type PlanRefusal, type WorkflowPlanFile } from "./planFormat.js";
 
 // Where the plans sit: in the installed package, never in a project.
 export function packagePlansDir(): string {
@@ -43,18 +35,6 @@ async function loadPackagePlan(type: WorkType): Promise<PlanLoad> {
     return { ok: false, refusals: [{ type, reason: "unreadable", subject: type }] };
   }
   return parsePlan(text, type);
-}
-
-// The package's own plans. A shipped plan that does not load is a defect of the package, so
-// here it throws.
-export async function loadBuiltInPlans(): Promise<WorkflowPlanFile[]> {
-  return Promise.all(
-    WORK_TYPES.map(async (type) => {
-      const load = await loadPackagePlan(type);
-      if (!load.ok) throw new Error(`The packaged ${type} plan does not load.`);
-      return load.plan;
-    }),
-  );
 }
 
 // Every step the loaded plans name, with the first work type naming it.

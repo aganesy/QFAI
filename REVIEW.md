@@ -107,7 +107,7 @@ another fix-and-review round on the pull request: answer it, resolve its
 thread where it has one, and file all such findings of the pull request
 together as one follow-up issue. Under § Severity Prefixes, `[BLOCKER]` and
 `[MAJOR]` count as P0 or P1, and `[MINOR]` and below as P2 or lower. A stage
-review that ran inside a `qfai-run` route does not replace the Codex review or
+review that ran inside a run `qfai-run` follows does not replace the Codex review or
 the independent review.
 
 ## Severity Prefixes
