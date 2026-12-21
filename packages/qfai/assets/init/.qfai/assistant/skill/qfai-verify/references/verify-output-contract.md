@@ -31,7 +31,7 @@ new JSON field or table inside `summary`. Empty-body exemptions, verdicts and
 completion rules stay unchanged.
 
 `status` is a closed two-value enum: `"PASS"` / `"FAIL"`. There is no `"WARN"` — a run with only `warning` / `info` findings is `"PASS"` (waivers apply to those severities only). Any `error` finding makes it `"FAIL"`.
-Under a `testsPending` plan scope, `summary` also names each `QFAI-STORY-006` obligation the QFAI gate listed as pending; the gate and `status` stay `"FAIL"`, and `verify-commit` decides whether that failure stops the commit.
+Where the run left test obligations pending, `summary` also names each `QFAI-STORY-006` obligation the QFAI gate listed as pending; the gate and `status` stay `"FAIL"`, and `verify-commit` decides whether that failure stops the commit.
 
 ## Per-gate results
 
@@ -108,7 +108,7 @@ There is no `implement` value: the enum is closed at these three, and a run afte
 
 Built-in stages write `verify.json` only for `full` and `prototyping`.
 `verify-context` selects the scope when `qfai-verify` is invoked by name.
-A route runs its verify gates at `full` scope. `verify-repo-gate` writes the verdict.
+A workflow run runs its verify gates at `full` scope. `verify-repo-gate` writes the verdict.
 The verdict format includes `atdd` for an acceptance-only gate set.
 `npx qfai validate --profile atdd` writes validation results. The implementation
 steps that use this command record its result in their stage evidence.

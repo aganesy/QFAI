@@ -1,10 +1,10 @@
 /**
- * Integration: the `qfai-triage` stage skill `qfai init` ships and its eleven steps — what the parent
+ * Integration: the `qfai-triage` stage skill `qfai init` ships and its nine steps — what the parent
  * lists, what each step's front matter and routing entry carry, and what the shipped text says a
  * request that ends without a change leaves behind.
  */
 import { describe, expect, it } from "vitest";
-import { loadBuiltInPlans } from "../../../src/core/workflow/plans.js";
+
 import { parseAutopilotPolicy } from "../../../src/core/validators/autopilotPolicy.js";
 import {
   flat,
@@ -19,8 +19,6 @@ const SKILL = "skill/qfai-triage/SKILL.md";
 
 const TRIAGE_STEPS = [
   "triage-close",
-  "triage-answer",
-  "triage-investigate",
   "triage-request-info",
   "triage-dedupe",
   "triage-decompose",
@@ -38,12 +36,10 @@ function step(name: string): Promise<string> {
 describe("qfai-triage as a stage skill", () => {
   // QFAI:AC-0001-0214-04
   // QFAI:EX-0001-0214-05
-  // QFAI:AC-0001-0211-02
   // QFAI:AC-0001-0220-06
-  // QFAI:EX-0001-0211-45
-  // QFAI:EX-0001-0211-46
+  // QFAI:AC-0001-0220-09
   // QFAI:EX-0001-0220-49
-  it("lists the eleven triage steps, private security intake first and closing last, and opens its description with its trigger", async () => {
+  it("lists the nine triage steps, private security intake first and closing last, and opens its description with its trigger", async () => {
     const steps = await skillSteps("qfai-triage");
     expect([...steps].sort()).toEqual([...TRIAGE_STEPS].sort());
     expect(steps[0]).toBe("triage-security-intake");
@@ -143,22 +139,6 @@ describe("qfai-triage as a stage skill", () => {
       /missing authority.*uncertain ownership.*unsafe paths.*host denial.*partial failure.*unfinished.*only.*completed gate.*cleaned/i,
     );
 
-    const extractionReference = await readShipped("skill/qfai-run/references/extraction.md");
-    const eligibility = flat(
-      extractionReference
-        .split(/\r?\n\s*\r?\n/u)
-        .find((paragraph) => /^For `owned-temporary-cleanup`/.test(paragraph)) ?? "",
-    );
-    expect(eligibility).toMatch(
-      /user.*current request.*standing instruction.*ownership evidence.*exact.*temporary scope.*before setting/i,
-    );
-    expect(eligibility).toMatch(
-      /empty artifacts.*ignored files.*available tools.*prove no authority/i,
-    );
-    expect(eligibility).toMatch(
-      /host-managed.*external paths.*other tasks.*tracked files.*outside/i,
-    );
-    expect(eligibility).toMatch(/unknown scope.*ownership.*authority.*use.*does not qualify/i);
     expect(flat(sectionOf(cleanup, "## Procedure"))).toMatch(
       /step runs no SDD.*repository-wide gate.*commit.*push/i,
     );
@@ -251,18 +231,18 @@ describe("qfai-triage invoked by name", () => {
   });
 });
 
-describe("a question answered without a change", () => {
+describe("a request closed without a change", () => {
   // QFAI:AC-0001-0214-01
   // QFAI:EX-0001-0214-01
   // QFAI:EX-0001-0214-11
   // QFAI:EX-0001-0223-08
-  it("excludes only the pre-handoff approval record from the route's no-change gate", async () => {
+  it("excludes only the pre-handoff approval record from the no-change gate", async () => {
     const gate = flat(sectionOf(await step("triage-close"), "## Gate"));
 
     expect(gate).toMatch(/\bno tracked file (?:was )?changed by (?:any|a|the) triage step\b/i);
     expect(gate).toMatch(/\bonly (?:exception|exclusion|tracked-file changes allowed)\b/i);
     expect(gate).toMatch(
-      /\bthe approval row, if any, that `qfai-run` writes in `decisions\.md` under its step 7\b/i,
+      /\bthe approval row, if any, that `qfai-run` writes in `decisions\.md` for a release approval\b/i,
     );
     expect(gate).toContain("`decisions.md`");
     expect(gate).toMatch(/`qfai-run`.*\b(?:records|writes)\b.*\bbefore\b.*`triage-handoff`/i);
@@ -285,26 +265,9 @@ describe("a question answered without a change", () => {
     expect(flat(sectionOf(handoff, "## Gate"))).toMatch(/nothing was run on their behalf/i);
   });
 
-  // QFAI:AC-0001-0214-01
-  // QFAI:EX-0001-0214-01
-  it("answers in one triage stage with no verify stage and no review, and never says a change is done", async () => {
-    const plan = (await loadBuiltInPlans()).find((each) => each.route === "answer-question");
-    expect(
-      plan?.stages.map((stage) => [stage.kind, stage.review, stage.steps.map((s) => s.name)]),
-    ).toEqual([["triage", undefined, ["triage-investigate", "triage-answer", "triage-close"]]]);
-
-    const close = await step("triage-close");
-    expect(rowOf(close, "| `answered`")).toMatch(/The question was answered/);
-    expect(flat(sectionOf(close, "## Gate"))).toMatch(/never says a (?:tracked )?change is done/);
-    expect(flat(sectionOf(await step("triage-answer"), "## What it writes"))).toMatch(
-      /No file git tracks/,
-    );
-  });
-
   // QFAI:AC-0001-0214-04
   // QFAI:EX-0001-0214-05
   // QFAI:AC-0001-0220-06
-  // QFAI:EX-0001-0220-51
   // QFAI:AC-0001-0215-02
   // QFAI:EX-0001-0215-16
   it("runs the named operation, changes no tracked file, and stops at needs-change for a tracked change", async () => {
@@ -313,7 +276,7 @@ describe("a question answered without a change", () => {
     expect(procedure).toMatch(/user's own instruction, or a project policy, names the\s*operation/);
     expect(procedure).toMatch(/needs a tracked file to change.*stops here\./);
     expect(procedure).toContain(
-      "Use the test handoff below when it applies. For any other change, report `needs-change` with an extraction naming the artifacts that change, so the decision rules route it again.",
+      "Use the test handoff below when it applies. For any other change, report `needs-change` naming the files that change: the change is a request of its own, whose work type the session picks.",
     );
     expect(procedure).toMatch(/Change nothing to make the operation pass/);
     expect(procedure).toMatch(
@@ -332,7 +295,7 @@ describe("a question answered without a change", () => {
       .split(/\r?\n[ \t]*\r?\n/)
       .map(flat);
     expect(paragraphs).toContain(
-      "Apply this handoff to a single-branch operation and to each affected branch in a multi-branch operation. When every conflicting path on a branch belongs to the `tests` artifact, report `needs-change` and hand the conflict to the owner of the affected tests. Give the branch, its pre-merge commit, the fetched base commit and the conflicting paths. Emit no conflict-resolution extraction for that branch.",
+      "Apply this handoff to a single-branch operation and to each affected branch in a multi-branch operation. When every conflicting path on a branch is a test file, report `needs-change` and hand the conflict to the owner of the affected tests. Give the branch, its pre-merge commit, the fetched base commit and the conflicting paths. Report no conflict resolution to run for that branch.",
     );
   });
 
@@ -348,14 +311,14 @@ describe("a question answered without a change", () => {
       "- changes `triage-operate` brings in through an authorized base merge;",
     );
     expect(exceptions).toMatch(
-      /- in `run-operation`, the separate commit `triage-operate` makes when a union merge restores an open-question row that one side deleted\. Delete that row again and commit only that deletion before pushing/,
+      /- outside a release, the separate commit `triage-operate` makes when a union merge restores an open-question row that one side deleted\. Delete that row again and commit only that deletion before pushing/,
     );
     expect(exceptions).toContain("Keep all other register rows and IDs as merged.");
     expect(flat(sectionOf(skill, "## Completion"))).toMatch(
-      /Apart from an authorized base merge.*in `run-operation`, the separate deletion of a restored question row/,
+      /Apart from an authorized base merge.*outside a release, the separate deletion of a restored question row/,
     );
     expect(flat(sectionOf(skill, "## Default Autopilot Policy"))).toMatch(
-      /`triage-operate`.*authorized base merge\. Only in `run-operation` may it commit the separate deletion of a restored question row/,
+      /`triage-operate`.*authorized base merge\. Only outside a release may it commit the separate deletion of a restored question row/,
     );
   });
 
@@ -402,13 +365,13 @@ describe("a question answered without a change", () => {
       /Edit no register row except to delete again a question row the union merge kept although one side deleted it, committing that deletion before the push. Renumber no ID/,
     );
     expect(operate).toMatch(
-      /^purpose:.*restored question-row deletion permitted only in run-operation/m,
+      /^purpose:.*restored question-row deletion permitted only outside a release/m,
     );
     expect(flat(sectionOf(operate, "## What it writes"))).toMatch(
-      /No file git tracks changes except.+the restored question-row deletion described in step 4\. In `run-operation` only, delete an open-question row the union merge restored after one side deleted it\. Commit only that deletion in a separate commit before pushing/,
+      /No file git tracks changes except.+the restored question-row deletion described in step 4\. Outside a release only, delete an open-question row the union merge restored after one side deleted it\. Commit only that deletion in a separate commit before pushing/,
     );
     expect(flat(sectionOf(operate, "## Gate"))).toMatch(
-      /separate `run-operation` commit that deletes only an open-question row the union merge restored after one side deleted it\. Other register rows and IDs remain as merged/,
+      /separate commit, outside a release, that deletes only an open-question row the union merge restored after one side deleted it\. Other register rows and IDs remain as merged/,
     );
     expect(procedure).toContain("The union merge adds no review requirement of its own.");
     const waitForChecks = procedure.indexOf("wait for the checks that push starts");
@@ -496,12 +459,8 @@ describe("a question answered without a change", () => {
     expect(release).toMatch(
       /A release-notes or changelog edit the documents make by hand is a tracked change: report `needs-change`/,
     );
-    expect(release).toMatch(/naming the `release` artifact and the `release-notes` signal/);
     expect(release).toMatch(
-      /A version edit the documents make by hand, such as a version bump the preparation does not make, is a tracked change too: report `needs-change` with an extraction of it as an `order` naming the `release` artifact/,
-    );
-    expect(release).toMatch(
-      /an `order` naming the `release` artifact and the `release-delegated` qualifier\. Its request carries the quoted instruction with its source, the approval row `qfai-run` wrote in `decisions\.md` before this step, the named version, and each file and field the documents name for the edit, as they name them, so the next plan's `implement-settled-edit` makes exactly that edit/,
+      /A version edit the documents make by hand, such as a version bump the preparation does not make, is a tracked change too: report `needs-change` for it\. Its request carries the quoted instruction with its source, the approval row `qfai-run` wrote in `decisions\.md` before this step, the named version, and each file and field the documents name for the edit, as they name them, so the next run's `implement-settled-edit` makes exactly that edit/,
     );
     expect(release).toMatch(
       /Before the report, collect every value the documents need for the edit: - A value the documents fix by a stated rule, such as "increment versionCode by 1", is computed by that rule and named with the rule quoted\. - A value the documents leave to judgement is asked of the user before the report, and the request names the answer/,
@@ -513,7 +472,7 @@ describe("a question answered without a change", () => {
       /A version edit has landed when each field the documents name already holds the named version, and each value a rule computes already holds the value the rule gave for that version\. Then report no `needs-change` for it, compute no rule value again, and continue with the preparation/,
     );
     expect(release).toMatch(
-      /Under a no-question mode, write it as an `open-questions\.md` row instead and stop before the report, as for a release point/,
+      /Under a no-question mode, write it as an `open-questions\.md` row instead and stop before the report, as for a release approval/,
     );
     expect(release).toMatch(
       /Any other hand-made release edit is reported the same way, its request naming each file, field and value the documents give for it/,
@@ -530,7 +489,7 @@ describe("a question answered without a change", () => {
       /Where the release documents make the merge the instruction for the tag, .*merge only when the quoted instruction names the merge or the whole release\. Otherwise stop once the release pull request is open, and hand the merge to the user/,
     );
     expect(release).toMatch(
-      /carry the quoted instruction and the named version into that extraction's request/,
+      /carry the quoted instruction and the named version into the request for it/,
     );
     expect(release).toMatch(
       /Where the documents leave the tag to a person, or no release run starts after the merge, stop waiting and report the tag and the publication as the user's pending follow-ups/,
@@ -550,37 +509,19 @@ describe("a question answered without a change", () => {
       /one of two outcomes: the result is recorded as the person reported it, or, where the user delegated the release while this step waited, the delegation is quoted word for word with its source, no `handed-off` is reported, and the delegated release is listed as the follow-up the closing step closes as `deferred`/,
     );
   });
-
-  // QFAI:AC-0001-0214-02
-  // QFAI:EX-0001-0214-03
-  it("records a documentation gap the answer shows as a follow-up, and plans nothing for it", async () => {
-    expect(flat(sectionOf(await step("triage-answer"), "## Procedure"))).toMatch(
-      /such as an option the documentation never mentions, record it as a follow-up for `triage-close`, or for the final report where no close step follows\. Do not fix it here/,
-    );
-    const close = await step("triage-close");
-    const procedure = flat(sectionOf(close, "## Procedure"));
-    expect(procedure).toMatch(/a gap in the documentation an answer exposed/);
-    expect(procedure).toMatch(/Each follow-up states its goal and the reason it exists/);
-    expect(procedure).toMatch(/no step is added to the run for it/);
-    expect(flat(sectionOf(close, "## What it writes"))).toMatch(
-      /stage report.*outcome.*each follow-up.*goal.*reason/i,
-    );
-  });
 });
 
-describe("a request routed again from the close", () => {
-  // QFAI:AC-0001-0214-03
-  // QFAI:EX-0001-0214-04
+describe("a request sent on from the close", () => {
   // QFAI:AC-0001-0214-08
   // QFAI:EX-0001-0214-12
   // QFAI:EX-0001-0214-13
   // QFAI:EX-0001-0214-14
-  it("applies the info-received and adopted re-routes before it picks a closure outcome", async () => {
+  it("applies the info-received and adopted cases before it picks a closure outcome", async () => {
     const close = await step("triage-close");
     const phases = sectionOf(close, "## Procedure").split(/(?=^\d+\.)/m);
     const first = flat(phases.find((phase) => /^1\./.test(phase)) ?? "");
     expect(first).toMatch(
-      /^1\. Apply the re-routing cases first: .*report `info-received` or `adopted` .*pick nothing from the table\. Otherwise the request closes here: pick exactly one outcome from the table above\./,
+      /^1\. Apply the cases that send the request on first: .*report `info-received` or `adopted` .*pick nothing from the table\. Otherwise the request closes here: pick exactly one outcome from the table above\./,
     );
     const table = sectionOf(close, "## Outcomes");
     expect(table).not.toMatch(/`info-received`|`adopted`/);
@@ -588,20 +529,37 @@ describe("a request routed again from the close", () => {
       /^\|\s*`accepted`\s*\|.*closes the request without implementation work in this project/,
     );
     expect(rowOf(table, "`deferred`")).toMatch(/^\|\s*`deferred`\s*\|.*with the reason/);
-    const rerouting = flat(sectionOf(close, "## Re-routing"));
+    const rerouting = flat(sectionOf(close, "## Sending the request on"));
     expect(rerouting).toMatch(/report the outcome\s+`info-received`/);
     expect(rerouting).toContain(
-      "- In `decide-design`, use `adopted` only when `discussion-interview` records explicit user approval to implement " +
+      "- In `decide` work, use `adopted` only when `discussion-interview` records explicit user approval to implement " +
         "the proposal in this project or an implementation decision under recorded delegation that covers it",
     );
     expect(rerouting).toContain(
       "If an implementation proposal is only an assumption or remains open, " +
         "record `deferred` with the reason and keep the proposal pending",
     );
-    const plan = (await loadBuiltInPlans()).find((each) => each.route === "decide-design");
-    const closeBranch = plan?.branchPoints?.find((point) => point.step === "triage-close");
-    expect(closeBranch?.outcomes.map((outcome) => outcome.outcome)).toEqual(["adopted"]);
-    expect(closeBranch?.outcomes[0]?.routes).toContain("add-feature");
+  });
+});
+
+describe("work the run found and does not do", () => {
+  // QFAI:AC-0001-0214-02
+  // QFAI:EX-0001-0214-03
+  it("closes a decision as decided and records each follow-up with its goal and reason, planning none", async () => {
+    const close = await step("triage-close");
+    expect(flat(rowOf(sectionOf(close, "## Outcomes"), "| `decided`"))).toBe(
+      "| `decided` | The design question was decided and recorded |",
+    );
+    const procedure = flat(sectionOf(close, "## Procedure"));
+    expect(procedure).toContain(
+      "List each follow-up request: work the run found and does not do, such as each child request of a split. Each follow-up states its goal and the reason it exists.",
+    );
+    expect(procedure).toContain(
+      "Route nothing. A follow-up is recorded here and handled as a request of its own; no step is added to the run for it.",
+    );
+    expect(flat(sectionOf(close, "## What it writes"))).toContain(
+      "The stage report states the outcome and each follow-up's goal and reason.",
+    );
   });
 });
 

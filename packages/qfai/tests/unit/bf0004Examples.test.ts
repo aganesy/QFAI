@@ -830,7 +830,7 @@ describe("BF-0004 migration examples", () => {
       const prose = (await readFile(path.join(skillDir, file), "utf8")).replace(/\s+/g, " ");
       expect(prose, file).toContain("1.x");
       expect(prose, file).toContain(
-        "Every step runs: steps 1 to 10 migrate the spec packs, and step 11 installs the free-text entry and the reminder hooks",
+        "Every step runs: steps 1 to 10 migrate the spec packs, and step 11 installs the free-text entry and the hooks",
       );
       expect(prose, file).toContain("an earlier 2.x release");
       expect(prose, file).toContain("find no 1.x layout and change nothing");

@@ -138,7 +138,7 @@ describe("a stale install", () => {
     const { root, packageDir } = await project("0.0.1");
     stale.value = await findStaleInstall(root, { packageDir, version: "2.5.0" });
 
-    const result = await cli(["workflow", "plan", "--order", "--root", root], root);
+    const result = await cli(["workflow", "plan", "--type", "fix", "--root", root], root);
 
     expect(result.exitCode).toBe(1);
     expect(JSON.parse(result.stdout)).toMatchObject({

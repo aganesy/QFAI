@@ -117,7 +117,7 @@ describe("a checkout that did not reinstall after a qfai upgrade", () => {
     const report = qfai(cli, root, ["report", "--root", root]);
     const validate = qfai(cli, root, ["validate", "--root", root, "--fail-on", "never"]);
     const preflight = qfai(cli, root, ["sdd", "preflight", "--root", root]);
-    const plan = qfai(cli, root, ["workflow", "plan", "--order", "--root", root]);
+    const plan = qfai(cli, root, ["workflow", "plan", "--type", "fix", "--root", root]);
 
     expect(report.stderr).toContain(expected);
     expect(report.stderr).toContain("`npm ci`");
@@ -149,7 +149,7 @@ describe("a checkout that did not reinstall after a qfai upgrade", () => {
     const cli = await linkPackage(root);
 
     const report = qfai(cli, root, ["report", "--root", root]);
-    const plan = qfai(cli, root, ["workflow", "plan", "--order", "--root", root]);
+    const plan = qfai(cli, root, ["workflow", "plan", "--type", "fix", "--root", root]);
 
     expect(report.stderr).not.toContain("pins");
     expect(plan.stderr).not.toContain("This command stops");

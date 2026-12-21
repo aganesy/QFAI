@@ -37,7 +37,7 @@ pass while the diagnosis names a defective test is refused.
 3. Re-run the fixed test and record the result.
 4. The re-run is reported in the stage report.
 
-The route's code review judges the fix.
+The run's code review judges the fix.
 
 A fix after which the expectation would check a different ID is not made.
 The session stops and names `/qfai-sdd` as the owner of the change.

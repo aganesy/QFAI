@@ -123,7 +123,7 @@ UI-bearing is a property of the affected flow, not of the files this run
 happened to edit. Resolve it from the surfaces the record settles, the `tech.md`
 `Surface` row and the UI contracts linked to that flow, and record it for each affected flow; the
 session agent designs the screens of a UI-bearing flow itself.
-`product-surface-reviewer` joins a review in a route
+`product-surface-reviewer` joins a review in a workflow run
 only for a screen change, as `common-review-cycle`'s reviewer set says;
 `qfai-sdd` invoked by name keeps the reviewers its own `## Review` section names.
 
@@ -145,8 +145,8 @@ what was built — decide which one owns the truth before any later step writes.
 3. The surface that does not own the truth is the one that changes. Where that
    is code, tests or shipped prose, `implement-tdd` aligns it, and this stage
    changes no story-tree file for it.
-4. Where nothing recorded settles the order, the owner is a decision at this
-   step's decision point (below).
+4. Where nothing recorded settles the order, the owner is a decision this step
+   takes, as [Decisions](#decisions) says.
 
 ## A mechanism nothing runs
 
@@ -155,17 +155,17 @@ lane runs, a field nothing reads, a rule no code enforces — decide whether it 
 wired or retired:
 
 - **Wire it** when a specification, a contract or a recorded decision still
-  asks for what it does. The route continues.
+  asks for what it does. The run continues.
 - **Retire it** when nothing written asks for it any more, or the request says
-  to remove it. Write nothing, and report `branch: { outcome: retire }`; on a
-  route that declares it, the run moves to the route that removes it.
+  to remove it. Write nothing for it, and report that it is retired; the run's
+  `implement-retire` step removes it.
 
 ## Settled mode
 
-A work order step with `mode: settled` applies a decision already recorded and
-approved: the one the work order's `settled` field or the request cites. The
-record is a `decisions.md` row, or the output of the step that branched here,
-such as `branch: { outcome: contract-finding }`, which names the change, who
+Where the request cites a decision already recorded and approved, the step
+applies that decision. The
+record is a `decisions.md` row, or the result of an earlier step of the
+session, such as a contract finding, which names the change, who
 approved it and when.
 
 - Read that record and the part of the story tree it names. Do not reopen,
@@ -173,27 +173,24 @@ approved it and when.
 - Triage each requirement strictly within the record.
 - An instruction that asks for more than the record settles — a new flow, a
   changed criterion, a behaviour the record never mentions — stops the step.
-  Write nothing, and report `branch: { outcome: outside-record }`, which moves
-  the work to `decide-design`.
-- A citation that resolves to neither a `decisions.md` row nor that branch output
+  Write nothing, and report that the instruction lies outside the record:
+  settling it is `decide` work.
+- A citation that resolves to neither a `decisions.md` row nor such a result
   stops the step: put the missing record to the operator as a question, and
   write nothing.
 
-## At a decision point
+## Decisions
 
-Where the work order marks this step `decisionPoint: user`, each decision it
-reaches — the owner, wire or retire, how to repair — is taken here:
+Each decision this step reaches — the owner, wire or retire, how to repair —
+is taken here:
 
-- When the work order's `modifiers` hold `gate:user`, put each decision to the
-  operator as a question, return `awaiting_input` and change nothing. The
-  attempt holding the answers carries on.
-- Otherwise take the decision, list it in the result's `adopted` as
-  `{ step, decision, reason }`, and carry on.
-- A critical decision goes to the operator either way: one that makes a
+- A critical decision goes to the operator as a question: one that makes a
   specification, a contract or a recorded decision the losing side, one that
   cannot be taken back, such as removing a public command or key, or one resting
-  on product intent nothing written states. The result also raises `gate:user`
-  through `raise`, as `{ modifier, reason }`, for the rest of the run.
+  on product intent nothing written states. Return `awaiting_input` and change
+  nothing. The attempt holding the answers carries on.
+- Take every other decision, write it with its reason as an Agent decisions
+  row of the run's deliberation record, and carry on.
 
 Invoked by name, record each such decision in the SDD report with whether
 this step took it or the operator answered it.

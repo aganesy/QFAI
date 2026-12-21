@@ -20,13 +20,12 @@ export const PROJECT_DIR_PLACEHOLDER = "${CLAUDE_PROJECT_DIR}";
 /**
  * The hook input every call supplies unless the caller names another.
  *
- * A `Bash` call naming the forge's CLI. The prompt reminder prints for any input
- * that carries no automated wake-up, so this payload reaches its message.
+ * A prompt the user typed. The install check prints for every prompt, so this
+ * payload reaches its message.
  */
 export const DEFAULT_HOOK_INPUT = JSON.stringify({
-  hook_event_name: "PreToolUse",
-  tool_name: "Bash",
-  tool_input: { command: "gh api repos/owner/repo/actions/runs" },
+  hook_event_name: "UserPromptSubmit",
+  prompt: "Add a retry to the upload client.",
 });
 
 /**

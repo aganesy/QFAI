@@ -127,13 +127,7 @@ describe("the end of the run triggers the review", () => {
       "nothing waits on the user, with no question, approval or choice open",
     );
     const pause = /A report (.+?) is a pause and runs no review/.exec(report)?.[1] ?? "";
-    for (const kind of [
-      "at a chosen scope",
-      "at a halt",
-      "with a gate failing",
-      "CI pending",
-      "with a question",
-    ]) {
+    for (const kind of ["at a halt", "with a gate failing", "CI pending", "with a question"]) {
       expect(pause, kind).toContain(kind);
     }
     expect(report).toContain(
@@ -145,9 +139,9 @@ describe("the end of the run triggers the review", () => {
     const steps = sectionOf(await readShipped(RUN_SKILL), "## The work")
       .split("\n")
       .filter((line) => /^\d+\. /.test(line) && line.includes(RULE));
-    expect(steps).toEqual([
-      `10. **Session feedback.** When the final report closes the user's last task and nothing waits on them, follow ${RULE} once.`,
-    ]);
+    expect(steps).toHaveLength(1);
+    expect(steps[0]).toMatch(/^9\. \*\*Report\*\* /);
+    expect(steps[0]).toContain(`When the report closes the user's last task, follow ${RULE} once.`);
   });
 });
 

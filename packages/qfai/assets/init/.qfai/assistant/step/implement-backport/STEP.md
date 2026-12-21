@@ -45,7 +45,7 @@ to.
 5. Run the release branch's suite and its Lint, Typecheck and Build commands.
 
 Do not push, merge, tag or publish. Those wait for the release approval the
-route asks for.
+run asks for.
 
 ## What it writes
 

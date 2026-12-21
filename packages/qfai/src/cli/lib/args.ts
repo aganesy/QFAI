@@ -129,12 +129,8 @@ export type ParsedArgs = {
     invalidOption?: string;
     /** A token in the subcommand position of `qfai sdd`, `atdd`, `catalog` or `workflow` that names none. */
     unknownSubcommand?: string;
-    /** `--route <route>` for `qfai workflow plan`. */
-    workflowRoute?: string;
-    /** `--in <path|->` for `qfai workflow plan`: the extraction file, or `-` for stdin. */
-    workflowIn?: string;
-    /** `--order` for `qfai workflow plan`: plan an operation on finished work with no extraction. */
-    workflowOrder?: boolean;
+    /** `--type <type>` for `qfai workflow plan`: the work type whose plan is printed. */
+    workflowType?: string;
     /** Whether the caller passed `--help` or `-h`. */
     help: boolean;
     /**
@@ -599,28 +595,24 @@ export function parseArgs(argv: string[], cwd: string): ParsedArgs {
         }
         if (command === "report") {
           options.reportIn = next;
-        } else if (command === "workflow") {
-          if (options.workflowIn !== undefined)
-            markInvalid(`${refusedOption("--in")}: --in is given twice.`);
-          options.workflowIn = next;
         } else {
           markInvalid(notValidHere("--in"));
         }
         break;
       }
-      case "--route": {
+      case "--type": {
         const next = consumeOptionValue();
         if (next === null) {
-          markInvalid(missingValue("--route"));
+          markInvalid(missingValue("--type"));
           break;
         }
         if (command === "workflow") {
-          if (options.workflowRoute !== undefined) {
-            markInvalid(`${refusedOption("--route")}: --route is given twice.`);
+          if (options.workflowType !== undefined) {
+            markInvalid(`${refusedOption("--type")}: --type is given twice.`);
           }
-          options.workflowRoute = next;
+          options.workflowType = next;
         } else {
-          markInvalid(notValidHere("--route"));
+          markInvalid(notValidHere("--type"));
         }
         break;
       }
@@ -636,16 +628,6 @@ export function parseArgs(argv: string[], cwd: string): ParsedArgs {
           options.catalogBrief = true;
         } else {
           markInvalid(notValidHere("--brief"));
-        }
-        break;
-      case "--order":
-        if (command === "workflow") {
-          if (options.workflowOrder === true) {
-            markInvalid(`${refusedOption("--order")}: --order is given twice.`);
-          }
-          options.workflowOrder = true;
-        } else {
-          markInvalid(notValidHere("--order"));
         }
         break;
       case "--run-validate":

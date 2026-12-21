@@ -1,0 +1,13 @@
+type: decide
+summary: Settle a design, a scope or a proposal and record the outcome, before or without a change.
+stages:
+  - id: discussion
+    done: The user chose, and each question and declined option is in the deliberation record.
+    steps:
+      - discussion-research
+      - { step: common-domain-language, passThrough: true }
+      - discussion-interview
+      - { step: triage-decompose, when: "The outcome splits the work into child requests" }
+  - id: close
+    done: The outcome and every follow-up are recorded and committed locally.
+    steps: [triage-close]

@@ -42,10 +42,9 @@ runs, the test is not shown to fail every run, so run it again. With at least
 one pass and one matching failure on that revision, it is flaky: quarantine it.
 Record the runs, their count and the
 failure's signature in the stage report, then report the outcome
-`failing-consistently` with an extraction of the report as a test that fails
-every run, so the decision rules route it again. The stage ends there: the
-stages after it do not run, and the next route's diagnosis and test repair take
-over.
+`failing-consistently`: the test fails every run. The step ends there, and
+the session picks the work type again for the failure, whose diagnosis and
+repair take over.
 
 ## A test that passes every run
 

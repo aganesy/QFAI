@@ -7,7 +7,7 @@ requires: []
 
 # verify-commit
 
-The last step of a change route. It records the run's work as a local commit.
+The step that commits a run that changes tracked files. It records the run's work as a local commit.
 
 ## Reads
 
@@ -22,10 +22,10 @@ The last step of a change route. It records the run's work as a local commit.
 - One commit on the current branch holding the run's changes and, where the run
   wrote one, its deliberation record. No step edits the record's content after
   that commit.
-- In the final report: the commit, and the files it holds. In the
-  `resolve-conflicts` route, also each renumber the merge holds, as old → new.
-  Under a `testsPending` scope, also each pending `QFAI-STORY-006` obligation,
-  with its ID and flow, and that the implement stage writes those tests later.
+- In the final report: the commit, and the files it holds. When the run
+  resolved merge conflicts, also each renumber the merge holds, as old → new.
+  Also each pending `QFAI-STORY-006` obligation,
+  with its ID and flow, and that an implement stage writes those tests later.
 
 A local commit records work; it does not establish formal verification. Push,
 pull request creation and merge each need a user instruction or project policy
@@ -48,7 +48,7 @@ covering that action, target and scope. Commit authority alone covers none of th
    recorded `DELEGATED` does not stop the commit while its named CI check
    is pending under that authority. This permits that commit, not a
    verification-complete claim.
-   Every nondelegated gate must pass, except as the `testsPending` exception
+   Every nondelegated gate must pass, except as the pending-obligation exception
    at the end of this item says.
    A delegated red check stops transport of the same unchanged candidate.
    Under explicit delegation (CI-only or by instruction) covering the
@@ -63,8 +63,8 @@ covering that action, target and scope. Commit authority alone covers none of th
    UNRUN nor a locally runnable gate the agent delegates on its own judgment
    to avoid running it.
    A QFAI gate `FAIL` whose only errors are the `QFAI-STORY-006` obligations
-   it listed `PENDING` under a `testsPending` scope, as `verify-qfai-gate`'s
-   `### Test obligations a scope leaves pending` says, does not stop the
+   it listed `PENDING`, as `verify-qfai-gate`'s
+   `### Test obligations a run leaves pending` says, does not stop the
    commit. The gate stays `FAIL` in the report. Any other error of that gate
    still stops the commit.
 2. Before staging for an ordinary commit, identify the Git repository root
@@ -84,7 +84,7 @@ covering that action, target and scope. Commit authority alone covers none of th
    Never `git add -A`, `git add .` or `git add -f`,
    and never a file git ignores, such as `.qfai/report/*`. A file that was
    already modified before the run and then written by it is committed whole;
-   the final report names it. In the `resolve-conflicts` route, first confirm
+   the final report names it. When the run resolved merge conflicts, first confirm
    that the combined diff in the stage report passed the added-line check, then
    stage the resolved paths and conclude the merge in progress with
    `git commit` and a message that names the base and gives each renumber as
@@ -113,7 +113,7 @@ When the delegated check reports, `verify-repo-gate`'s `## After CI` updates the
 ## Gate
 
 - The commit exists and holds exactly the tracked deliverables the run wrote,
-  or, in the `resolve-conflicts` route, the merge the run concluded. The final
+  or, when the run resolved merge conflicts, the merge the run concluded. The final
   report names each renumber the merge holds.
 - Pending CI is named in the report with the target, current head, run ID or URL
   when available, check, observed outcome and counts, blocker and resume condition.
@@ -126,4 +126,4 @@ When the delegated check reports, `verify-repo-gate`'s `## After CI` updates the
   condition reads: when `<check>` reports for `<head>`, follow
   `verify-repo-gate` `## After CI`.
 - Nothing was pushed, and no pull request or merge was made by this step,
-  except concluding the merge in progress of the `resolve-conflicts` route.
+  except concluding the merge in progress when the run resolved merge conflicts.

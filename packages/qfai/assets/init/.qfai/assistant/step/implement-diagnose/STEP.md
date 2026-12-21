@@ -1,7 +1,7 @@
 ---
 name: implement-diagnose
 owner: qfai-implement
-purpose: "Reproduce a reported failure in one business flow, find its cause and give the one verdict that decides what the run does next. On a fix route the reproduction is a failing test."
+purpose: "Reproduce a reported failure in one business flow, find its cause and give the one verdict that decides what the run does next. In fix work the reproduction is a failing test."
 requires: [common-gate-run]
 ---
 
@@ -26,9 +26,9 @@ argument otherwise.
 ## Procedure
 
 1. Reproduce the failure with the smallest command that shows it. After a
-   baseline measurement, profile the measured path instead. On a route of the
-   `fix` family other than `improve-performance`, the reproduction is a test,
-   as [The failing test](#the-failing-test) states.
+   baseline measurement, profile the measured path instead. In `fix` work
+   whose defect is not slowness, the reproduction is a test, as
+   [The failing test](#the-failing-test) states.
 2. List the cause candidates and rule each one in or out by an observation.
 3. Name the impact: the BF, AC and EX IDs the failure reaches.
 4. Pick exactly one verdict:
@@ -47,14 +47,14 @@ argument otherwise.
 | `check-gap`           | A check misses the case, or a check the project needs does not exist            |
 | `product-race`        | A test fails intermittently because of a race in product code, not in the test  |
 
-The verdict is what the route acts on. Where the route declares this step a
-branch point, some verdicts move the run to another route; the step reports
-the verdict and does not choose the route.
+The verdict is what the run acts on. Some verdicts show the request is another
+type of work, or that there is nothing to change; the step reports the verdict
+and the session picks the type.
 
 ## The failing test
 
-On a route of the `fix` family other than `improve-performance`, a command or
-manual steps alone reproduce nothing. `improve-performance` profiles its
+In `fix` work whose defect is not slowness, a command or
+manual steps alone reproduce nothing. Where the defect is slowness, the step profiles the
 baseline measurement instead, and writes no test here. A test that already exists and fails
 while the defect is present is the reproduction. For `missing-test`, write the
 test that should have caught it, before any production code changes:
@@ -70,18 +70,18 @@ test that should have caught it, before any production code changes:
    that gate to a named CI check, do not run it: record `red: ci-deferred`,
    quoting that instruction, as
    `.qfai/assistant/skill/qfai-implement/references/red-admissibility.md#ci-only-test-gate`
-   states, and the route's code review reads the test against the code
+   states, and the run's code review reads the test against the code
    before the fix.
 3. Record the test path, the command and the failure in the stage report. For
    a `ci-deferred` Red, record the test path, its selector and the check name.
 
-A verdict that moves the work to another route leaves no new test behind:
+A verdict that shows another type of work leaves no new test behind:
 remove the test written here.
 
 ## Read-only mode
 
-A work order may run the step in `read-only` mode, to inspect before a split
-or a hand-off. The step then reproduces only by reading and by commands that
+Where the request asks only to inspect, before a split or a hand-off, the step
+runs read-only. It then reproduces only by reading and by commands that
 change nothing: no install, no migration, no write to a database or a service,
 and not the operation the request asks a person to run.
 
@@ -89,19 +89,19 @@ Where the request bundles several findings, the record holds a verdict for
 each finding, and the result carries the verdict of the first one the request
 lists.
 
-## At a decision point
+## Decisions
 
-Where the route declares this step a decision point, such as agreeing how to
-make a slow path faster:
+Where the step reaches a decision, such as how to make a slow path faster:
 
-- under `gate:user`, put the decision to the operator as a question, return
-  `awaiting_input` and change nothing;
-- otherwise take the decision and write it, with its reason, as an Agent
+- put a critical decision, as `.qfai/assistant/rule/workflow.md#work-types`
+  defines one, to the operator as a question, return `awaiting_input` and
+  change nothing;
+- take every other decision and write it, with its reason, as an Agent
   decisions row of the run's deliberation record.
 
 ## What it writes
 
-- The failing test, on a route of the `fix` family. It is the only file the
+- The failing test, in `fix` work. It is the only file the
   step changes: no product code, other test, story or contract file changes.
 - Elsewhere, and in read-only mode, the step changes no file git tracks, and
   the result names no changed file.
@@ -114,7 +114,7 @@ Inside a workflow run, the result carries:
   `not-ours`, `duplicate`, `needs-info`, `surface-conflict`, `check-gap`,
   `product-race`;
 - `matchedIds`, which names the BF, AC or EX IDs of the bound flow that the
-  next work order acts on. For `missing-test` it names the EX that states the
+  next step acts on. For `missing-test` it names the EX that states the
   case, or the AC the case falls under where no EX states it. In the second
   case it also names the contract rule that owns that AC: the one rule whose
   Examples cell cites that AC's examples. Where several do, it says so and
@@ -126,7 +126,7 @@ Inside a workflow run, the result carries:
 
 The step is done when one verdict is recorded with the observation that
 supports it, and no tracked file changed but the failing test. That
-observation is the reproduction: on a `fix` route the test's observed Red, or
+observation is the reproduction: in `fix` work the test's observed Red, or
 its `ci-deferred` Red where the Test entry is `CI only: <check name>` or the
 user's instruction for this run delegates that gate to a named CI check, and
 for `needs-info` the attempts that could not reproduce it.

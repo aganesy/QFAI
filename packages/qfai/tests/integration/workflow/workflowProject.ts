@@ -1,6 +1,6 @@
 /**
  * The minimal project a built-CLI `workflow plan` case runs in, with no `qfai init`: one stub
- * `STEP.md` per step a package plan runs. The plans stay in the package.
+ * `STEP.md` per step a package plan names. The plans stay in the package.
  */
 import { spawnSync } from "node:child_process";
 import { mkdir, mkdtemp, readdir, readFile, writeFile } from "node:fs/promises";
@@ -30,7 +30,7 @@ function stepName(entry: unknown): string | undefined {
   return typeof entry.step === "string" ? entry.step : undefined;
 }
 
-// Every step the package's plans run.
+// Every step the package's plans name.
 export async function planStepNames(): Promise<Set<string>> {
   const steps = new Set<string>();
   for (const name of await readdir(PLANS)) {
@@ -76,12 +76,11 @@ function parsed(stdout: string): unknown {
   }
 }
 
-/** `qfai workflow <args>` run by the built CLI in `root`, with `stdin` piped in when given. */
-export function workflow(root: string, args: string[], stdin?: string): CliRun {
+/** `qfai workflow <args>` run by the built CLI in `root`. */
+export function workflow(root: string, args: string[]): CliRun {
   const result = spawnSync(process.execPath, [CLI, "workflow", ...args], {
     cwd: root,
     encoding: "utf8",
-    ...(stdin === undefined ? {} : { input: stdin }),
   });
   return {
     status: result.status,
@@ -89,14 +88,6 @@ export function workflow(root: string, args: string[], stdin?: string): CliRun {
     stderr: result.stderr,
     json: parsed(result.stdout),
   };
-}
-
-/** Writes `value` as JSON to `name` under `root`, returning the path relative to `root`. */
-export async function writeJson(root: string, name: string, value: unknown): Promise<string> {
-  const file = path.join(root, ...name.split("/"));
-  await mkdir(path.dirname(file), { recursive: true });
-  await writeFile(file, `${JSON.stringify(value, null, 2)}\n`);
-  return name;
 }
 
 /** Every file and directory under `root`, as sorted relative paths. */

@@ -8,7 +8,7 @@ requires: [common-gate-run]
 # verify-repo-gate
 
 The repository gates, the fix loop over every failing gate except the test
-obligations a `testsPending` scope leaves pending, and the two outputs: the evidence a person reads and the verdict downstream gates read.
+obligations a run leaves pending, and the two outputs: the evidence a person reads and the verdict downstream gates read.
 
 ## Reads
 
@@ -99,7 +99,7 @@ the captures it read, as `verify-output-contract.md` says.
 
 Quality gates are the decision mechanism. Fix until PASS.
 
-In a route the code review has already read the diff, and the verify stage
+In a workflow run the code review has already read the diff, and the verify stage
 holds no review. A repair this loop
 makes is therefore listed in the final report with its diff, as a change made
 after the code review, and the user sees it there. Invoked by name, the run's
@@ -108,10 +108,10 @@ one code review reads the repair, as `qfai-verify`'s `## Review` section says.
 - If failing, produce an actionable fix list (not vague). Stop and escalate
   when a gate fails without one, unless its only failures are the pending
   obligations the next item leaves alone.
-- Under a `testsPending` scope, the `QFAI-STORY-006` obligations
+- The `QFAI-STORY-006` obligations
   `verify-qfai-gate` lists as `PENDING` are not repaired: the loop neither
-  writes their tests, reruns a gate for them nor escalates them, since the
-  implement stage the scope leaves out writes those tests. Every other failure,
+  writes their tests, reruns a gate for them nor escalates them, since a later
+  implement stage writes those tests. Every other failure,
   of the QFAI gate included, keeps the loop.
 - Before attributing a failure to the change, run the gate on the base commit,
   as `common-gate-run`'s `## A failure that predates the change` says. A
@@ -129,7 +129,7 @@ one code review reads the repair, as `qfai-verify`'s `## Review` section says.
   `/qfai-sdd` or `/qfai-implement`.
 - A fix made after the code review is listed in the final report with its
   diff. No review runs again.
-- In a `resolve-conflicts` run for one of several branches, the fix loop
+- In a run that resolves conflicts for one of several branches, the fix loop
   repairs nothing: a failing gate undoes the merge (`git merge --abort`, or
   `git reset --merge ORIG_HEAD` after the commit), and the branch is held.
 
@@ -182,7 +182,7 @@ report. A lint-only scope without these bodies needs no acceptance report.
 | Acceptance bodies          | Empty, implemented and unclassified body counts, with each counting unit and file references. Keep BF test bodies and AC test bodies separate; test bodies are not unique obligations. Use UNKNOWN, not zero, for a count inspection did not establish. |
 | Asserted behavior and runs | The actual assertion that observes each implemented body's BF or AC, and its actual run results with evidence references. An annotation alone does not establish the assertion or its execution.                                                        |
 | Observed outcomes          | PASS, FAIL, skipped, UNRUN and pending observations, with their logs or evidence references. Only an actual run supplies an execution result. A passing empty body establishes no behavioral proof.                                                     |
-| Remaining work             | Identified unfinished BF/AC bodies and files, the actual owner or UNASSIGNED, completion criteria and the next route. Use `write-acceptance-tests` to write the remaining bodies under its existing acceptance-writing rules.                           |
+| Remaining work             | Identified unfinished BF/AC bodies and files, the actual owner or UNASSIGNED, completion criteria and the next step. Use `implement-acceptance` to write the remaining bodies under its existing acceptance-writing rules.                              |
 
 Do not derive completed ACs by subtracting empty bodies from the suite's pass
 total. An assertion for another EX does not complete an empty AC body. Zero
@@ -201,7 +201,7 @@ FAIL remains FAIL, and the acceptance-writing completion gate is unchanged.
 When using the existing optional `verify.json` summary, keep one or two short
 sentences naming remaining work, its owner or UNASSIGNED, and the detailed
 report reference. Put the table in the human report, without new JSON fields,
-statuses, scopes, gates or routes.
+statuses, scopes or gates.
 
 ### Full collection evidence
 

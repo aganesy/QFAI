@@ -142,16 +142,15 @@ is.
 Step 11 replaces each shipped skill and each shipped step directory under
 `.qfai/assistant/step/` with the installed package's copy, a copy the project
 changed included, with any untracked file or uncommitted edit in it. Step 12 lists under `## For a person` each check
-a shipped plan needs that fails, such as a `qfai.config.yaml` routing
-override that drops a reviewer the defaults require. It also lists, as an
+a shipped plan needs that fails, such as a step a plan names that is not
+installed. It also lists, as an
 `old-path` item, each line of a tracked project file that still names a 1.x
 path, and it prints `## Files scanned` with the number of files it read, or a note that the project
 is not a git repository. The
 migration does not rewrite skills, agents or documents you wrote. The path table
 in `references/migration-guide.md` of the migration skill gives the 2.x path for
-each 1.x path. Rerunning step 11 settles what it installs; a routing override is
-yours to change. Step 11 also installs
-the reminder hooks `qfai init` installs, in `.claude/settings.json` and
+each 1.x path. Rerunning step 11 settles what it installs. Step 11 also installs
+the hooks `qfai init` installs, in `.claude/settings.json` and
 `.codex/hooks.json`, through the same merge, and brings the text they print,
 `.agents/rules/reminders.json`, to the package's copy.
 
@@ -226,46 +225,17 @@ first complete run, rerun the steps and confirm that they change no files.
 Once step 12 exits 0 and validation passes, send the project's first
 free-text change request to `qfai-run`.
 
-## Workflow routes and payloads
+## Work types and plans
 
-`npx qfai workflow` chooses each run's route from the current route catalog.
-The `qfai workflow` entry in the
-[QFAI contract index](https://github.com/aganesy/QFAI/blob/main/.qfai/spec/03_contract/contracts.md#contract-index)
-gives the catalog's location.
-The five route ids of earlier 2.0.0 builds are retired. A run record written under
-one is read under its successor, and the record itself is never rewritten.
+`qfai-run` reads a request that changes tracked files and picks one of five work types: `fix`,
+`change`, `upkeep`, `decide` or `release`. `npx qfai workflow plan --type <type>` prints that
+type's stages, steps and completion criteria as one JSON document and writes nothing.
 
-| Retired id       | Read as                                                                    |
-| ---------------- | -------------------------------------------------------------------------- |
-| `direct`         | `edit-text`                                                                |
-| `bugfix`         | `fix-defect`                                                               |
-| `bounded-change` | `add-feature`                                                              |
-| `feature`        | `prototype-feature` when the run has a prototype stage, else `add-feature` |
-| `discovery`      | `decide-design`                                                            |
-
-`status` and every report show the successor. An unfinished run on a retired id
-cannot continue: every write operation and `resume` refuse it `fail-closed` with
-cause `contract-undeclared`, naming the route. A `stop` still cancels it. State
-the request again to start a new run.
-
-What changed in the payloads and plans:
-
-- A route proposal carries `extraction`: the request's intent, entry flags,
-  qualifiers, signals, risks, gate, artifacts and confidence. The CLI chooses
-  the route from it. `candidateRoute`, `requiredStages` and `optionalSteps` are
-  gone, and a proposal that carries one is refused as an unknown key.
-- A plan no longer carries `when`, on a stage or on a step, and no step is
-  marked `proposed`. Every step of a plan runs.
-- A step marked `passThrough: true` still runs. When it has nothing to write, it
-  records a pass in the stage result's `passes`, and `accept` refuses the pass
-  while work it owns remains.
-- A plan carries `family`, `defaultModifiers`, `decisionPoints`, `releasePoint`
-  and `branchPoints`. A step entry is a step name or `{ step, mode, passThrough }`.
-  Plans ship in the package, and a project does not edit them.
-- A run's `summary.json` adds `modifiers`, `reroutes` and `closure`.
-- The routing defaults moved from `assets/defaults/agent-routing.yml` to one
-  file per owner under `assets/defaults/agent-routing/`, read in file-name order
-  as one list. No entry changed. A `routing:` entry in `qfai.config.yaml` still
-  replaces the default entry of the same name.
-- The new `qfai-triage` skill owns the routes that end without a change. Step 11
-  installs it with the other shipped skills.
+- A step with `when` runs only where its condition holds; the session judges it. A step marked
+  `passThrough: true` always runs and may show it has nothing to write. Every other step runs.
+- A decision that contradicts a specification, a contract or a recorded decision, cannot be taken
+  back, or rests on product intent nothing written states goes to you. You also approve each release.
+- Plans ship in the package under `assets/defaults/workflows/`, one file per type, and a project
+  does not edit them.
+- The `qfai-triage` skill handles a request that ends without a tracked change when you invoke it
+  by name. Step 11 installs it with the other shipped skills.

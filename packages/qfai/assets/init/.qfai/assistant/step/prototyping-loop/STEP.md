@@ -94,13 +94,11 @@ it needs, such as a login or seed data. The live app is already running at
 preflight, and the build owner keeps it running, so each link answers and the
 reviewer drives those routes directly.
 
-A restyle's edits are product code. The route's implement stage carries them:
-there they are change-noted, gated, tested and committed. So a restyle needs a
-scope that includes the implement stage. A request extracted with the
-qualifier `restyle` is planned with only such scopes.
+A restyle's edits are product code. The run's implement stage carries them:
+there they are change-noted, gated, tested and committed.
 
-If the route's scope has no implement stage, stop and ask the user to re-plan
-before iteration 00.
+Where no implement stage follows, as when the skill is invoked by name, stop
+and ask the user to start the restyle as a change request before iteration 00.
 
 ### Before a restyle edits anything
 
@@ -132,7 +130,7 @@ Put the audit and the level to the user before the first edit, so they can
 steer it. A screen that is already good is not changed to be different: at
 `none`, iteration 00 applies only the refinements the user accepted, and
 when the user accepts none, the run ends there as **Stopped**, with no edit
-and no handoff; the route's later stages then change nothing, and the final
+and no handoff; the run's later stages then change nothing, and the final
 report says the screens were left as they were. Under a no-question mode, the
 level is taken as an assumption the report names; at `none` nobody can accept
 a refinement, so the run stops before iteration 00.
@@ -285,7 +283,7 @@ rejection, also append one `request` line to `progress.md`: the `iter-NN` it
 answered and the user's words, quoted. `prototyping-handoff` reads these lines
 to offer the user's corrections as rules.
 
-How the session ends decides the route:
+How the session ends decides what follows:
 
 - **A pick, a combination or a rejection** — the answer to an iteration with
   variants — runs the next iteration as one prototype: the variant picked, the

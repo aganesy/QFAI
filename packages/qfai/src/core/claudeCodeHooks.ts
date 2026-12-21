@@ -26,9 +26,9 @@
  * so the template lists each shipped skill.
  *
  * The groups carry no message text. Each runs a fixed reader over
- * `.agents/rules/reminders.json`, which `qfai init` refreshes wherever the
- * project has not edited it, so a changed message reaches an existing project
- * without this file changing at all.
+ * `.agents/rules/reminders.json`, so a changed message needs no change to this
+ * file. `qfai init` writes that file when it is missing and leaves an existing
+ * one as it is; `qfai init --force` overwrites it with the shipped text.
  */
 
 import { createHash } from "node:crypto";
@@ -206,10 +206,7 @@ function templateGroups(templateText: string): Map<string, readonly unknown[]> |
  * as text rather than as objects so a project file that is not JSON at all is
  * an answer this function gives, not an exception the caller has to catch.
  */
-export function mergeDocumentationClarityHooks(
-  existingText: string,
-  templateText: string,
-): HookMergeResult {
+export function mergeHookGroups(existingText: string, templateText: string): HookMergeResult {
   const groupsByEvent = templateGroups(templateText);
   if (groupsByEvent === null) {
     return { outcome: "unreadable", reason: "the shipped template declares no hooks" };

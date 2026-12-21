@@ -206,22 +206,21 @@ describe("shipped assistant docs invoke qfai through the canonical launcher", ()
     }
   });
 
-  // A one-command operation route used to load the whole operating baseline only to
-  // find the preflight. The entry states the common case in place and the baseline
-  // keeps a pointer, so the long file is not read for it.
+  // The entry names the launcher in place and the baseline keeps a pointer, so the long file is
+  // not read to plan.
   // QFAI:EX-0001-0194-43
-  it("states the common preflight in qfai-run and keeps only a pointer in the baseline", async () => {
+  it("names the launcher in qfai-run and keeps only a pointer in the baseline", async () => {
     const reference = ".qfai/assistant/rule/references/launcher-preflight.md";
     for (const root of [SHIPPED_ASSISTANT_ROOT, ROOT_ASSISTANT_MIRROR]) {
       const run = (
         await readFile(path.join(repoRoot, root, "skill/qfai-run/SKILL.md"), "utf-8")
       ).replace(/\s+/g, " ");
-      const intro = run.split("## What this skill never does")[0] ?? "";
-      expect(intro).toContain("Run the launcher preflight before planning.");
-      expect(intro).toContain(
-        "When this checkout has `node_modules/.bin/qfai` and no merge since its install changed the lockfile or `package.json`, it passes",
+      expect(run).toContain(
+        "Run `npx qfai workflow plan --type <type>` (or `node_modules/.bin/qfai`).",
       );
-      expect(intro).toContain(`Otherwise, as for a Plug'n'Play project, read \`${reference}\`.`);
+      expect(run).toContain(
+        "If the launcher is missing or the plan is refused, read `references/operator-screens.md`.",
+      );
       expect(run).not.toContain("shared-skill-operating-baseline.md#canonical-qfai-launcher");
 
       const baseline = await readFile(

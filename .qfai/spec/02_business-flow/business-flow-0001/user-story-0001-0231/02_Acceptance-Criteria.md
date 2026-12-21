@@ -39,7 +39,7 @@ Feature: Send session feedback to QFAI when the work is complete
     Given `qfai-run` gives its final report
     When the report closes the user's last task and nothing waits on the user
     Then the agent follows `.agents/rules/session-feedback.md` once, after the report
-    And a report at a chosen scope, at a halt, with a gate failing or CI pending, or with a question is a pause that runs no review
+    And a report at a halt, with a gate failing or CI pending, or with a question is a pause that runs no review
 
   # AC-0001-0231-07
   Scenario: A correction the user gave twice is proposed for the project, apart from the QFAI issues

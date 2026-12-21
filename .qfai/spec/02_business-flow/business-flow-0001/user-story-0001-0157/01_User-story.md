@@ -2,4 +2,4 @@
 
 ## User Story
 
-As a reviewer, I want a `REVISE` verdict of a route's code review to block completion, so that a change is never reported done over an open review finding.
+As a reviewer, I want a `REVISE` verdict of a run's code review to block completion, so that a change is never reported done over an open review finding.

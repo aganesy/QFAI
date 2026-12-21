@@ -1,0 +1,19 @@
+type: release
+summary: Prepare a release, a backport or its notes, and carry it out only with the user's approval.
+stages:
+  - id: prepare
+    done: The release content is ready and reviewed.
+    review: code
+    steps:
+      - { step: implement-backport, when: "A merged change is carried onto a release branch" }
+      - { step: verify-release-notes, when: "The release needs notes" }
+      - { step: verify-change-note, passThrough: true }
+  - id: verify
+    done: Every gate in scope passed and the change is committed locally.
+    steps: [verify-qfai-gate, verify-repo-gate, verify-commit]
+  - id: release
+    done: The operation ran, or a person received its steps, and the result is reported.
+    steps:
+      - { step: triage-operate, when: "The user delegated the release operation to the session" }
+      - { step: triage-handoff, when: "Only a person can run the operation" }
+releasePoint: release

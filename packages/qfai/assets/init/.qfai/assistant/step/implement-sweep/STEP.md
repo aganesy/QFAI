@@ -42,11 +42,12 @@ result where there is one.
    baseline.
 4. Run the relevant suite.
 
-## At the decision point
+## The decision
 
-The choice between fix and baseline is this step's decision point.
+The choice between fix and baseline is this step's decision.
 
-- Under `gate:user`, put the list of findings, each with the recommended
+- Where a choice is critical, as `.qfai/assistant/rule/workflow.md#work-types`
+  defines, put the list of findings, each with the recommended
   choice, to the operator as one question, return `awaiting_input` and change
   nothing. The attempt that holds the answer carries it out.
 - Otherwise take the decision and write the finding, choice and reason as an

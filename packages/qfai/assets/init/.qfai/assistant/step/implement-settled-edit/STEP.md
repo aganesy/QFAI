@@ -10,7 +10,7 @@ requires: []
 A delegated release can need an edit its release documents make by hand,
 such as the version set in the files and fields they name. No example states
 it and no test proves it, so the steps that work from a flow's examples
-cannot make it. This step makes that edit and nothing else, and the route's
+cannot make it. This step makes that edit and nothing else, and the run's
 code review and gates read it like any other change.
 
 The step acts only for a delegated release. Every other request, however
@@ -18,18 +18,14 @@ exact its values, goes through the flow's examples and tests.
 
 ## Passes when
 
-Read first: the extraction the run planned from, and the work order's
-request. The step passes when the request names no hand-made release edit of
-a delegated release: the extraction does not name both the `release`
-artifact and the `release-delegated` qualifier, or the request names no
-file, field and value to set. The pass names the extraction and request it
-read.
+Read first: the request. The step passes when the request names no hand-made
+release edit of a delegated release: it quotes no release instruction of the
+user's, or names no file, field and value to set. The pass names the request
+it read.
 
 ## Reads
 
-- The extraction the run planned from, for the `release` artifact and the
-  `release-delegated` qualifier.
-- The work order's request: the instruction quoted word for word with its
+- The request: the instruction quoted word for word with its
   source, the approval row in `decisions.md` it cites, each value to set,
   and the files and fields the edit goes in. For a version edit, these are
   the quoted release instruction, the version the user named, and the files
@@ -63,7 +59,7 @@ read.
    line, formatting or file, and no value a tool would derive from the one
    named.
 6. Add no example and no test. The release already settled the value; the
-   route's code review and its gates check the edit.
+   run's code review and its gates check the edit.
 
 ## What it writes
 

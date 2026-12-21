@@ -14,10 +14,7 @@ import { fileURLToPath } from "node:url";
 
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
-import {
-  mergeDocumentationClarityHooks,
-  serializeClaudeSettings,
-} from "../../../src/core/claudeCodeHooks.js";
+import { mergeHookGroups, serializeClaudeSettings } from "../../../src/core/claudeCodeHooks.js";
 import { loadConfig } from "../../../src/core/config.js";
 import { readTurnEndChecks, runTurnEndHook } from "../../../src/core/turnEndHook.js";
 import { removeTempTree } from "../../helpers/tempTree.js";
@@ -653,15 +650,12 @@ describe("the turn-end groups qfai init writes", () => {
         Stop: [{ hooks: [{ type: "command", statusMessage: "Project stop", command: "true" }] }],
       },
     };
-    const first = mergeDocumentationClarityHooks(JSON.stringify(own), template);
+    const first = mergeHookGroups(JSON.stringify(own), template);
     if (first.outcome !== "merged") throw new Error(first.outcome);
     const stop = Reflect.get(Object(first.settings.hooks), "Stop");
     expect(Array.isArray(stop) ? stop.length : 0).toBe(2);
     expect(turnEndEntries(first.settings, "Stop")).toHaveLength(1);
-    const second = mergeDocumentationClarityHooks(
-      serializeClaudeSettings(first.settings),
-      template,
-    );
+    const second = mergeHookGroups(serializeClaudeSettings(first.settings), template);
     expect(second.outcome).toBe("already-present");
   });
 });

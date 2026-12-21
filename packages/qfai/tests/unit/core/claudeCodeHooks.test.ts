@@ -17,7 +17,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   INSTALL_CHECK_HOOK_MARKER,
-  mergeDocumentationClarityHooks,
+  mergeHookGroups,
   serializeClaudeSettings,
 } from "../../../src/core/claudeCodeHooks.js";
 import { expectNoEmbeddedReminderText } from "../../helpers/reminderAssertions.js";
@@ -59,7 +59,7 @@ const TEMPLATE = JSON.stringify({
 });
 
 function mergedSettings(existing: string): Record<string, unknown> {
-  const result = mergeDocumentationClarityHooks(existing, TEMPLATE);
+  const result = mergeHookGroups(existing, TEMPLATE);
   if (result.outcome !== "merged") {
     throw new Error(`expected a merge, got ${result.outcome}`);
   }
@@ -88,9 +88,9 @@ function groupsFor(settings: Record<string, unknown>, event: string): unknown[] 
   return groups;
 }
 
-describe("mergeDocumentationClarityHooks", () => {
+describe("mergeHookGroups", () => {
   it("adds both events to a settings file that has no hooks at all", () => {
-    const result = mergeDocumentationClarityHooks(
+    const result = mergeHookGroups(
       JSON.stringify({ permissions: { allow: ["Bash(git status)"] } }),
       TEMPLATE,
     );
@@ -125,7 +125,7 @@ describe("mergeDocumentationClarityHooks", () => {
 
   it("is a no-op on a second run", () => {
     const first = mergedSettings(JSON.stringify({ hooks: {} }));
-    const again = mergeDocumentationClarityHooks(serializeClaudeSettings(first), TEMPLATE);
+    const again = mergeHookGroups(serializeClaudeSettings(first), TEMPLATE);
 
     expect(again.outcome).toBe("already-present");
   });
@@ -144,10 +144,7 @@ describe("mergeDocumentationClarityHooks", () => {
 
   it("names only the events it actually added to", () => {
     const first = groupsFor(mergedSettings("{}"), "PreToolUse")[0];
-    const result = mergeDocumentationClarityHooks(
-      JSON.stringify({ hooks: { PreToolUse: [first] } }),
-      TEMPLATE,
-    );
+    const result = mergeHookGroups(JSON.stringify({ hooks: { PreToolUse: [first] } }), TEMPLATE);
 
     expect(result.outcome).toBe("merged");
     if (result.outcome !== "merged") return;
@@ -209,15 +206,15 @@ describe("mergeDocumentationClarityHooks", () => {
       hooks: { PostToolUse: [own, older] },
     });
 
-    const result = mergeDocumentationClarityHooks(existing, template);
+    const result = mergeHookGroups(existing, template);
     expect(result.outcome).toBe("merged");
     if (result.outcome !== "merged") return;
     expect(result.events).toEqual(["PostToolUse"]);
     expect(groupsFor(result.settings, "PostToolUse")).toEqual([own, older, missing]);
     expect(result.settings.permissions).toEqual({ allow: ["Bash(git status)"] });
-    expect(
-      mergeDocumentationClarityHooks(serializeClaudeSettings(result.settings), template).outcome,
-    ).toBe("already-present");
+    expect(mergeHookGroups(serializeClaudeSettings(result.settings), template).outcome).toBe(
+      "already-present",
+    );
   });
 
   it("includes repeated markers in a hook group's identity", () => {
@@ -233,16 +230,16 @@ describe("mergeDocumentationClarityHooks", () => {
     const sameMarkers = JSON.stringify({
       hooks: { PostToolUse: [{ matcher: "Write|Edit", hooks: [entry, entry] }] },
     });
-    expect(mergeDocumentationClarityHooks(existing, sameMarkers).outcome).toBe("already-present");
+    expect(mergeHookGroups(existing, sameMarkers).outcome).toBe("already-present");
 
     const template = JSON.stringify({ hooks: { PostToolUse: [singleMarkerGroup] } });
-    const result = mergeDocumentationClarityHooks(existing, template);
+    const result = mergeHookGroups(existing, template);
     expect(result.outcome).toBe("merged");
     if (result.outcome !== "merged") return;
     expect(groupsFor(result.settings, "PostToolUse")).toEqual([existingGroup, singleMarkerGroup]);
-    expect(
-      mergeDocumentationClarityHooks(serializeClaudeSettings(result.settings), template).outcome,
-    ).toBe("already-present");
+    expect(mergeHookGroups(serializeClaudeSettings(result.settings), template).outcome).toBe(
+      "already-present",
+    );
   });
 
   it("treats a marker written by hand as carrying that group", () => {
@@ -259,7 +256,7 @@ describe("mergeDocumentationClarityHooks", () => {
       },
     });
 
-    const result = mergeDocumentationClarityHooks(byHand, TEMPLATE);
+    const result = mergeHookGroups(byHand, TEMPLATE);
     expect(result.outcome).toBe("merged");
     if (result.outcome !== "merged") return;
     expect(result.events).toEqual(["PostToolUse"]);
@@ -273,7 +270,7 @@ describe("mergeDocumentationClarityHooks", () => {
       hooks: { PreToolUse: [{ matcher: "Bash", hooks: [{ type: "command", command: "./x.sh" }] }] },
     });
 
-    const result = mergeDocumentationClarityHooks("{}", anonymous);
+    const result = mergeHookGroups("{}", anonymous);
     expect(result.outcome).toBe("unreadable");
     if (result.outcome !== "unreadable") return;
     expect(result.reason).toContain("status message");
@@ -285,7 +282,7 @@ describe("mergeDocumentationClarityHooks", () => {
     ["a `hooks` value that is not an object", JSON.stringify({ hooks: "off" })],
     ["an event whose value is not an array", JSON.stringify({ hooks: { PreToolUse: {} } })],
   ])("refuses a settings file that is %s", (_label, existing) => {
-    const result = mergeDocumentationClarityHooks(existing, TEMPLATE);
+    const result = mergeHookGroups(existing, TEMPLATE);
 
     expect(result.outcome).toBe("unreadable");
     if (result.outcome !== "unreadable") return;
@@ -293,10 +290,8 @@ describe("mergeDocumentationClarityHooks", () => {
   });
 
   it("refuses a template that declares no hooks", () => {
-    expect(mergeDocumentationClarityHooks("{}", JSON.stringify({ hooks: {} })).outcome).toBe(
-      "unreadable",
-    );
-    expect(mergeDocumentationClarityHooks("{}", "{}").outcome).toBe("unreadable");
+    expect(mergeHookGroups("{}", JSON.stringify({ hooks: {} })).outcome).toBe("unreadable");
+    expect(mergeHookGroups("{}", "{}").outcome).toBe("unreadable");
   });
 
   it("copies the template rather than aliasing it", () => {
@@ -369,7 +364,7 @@ describe("an earlier release's hook groups", () => {
     const own = { matcher: "Bash", hooks: [{ type: "command", command: "./own.sh" }] };
     const existing = JSON.stringify({ hooks: { [event]: [own, group, own] } });
 
-    const result = mergeDocumentationClarityHooks(existing, SHIPPED);
+    const result = mergeHookGroups(existing, SHIPPED);
     expect(result.outcome).toBe("merged");
     if (result.outcome !== "merged") return;
     const groups = groupsFor(result.settings, event);
@@ -383,7 +378,7 @@ describe("an earlier release's hook groups", () => {
   });
 
   it("brings a whole earlier file to the shipped hooks, and a second run changes nothing", () => {
-    const result = mergeDocumentationClarityHooks(JSON.stringify(EARLIER), SHIPPED);
+    const result = mergeHookGroups(JSON.stringify(EARLIER), SHIPPED);
     expect(result.outcome).toBe("merged");
     if (result.outcome !== "merged") return;
     // The fixture holds two spellings of the group. Each becomes the shipped
@@ -395,7 +390,7 @@ describe("an earlier release's hook groups", () => {
     }
     expect(result.edited).toEqual([]);
 
-    const again = mergeDocumentationClarityHooks(serializeClaudeSettings(result.settings), SHIPPED);
+    const again = mergeHookGroups(serializeClaudeSettings(result.settings), SHIPPED);
     expect(again).toEqual({ outcome: "already-present", edited: [] });
   });
 
@@ -406,7 +401,7 @@ describe("an earlier release's hook groups", () => {
     const edited = { ...first, matcher: "our-own-matcher" };
     const existing = JSON.stringify({ hooks: { UserPromptSubmit: [edited] } });
 
-    const result = mergeDocumentationClarityHooks(existing, SHIPPED);
+    const result = mergeHookGroups(existing, SHIPPED);
     expect(result.outcome).toBe("merged");
     if (result.outcome !== "merged") return;
     expect(groupsFor(result.settings, "UserPromptSubmit")[0]).toEqual(edited);
@@ -424,7 +419,7 @@ describe("the permission entries the template declares", () => {
   });
 
   function merged(existing: string): Record<string, unknown> {
-    const result = mergeDocumentationClarityHooks(existing, WITH_ALLOW);
+    const result = mergeHookGroups(existing, WITH_ALLOW);
     if (result.outcome !== "merged") throw new Error(`expected a merge, got ${result.outcome}`);
     return result.settings;
   }
@@ -450,19 +445,20 @@ describe("the permission entries the template declares", () => {
   });
 
   it("reports the entries apart from the hook events, and is a no-op on a second run", () => {
-    const result = mergeDocumentationClarityHooks("{}", WITH_ALLOW);
+    const result = mergeHookGroups("{}", WITH_ALLOW);
     expect(result.outcome).toBe("merged");
     if (result.outcome !== "merged") return;
     expect(result.events).toEqual(["PreToolUse", "PostToolUse"]);
     expect(result.permissionsAdded).toBe(true);
-    expect(
-      mergeDocumentationClarityHooks(serializeClaudeSettings(result.settings), WITH_ALLOW),
-    ).toEqual({ outcome: "already-present", edited: [] });
+    expect(mergeHookGroups(serializeClaudeSettings(result.settings), WITH_ALLOW)).toEqual({
+      outcome: "already-present",
+      edited: [],
+    });
   });
 
   it("adds the entries alone to a file that already carries every hook group", () => {
     const hooksOnly = serializeClaudeSettings(mergedSettings("{}"));
-    const result = mergeDocumentationClarityHooks(hooksOnly, WITH_ALLOW);
+    const result = mergeHookGroups(hooksOnly, WITH_ALLOW);
     expect(result.outcome).toBe("merged");
     if (result.outcome !== "merged") return;
     expect(result.events).toEqual([]);
@@ -473,7 +469,7 @@ describe("the permission entries the template declares", () => {
     ["`permissions` that is not an object", JSON.stringify({ permissions: [] })],
     ["`permissions.allow` that is not an array", JSON.stringify({ permissions: { allow: "x" } })],
   ])("refuses a settings file with %s", (_label, existing) => {
-    const result = mergeDocumentationClarityHooks(existing, WITH_ALLOW);
+    const result = mergeHookGroups(existing, WITH_ALLOW);
     expect(result.outcome).toBe("unreadable");
     if (result.outcome !== "unreadable") return;
     expect(result.reason).toContain("permissions");
@@ -524,7 +520,7 @@ describe("the install check group from before notification filtering", () => {
       permissions: { allow: ["Bash(git status)"], deny: ["Bash(rm:*)"] },
       hooks: { UserPromptSubmit: [own, group, after] },
     };
-    const result = mergeDocumentationClarityHooks(JSON.stringify(existing), SHIPPED);
+    const result = mergeHookGroups(JSON.stringify(existing), SHIPPED);
     expect(result.outcome).toBe("merged");
     if (result.outcome !== "merged") throw new Error(`expected a merge, got ${result.outcome}`);
     expect(groupsFor(result.settings, "UserPromptSubmit").slice(0, 3)).toEqual([
@@ -551,16 +547,17 @@ describe("the install check group from before notification filtering", () => {
         : undefined;
     expect(Array.isArray(allow) ? allow[0] : undefined).toBe("Bash(git status)");
     expectNoEmbeddedReminderText(JSON.stringify(current), MESSAGES);
-    expect(
-      mergeDocumentationClarityHooks(serializeClaudeSettings(result.settings), SHIPPED),
-    ).toEqual({ outcome: "already-present", edited: [] });
+    expect(mergeHookGroups(serializeClaudeSettings(result.settings), SHIPPED)).toEqual({
+      outcome: "already-present",
+      edited: [],
+    });
   });
 
   // QFAI:EX-0001-0021-09
   it("is kept on every merge once the project edited it", () => {
     const group = groupBeforeNotificationFiltering();
     const edited = withCommand(group, "project-node");
-    const result = mergeDocumentationClarityHooks(
+    const result = mergeHookGroups(
       JSON.stringify({ hooks: { UserPromptSubmit: [edited] } }),
       SHIPPED,
     );
@@ -574,8 +571,9 @@ describe("the install check group from before notification filtering", () => {
       ),
     ).toEqual([edited]);
     expect(result.edited).toEqual([note]);
-    expect(
-      mergeDocumentationClarityHooks(serializeClaudeSettings(result.settings), SHIPPED),
-    ).toEqual({ outcome: "already-present", edited: [note] });
+    expect(mergeHookGroups(serializeClaudeSettings(result.settings), SHIPPED)).toEqual({
+      outcome: "already-present",
+      edited: [note],
+    });
   });
 });

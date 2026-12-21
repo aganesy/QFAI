@@ -1,16 +1,16 @@
 ---
 name: common-review-cycle
 owner: common
-purpose: "Run a review the route or the parent skill calls for: dispatch the independent reviewers once, fix or answer every finding, and report the result."
+purpose: "Run a review the plan or the parent skill calls for: dispatch the independent reviewers once, fix or answer every finding, and report the result."
 requires: []
 ---
 
 # common-review-cycle
 
-A route runs this only where its plan marks a stage `review: spec` or
+A workflow run runs this only where its plan marks a stage `review: spec` or
 `review: code`, after that stage's last step: the specification review when the
 stage changed a story-tree or contract file, and the code review over the
-route's whole diff. No other stage of a route is reviewed. A parent skill
+run's whole diff. No other stage of a run is reviewed. A parent skill
 invoked by name runs it once, after its last step. Each run reviews its target
 against one revision.
 
@@ -21,14 +21,14 @@ them; it is the procedure that applies them.
 
 ## Reads
 
-- **The reviewer set.** In a route, each review takes exactly these reviewers,
+- **The reviewer set.** In a workflow run, each review takes exactly these reviewers,
   each once in that review, with no threshold to judge:
   - one reviewer for its kind: `requirements-reviewer` for the specification
     review, `implementation-reviewer` for the code review of the whole diff;
   - `architecture-reviewer` too, only when the target holds a contract change
-    no earlier review of the route read;
+    no earlier review of the run read;
   - `product-surface-reviewer` too, only when the target holds a screen change
-    no earlier review of the route read: an edit to a UI contract's screen, or
+    no earlier review of the run read: an edit to a UI contract's screen, or
     to the code, tests or styles that render one, or to a path `uiux.surfacePaths`
     declares. An uncertain case counts as a screen change
     (`.qfai/assistant/skill/qfai-implement/references/ui-affecting.md#routing`);
@@ -37,9 +37,9 @@ them; it is the procedure that applies them.
   A review whose target's only edits resolve the conflicts of a merge or a
   branch update between sides that were each already reviewed gets no
   reviewer. A side is reviewed when it is on the default branch or a review of
-  this route or its pull request covered its commits. A resolution that adds
+  this run or its pull request covered its commits. A resolution that adds
   content neither side had is not conflict-only. The stage report names the
-  merge and why no reviewer ran. In the `resolve-conflicts` route, a
+  merge and why no reviewer ran. Where resolving conflicts is the request itself, a
   resolution that touches a story-tree file or a contract is not exempt: it
   gets the code review, and `architecture-reviewer` too for a contract. A
   conflict confined to `decisions.md`, its pages and `open-questions.md` is
@@ -47,7 +47,7 @@ them; it is the procedure that applies them.
   merge edits no row and gets no reviewer. A parent skill invoked by name
   uses the reviewers its own `## Review` section names, such as `qfai-discussion`'s.
 
-  In a route, a code review whose target replaces at most five lines, a
+  In a workflow run, a code review whose target replaces at most five lines, a
   replaced line counting once, and no line added or removed, each changing
   only a literal value such as a version, a number, a name or a flag in a
   configuration or build file, gets no reviewer. A change to code, tests, a
@@ -63,7 +63,7 @@ them; it is the procedure that applies them.
 
 - **The review target.** The specification review: every path and ID the
   stage it follows wrote or changed, and the source it was written from. The
-  code review: the route's whole diff against the revision the route started
+  code review: the run's whole diff against the revision the run started
   from, so the code and tests earlier stages wrote are read with the change note.
 - **The latest results the run recorded**, such as the test runs and gate
   results. The review runs no gate of its own.

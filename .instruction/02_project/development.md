@@ -350,7 +350,7 @@ Paths in code spans are relative to the repository root.
 | Reminder messages              | [Message catalog][catalog] supplies the payloads used by host hooks; `.agents/rules/reminders.json` links to that source.                                                       |
 | Hook events, matchers, readers | Shipped [Claude settings][settings] and [Codex hooks][codex]; repository copies are `.claude/settings.json` and `.codex/hooks.json`.                                            |
 | Hook identity and upgrades     | [Hook merge][merge] owns markers and earlier-group recognition; `packages/qfai/src/core/init/reminderHooks.ts` owns per-host write plans.                                       |
-| Reader payloads and filtering  | [Payload tests][payload] cover the current reader set.                                                                                                                          |
+| Reader payloads and filtering  | [Claude settings tests][payload], [Codex hook file tests][codexfile] and [Codex prompt entry tests][codexprompt] cover the current reader set.                                  |
 | Session feedback trigger       | [Trigger tests][feedback] cover the hook files without a stop group and the final report that triggers the review; [upgrade tests][upgrades] cover template upgrades.           |
 | Shipped asset paths and bytes  | [Lane helper][lane] owns `ALLOWED_INIT_SOURCE_ASSETS` and `ALLOWED_INIT_CONTENT`; the layered scaffold E2E test reads those declarations.                                       |
 | A pinned guard or CI body      | `scripts/pin-guard-bytes.mjs` and `scripts/pin-verification-bodies.mjs` own resealing; `AGENTS.md` names the pinned files and recorded outputs.                                 |
@@ -367,7 +367,9 @@ Paths in code spans are relative to the repository root.
 [settings]: ../../packages/qfai/assets/init/.claude/settings.json
 [codex]: ../../packages/qfai/assets/init/.codex/hooks.json
 [merge]: ../../packages/qfai/src/core/claudeCodeHooks.ts
-[payload]: ../../packages/qfai/tests/assets/documentationClarityHooks.test.ts
+[payload]: ../../packages/qfai/tests/assets/claudeSettingsHooks.test.ts
+[codexfile]: ../../packages/qfai/tests/assets/codexHookFile.test.ts
+[codexprompt]: ../../packages/qfai/tests/assets/codexPromptHooks.test.ts
 [lane]: ../../packages/qfai/tests/helpers/shippedLaneCommands.ts
 [contract]: ../../.qfai/spec/03_contract/cli/cli-0009-qfai-init.md
 [readmes]: ../../scripts/check-tracked-readmes.mjs

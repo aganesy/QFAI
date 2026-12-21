@@ -152,7 +152,7 @@ The `common-gate-run` step runs a gate from this section and records it.
 
 ## Policy check
 
-A run, an exempt route aside, starts with the policy check once and does not
+A run starts with the policy check once and does not
 continue affected work on stale policy. The contract is
 `.qfai/assistant/rule/workflow.md#policy-check`.
 The procedure — which files, what counts as incomplete, how a fact is filled
@@ -161,7 +161,7 @@ skill or step cites the step and restates none of it.
 
 ## Workflow Run Entry Check
 
-A skill that a built-in workflow plan names runs this check first, before
+A skill whose steps a built-in workflow plan names runs this check first, before
 the policy check. The mode is `workflow.mode` in `qfai.config.yaml`. An absent key means
 `active`.
 
@@ -174,8 +174,8 @@ the policy check. The mode is `workflow.mode` in `qfai.config.yaml`. An absent k
 
 ### What authorizes a run's work
 
-- The operator's first explicit request authorizes the run's work, within the
-  scope the checked route allows.
+- The operator's first explicit request authorizes the run's work, within
+  what the plan's steps do.
 - A decision a skill's `Default Autopilot Policy` lists under `ask-user` still
   needs the operator's answer.
 - A QFAI work order binds the stage to its target: one business flow, or one
@@ -226,21 +226,24 @@ in the order, before the review.
 stage, and no other.
 
 1. Run the entry check in the `step` state.
-2. For each step of the stage, in order: read the `STEP.md` at its `path` and
-   no other, run it, and pass its gate. A step the parent lists and the plan
-   does not is not run. Where the work needs a step no stage of the route runs,
-   stop and name the stage skill to invoke by name. A step that reports an
-   outcome its branch point pairs with a route ends the route there: the steps
-   after it do not run, and the work moves to that route's plan.
+2. For each step of the stage, in order: where the plan gives it a `when`
+   condition, judge the condition and leave the step out where it does not
+   hold. Read the step's `STEP.md` and no other, run it, and pass its gate. A
+   step the parent lists and the plan does not is not run. Where the work
+   needs a step no stage of the plan runs, stop and name the stage skill to
+   invoke by name. A step whose result shows the request is another type of
+   work ends the plan there: the steps after it do not run, the session picks
+   the type again and takes that type's plan.
 3. After a stage whose `review` is `spec` or `code`, run that review through
-   `common-review-cycle`. A stage with no `review` has none.
+   `common-review-cycle`. A stage with no `review` has none, and a stage none
+   of whose steps ran is skipped with its review.
 4. A finding another owner must repair is reported with that owner, not an
    edit made here.
 
 At each existing stage boundary, read
 `.qfai/assistant/skill/qfai-run/references/reached-step-observations.md`
 for the reached-step comparison in the existing stage report. Preserve the
-plan's scope, termination, pass-through and planned review.
+plan's termination, pass-through and planned review.
 
 ### A pass-through step
 

@@ -1,6 +1,6 @@
 /**
  * Integration: the discussion stage writes only the run's deliberation record and its
- * `open-questions.md` rows, and a route that ends without `verify-commit` commits only those
+ * `open-questions.md` rows, and a run that ends without `verify-commit` commits only those
  * locally at its last step.
  */
 import { describe, expect, it } from "vitest";
@@ -12,9 +12,9 @@ import {
   sectionOf,
 } from "../../helpers/shippedAssistant.js";
 
-/** The last step of a built-in plan. */
-async function lastStep(route: string): Promise<string | undefined> {
-  return (await planStageSteps(route)).flatMap((stage) => stage.steps).at(-1)?.name;
+/** The steps of the last stage of a built-in plan, as names. */
+async function lastStage(type: string): Promise<string[]> {
+  return ((await planStageSteps(type)).at(-1)?.steps ?? []).map((step) => step.name);
 }
 
 const RECORD_ONLY_COMMIT =
@@ -90,14 +90,14 @@ describe("the discussion stage writes the record and open questions only", () =>
   });
 });
 
-describe("a route that ends without verify-commit commits only the record", () => {
+describe("a run that ends without verify-commit commits only the record", () => {
   // QFAI:AC-0001-0301-03
   // QFAI:EX-0001-0301-06
-  it("ends decide-design at triage-close, which commits only the record and its open questions", async () => {
-    expect(await lastStep("decide-design")).toBe("triage-close");
+  it("ends the decide plan at triage-close, which commits only the record and its open questions", async () => {
+    expect(await lastStage("decide")).toEqual(["triage-close"]);
     const close = await readShipped("step/triage-close/STEP.md");
     expect(flat(sectionOf(close, "## What it writes"))).toContain(
-      `As the route's last step, ${RECORD_ONLY_COMMIT}.`,
+      `As the run's last step, ${RECORD_ONLY_COMMIT}.`,
     );
     expect(flat(sectionOf(close, "## Gate"))).toContain(
       "The local commit holds only the record and those rows, and nothing was pushed.",
@@ -106,20 +106,15 @@ describe("a route that ends without verify-commit commits only the record", () =
 
   // QFAI:AC-0001-0301-03
   // QFAI:EX-0001-0301-07
-  it("ends run-release at triage-operate, which commits only the record after the operation", async () => {
-    expect(await lastStep("run-release")).toBe("triage-operate");
+  it("ends the release plan at triage-operate, which commits only the record after the operation", async () => {
+    expect(await lastStage("release")).toContain("triage-operate");
     expect(
       flat(sectionOf(await readShipped("step/triage-operate/STEP.md"), "## What it writes")),
-    ).toContain(`As the route's last step, after the operation, ${RECORD_ONLY_COMMIT}.`);
-    expect(
-      flat(sectionOf(await readShipped("step/triage-answer/STEP.md"), "## What it writes")),
-    ).toContain(
-      "Where no `triage-close` follows, this step is the route's last step: commit locally only the run's deliberation record",
-    );
+    ).toContain(`As the run's last step, after the operation, ${RECORD_ONLY_COMMIT}.`);
     expect(
       flat(sectionOf(await readShipped("step/verify-release-notes/STEP.md"), "## Writes")),
     ).toContain(
-      "Where this step ends the route, it commits locally only the run's deliberation record and the `open-questions.md` rows the run wrote, and pushes nothing.",
+      "Where this step ends the run, it commits locally only the run's deliberation record and the `open-questions.md` rows the run wrote, and pushes nothing.",
     );
   });
 });

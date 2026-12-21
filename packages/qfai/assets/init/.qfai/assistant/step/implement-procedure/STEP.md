@@ -47,7 +47,7 @@ stage: stop before writing and name it. Editing a script does not run it.
 1. Identify the inputs, actions, commands, required values, order, failure
    conditions and recovery steps the request needs.
 2. Check them against existing policy and actual known facts. Write only the
-   authorized documents within the work order's scope, and a named
+   authorized documents within the request's scope, and a named
    script only as `## Named scripts` allows.
 3. Keep the instructions usable: name the actor, prerequisites, expected
    result, stop conditions and recovery for each action.
@@ -71,7 +71,7 @@ stage: stop before writing and name it. Editing a script does not run it.
 
 Authoring does not authorize execution. Do not perform publication, deletion,
 login or permission expansion while writing their instructions. Those actions
-need separate authority and their own applicable route. Required values are
+need separate authority and a request of their own. Required values are
 facts to verify, not authority to act.
 
 ## Stage report

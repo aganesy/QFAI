@@ -64,7 +64,7 @@ then move to the next. Each step names the common steps it runs in
 user follow
 `.qfai/assistant/rule/shared-skill-operating-baseline.md#user-questions-askuserquestion-protocol`.
 
-Inside an `npx qfai workflow` run, the work order lists the steps to run and
+Inside an `npx qfai workflow` run, the plan lists the steps to run and
 this file adds nothing to it.
 
 ## Review

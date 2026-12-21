@@ -55,9 +55,9 @@ describes:
 1. Put the finding, the contract it names and the fix it states to the
    operator as a critical decision: return `awaiting_input` and change nothing
    more. The attempt holding the answer carries on.
-2. On approval, report `branch: { outcome: contract-finding }` naming the
-   contract's path, the finding, the fix, who approved it and when. The work
-   moves to `apply-settled`, whose `spec` stage edits the contract as approved.
+2. On approval, report the contract finding, naming the
+   contract's path, the finding, the fix, who approved it and when. Applying
+   it is `change` work, whose `spec` stage edits the contract as approved.
    The approval is a `decisions.md` row only when it meets the recording test
    of the `qfai-sdd` decisions template.
 

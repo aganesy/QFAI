@@ -562,7 +562,7 @@ describe("migration steps 11 and 12: the free-text entry", () => {
     const contract = await stepIn(missing, 12);
     expect(contract.code).toBe(3);
     expect(section(contract.output, "For a person")).toEqual([
-      "plan-invalid: .qfai/assistant/step/sdd-triage/STEP.md: the repair-consistency plan runs this step and it is not installed",
+      "plan-invalid: .qfai/assistant/step/sdd-triage/STEP.md: the change plan names this step and it is not installed",
     ]);
     expect(await fingerprint(missing)).toBe(before12);
   });

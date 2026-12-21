@@ -13,7 +13,7 @@ import path from "node:path";
 import { parse as parseYaml } from "yaml";
 import { describe, expect, it } from "vitest";
 
-import { packagePlansDir, WORKFLOW_ROUTES } from "../../../src/core/workflow/plans.js";
+import { packagePlansDir, WORK_TYPES } from "../../../src/core/workflow/plans.js";
 import { createSymlinkFixture } from "../../helpers/symlinkFixture.js";
 import {
   ENTRY_SKILLS,
@@ -24,7 +24,7 @@ import {
   withInstall,
 } from "./upgradeStates.js";
 
-const PLANS = WORKFLOW_ROUTES.map((route) => `${route}.yml`);
+const PLANS = WORK_TYPES.map((type) => `${type}.yml`);
 
 const CLOUD_INSTALLER = path.join(SKILLS, "qfai-run", "scripts", "codex-cloud-install.mjs");
 const CLOUD_SETUP = path.join(SKILLS, "qfai-run", "references", "codex-cloud-install.md");

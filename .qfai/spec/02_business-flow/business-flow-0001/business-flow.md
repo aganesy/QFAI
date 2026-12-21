@@ -12,9 +12,9 @@ the decisions that led to them.
 ```mermaid
 flowchart TD
   Need[Project need] --> Discuss[Discuss scope and open decisions]
-  Request[Free-text change request] --> Route[Plan the route and announce it]
+  Request[Free-text change request] --> Route[Pick the work type, take its plan and announce it]
   Route -->|Plan with a specification stage| SDD
-  Route -->|Change route with no specification stage| Implement
+  Route -->|Plan with no specification stage| Implement
   Discuss --> SDD[Author flows, stories, criteria and contracts]
   SDD --> Validate{Current story tree valid and decisions closed?}
   Validate -->|No| Repair[Resolve finding in owning artifact]
@@ -43,25 +43,25 @@ flowchart TD
   finding. Completion is reported only after the relevant gate passes.
 - A free-text change request in mode `active` is planned by `qfai-run` with
   `npx qfai workflow plan`, and the session follows the planned stages with no
-  stage typed by the user. A critical decision and each release point wait for
+  stage typed by the user. A critical decision and each release wait for
   the user's approval. An example a defect repair needs, which conflicts with
   nothing in the specification, is appended under its existing criterion
   without asking; one that would conflict waits for the user's answer. Text
   that is not a request, or a mode of `off` or `shadow`, is not planned.
-- Fixed decision rules choose the route from the facts read out of the request.
-  A request that needs no change runs a route that answers, closes, splits or
-  hands it back and changes no product file. Its only tracked writes are the
-  run's deliberation record and the `open-questions.md` rows the run wrote,
-  which its last step commits locally without pushing, and an approval row
-  `qfai-run` records in `decisions.md` before a hand-off. A diagnosis showing
-  the work is on the wrong route moves it, at a branch point the route declares,
-  to the route that fits.
-- A plan ending at `triage-close` answers, closes or hands over the request
+- The session picks one of five work types from the request: `fix`, `change`,
+  `upkeep`, `decide` or `release`. A question, an investigation or an
+  operation on finished work gets no plan. A triage step changes no product
+  file: its only tracked writes are the run's deliberation record and the
+  `open-questions.md` rows the run wrote, which its last step commits locally
+  without pushing, and an approval row `qfai-run` records in `decisions.md`
+  before a hand-off. A step result showing the work is of another type moves
+  it to that type's plan.
+- The `decide` plan ends at `triage-close`, records a decision or a split
   and reaches no implementation.
-- The `draft-release-notes` route drafts the release notes and asks the user
-  for the release approval.
-- A request to write the acceptance tests of a flow runs the quality-phase
-  route, which writes the bodies of the empty acceptance tests.
+- The `release` plan prepares a release, a backport or its notes and asks the
+  user for the release approval before its last stage.
+- A request to write the acceptance tests of a flow is `upkeep`, whose
+  `implement-acceptance` writes the bodies of the empty acceptance tests.
 - A scope change discovered after an accepted implementation item follows the
   drift protocol through SDD before another item is selected.
 - Graph exploration uses project-local CodeGraph and Graphify CLIs. Their

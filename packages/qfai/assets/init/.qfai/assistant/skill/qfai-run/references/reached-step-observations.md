@@ -18,7 +18,7 @@ Use this procedure at each existing stage boundary to compare reached scoped wor
 
 Compare the finite set of steps whose turn was reached in the selected scope before a declared stop or termination. Name the selected scope, reached boundary and any declared stop. Legitimately excluded or unreached work is neither an omission nor completed work.
 
-Preserve plan order, scope, stop conditions and pass-through. A branch outcome ends its old route at the declared point; later steps of that route are not fabricated as completed. Do not add a step to obtain proof or silently omit a reached obligation.
+Preserve plan order, scope, stop conditions and pass-through. When the work moves to another work type's plan, later steps of the old plan are not fabricated as completed. Do not add a step to obtain proof or silently omit a reached obligation.
 
 ## The stage comparison
 
@@ -39,7 +39,7 @@ A supported comparison assesses this reached step only. It does not pass unrelat
 
 A plan declaration or content-read receipt establishes neither procedural execution nor understanding or adherence. Missing evidence leaves completion UNVERIFIED: name the missing proof or blocker, owner and resume condition. Absence alone does not prove that an action was omitted.
 
-Positive target-bound evidence that a required action was not performed is different. Report the observed omission and its evidence as an incomplete result, then resume the existing authorized owner procedure. Do not add a step, route, review or gate. An actor's target-bound record explicitly saying the required action was not performed can support an omission; an absent output file alone cannot.
+Positive target-bound evidence that a required action was not performed is different. Report the observed omission and its evidence as an incomplete result, then resume the existing authorized owner procedure. Do not add a step, plan, review or gate. An actor's target-bound record explicitly saying the required action was not performed can support an omission; an absent output file alone cannot.
 
 Keep these two assessments distinct. Do not claim an omission merely because a report is missing, or hide positive omission evidence behind an unknown-proof label.
 
@@ -126,7 +126,7 @@ Successful reads and unchanged files do not establish a `Passes when` decision; 
 
 ## Existing review and limits
 
-The already-planned independent reviewer assesses the reached work it reviews against actual observations and reports unresolved proof without an extra review or gate. Preserve reviewer independence, count, route and plan order. The comparison changes none of the selected scope, termination, pass-through, authority or required gate obligations.
+The already-planned independent reviewer assesses the reached work it reviews against actual observations and reports unresolved proof without an extra review or gate. Preserve reviewer independence, count and plan order. The comparison changes none of the selected scope, termination, pass-through, authority or required gate obligations.
 
 No engine, command, plan key, runtime schema, ledger, registry or automatic obedience detector is introduced.
 Reports remain existing human artifacts.

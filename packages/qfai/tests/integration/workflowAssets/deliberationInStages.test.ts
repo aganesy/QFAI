@@ -11,7 +11,7 @@ import { flat, readShipped, sectionOf } from "../../helpers/shippedAssistant.js"
 const OPERATING = "rule/shared-skill-operating-baseline.md";
 const RECORD_SECTION = "## Deliberation Record";
 const REFERENCE = "rule/references/deliberation-record.md";
-const STAGE_POINTS = "skill/qfai-run/references/stage-points.md";
+const WORKFLOW = "rule/workflow.md";
 const SCREENS = "skill/qfai-run/references/operator-screens.md";
 const NO_RECORD = /opens no file under `paths\.deliberationDir`/i;
 const SEARCH =
@@ -25,11 +25,10 @@ async function section(file: string, heading: string): Promise<string> {
 
 describe("an agent decision is a row of the run's deliberation record", () => {
   // QFAI:EX-0001-0223-03
-  it("takes a decision point's other decisions as record rows, and the final report lists none", async () => {
-    const point = await section(STAGE_POINTS, "## Decision point");
-    expect(point).toMatch(/take every other decision yourself and ask nothing/i);
-    expect(point).toMatch(
-      /write each agent decision, with its reason, as an Agent decisions row of the run's deliberation record; the final report does not list it, except an assumption a no-question mode takes, which the final report also lists/i,
+  it("takes every decision that is not critical as a record row, and the final report lists none", async () => {
+    const types = await section(WORKFLOW, "## Work types");
+    expect(types).toMatch(
+      /every other decision is taken without a question, and an agent decision is written as an Agent decisions row of the run's deliberation record/i,
     );
     const report = await section(SCREENS, "## Final report");
     expect(report).toMatch(/name the path of the run's deliberation record/i);
@@ -73,7 +72,7 @@ describe("an agent decision is a row of the run's deliberation record", () => {
     const steps: [string, RegExp][] = [
       [
         "step/implement-diagnose/STEP.md",
-        /otherwise take the decision and write it, with its reason, as an Agent decisions row of the run's deliberation record/i,
+        /take every other decision and write it, with its reason, as an Agent decisions row of the run's deliberation record/i,
       ],
       [
         "step/implement-sweep/STEP.md",

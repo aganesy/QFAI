@@ -1,14 +1,19 @@
 /**
- * Integration: what the shipped steps say about passing with evidence, the verify steps a route
- * adds, and what the routes ask of `sdd-triage` and the review cycle.
+ * Integration: what the shipped steps say about passing with evidence, the verify steps a plan
+ * adds, and what the plans ask of `sdd-triage` and the review cycle.
  *
  * Reads the shipped step files and `assets/defaults/`. Whether `accept` takes a pass is the
  * workflow core's, not this module's.
  */
 import { describe, expect, it } from "vitest";
 
-import { loadBuiltInPlans } from "../../../src/core/workflow/plans.js";
-import { flat, frontMatterOf, readShipped, sectionOf } from "../../helpers/shippedAssistant.js";
+import {
+  flat,
+  frontMatterOf,
+  planStageSteps,
+  readShipped,
+  sectionOf,
+} from "../../helpers/shippedAssistant.js";
 
 /** Every step a plan may mark pass-through. */
 const PASS_THROUGH = [
@@ -18,7 +23,6 @@ const PASS_THROUGH = [
   "sdd-cycle",
   "sdd-story",
   "common-design-md",
-  "triage-investigate",
   "implement-bisect",
   "implement-minimize",
   "implement-settled-edit",
@@ -33,6 +37,11 @@ const PASS_THROUGH = [
 
 async function passesWhen(step: string): Promise<string> {
   return flat(sectionOf(await readShipped(`step/${step}/STEP.md`), "## Passes when"));
+}
+
+/** Every step of the `change` plan, in order. */
+async function changeSteps(): Promise<Awaited<ReturnType<typeof planStageSteps>>[number]["steps"]> {
+  return (await planStageSteps("change")).flatMap((stage) => stage.steps);
 }
 
 describe("a step that may pass with evidence", () => {
@@ -67,14 +76,14 @@ describe("a step that may pass with evidence", () => {
 
   // QFAI:AC-0001-0216-04
   // QFAI:EX-0001-0216-10
-  it("lets verify-change-note pass on a compatibility route only when no user has anything to migrate", async () => {
+  it("lets verify-change-note pass on a compatibility change only when no user has anything to migrate", async () => {
     const text = await passesWhen("verify-change-note");
     expect(text).toMatch(
-      /the route changes compatibility and no user has anything to migrate: nothing a user must change to keep working, and nothing that breaks/i,
+      /the change alters compatibility and no user has anything to migrate: nothing a user must change to keep working, and nothing that breaks/i,
     );
     expect(text).toMatch(/where one has, the step does not pass/i);
     expect(text).toMatch(
-      /the migration steps and the breaking change are what that route owes. Where that project keeps no changelog, write them where its user documentation describes the changed behaviour/i,
+      /the migration steps and the breaking change are what that change owes. Where that project keeps no changelog, write them where its user documentation describes the changed behaviour/i,
     );
   });
 
@@ -106,17 +115,7 @@ describe("a step that may pass with evidence", () => {
     );
   });
 
-  it("has sdd-story, not the pass-through implement-test-fix, annotate an existing assertion with a new example on restate-records", async () => {
-    const plan = (await loadBuiltInPlans()).find((each) => each.route === "restate-records");
-    const steps = (plan?.stages ?? []).flatMap((stage) => stage.steps);
-    expect(
-      steps
-        .filter((step) => ["sdd-story", "implement-test-fix"].includes(step.name))
-        .map((step) => [step.name, step.passThrough === true]),
-    ).toEqual([
-      ["sdd-story", false],
-      ["implement-test-fix", true],
-    ]);
+  it("has sdd-story, not implement-test-fix, annotate an existing assertion with a new example", async () => {
     const text = await readShipped("step/sdd-story/STEP.md");
     expect(flat(sectionOf(text, "## Writes"))).toMatch(
       /the `\/\/ QFAI:EX-NNNN-NNNN-NN` annotation line that maps an example to an existing test, as procedure item 9 states, and nothing else in a test file/i,
@@ -157,11 +156,10 @@ describe("a step that may pass with evidence", () => {
 
   // QFAI:AC-0001-0216-01
   // QFAI:EX-0001-0216-01
-  it("runs add-feature's sdd-flow, common-design-md and sdd-cycle every time, and has the review read why each wrote nothing", async () => {
-    const plan = (await loadBuiltInPlans()).find((each) => each.route === "add-feature");
-    const marked = (plan?.stages ?? [])
-      .flatMap((stage) => stage.steps)
-      .filter((step) => ["sdd-flow", "common-design-md", "sdd-cycle"].includes(step.name));
+  it("runs the change plan's sdd-flow, common-design-md and sdd-cycle every time, and has the review read why each wrote nothing", async () => {
+    const marked = (await changeSteps()).filter((step) =>
+      ["sdd-flow", "common-design-md", "sdd-cycle"].includes(step.name),
+    );
     expect(marked.map((step) => [step.name, step.passThrough])).toEqual([
       ["sdd-flow", true],
       ["common-design-md", true],
@@ -184,10 +182,7 @@ describe("a step that may pass with evidence", () => {
   // QFAI:AC-0001-0216-04
   // QFAI:EX-0001-0216-09
   it("lets implement-scaffold pass when every BF and AC already has its test, and write the missing one otherwise", async () => {
-    const plan = (await loadBuiltInPlans()).find((each) => each.route === "apply-settled");
-    const scaffold = plan?.stages
-      .flatMap((stage) => stage.steps)
-      .find((step) => step.name === "implement-scaffold");
+    const scaffold = (await changeSteps()).find((step) => step.name === "implement-scaffold");
     expect(scaffold?.passThrough).toBe(true);
     expect(await passesWhen("implement-scaffold")).toMatch(
       /the step passes when every one already has an annotating test at its layer/i,
@@ -328,20 +323,19 @@ describe("a step that may pass with evidence", () => {
 
   // BR-CLI-0002-0016
   // QFAI:EX-0001-0216-11
-  it("runs implement-settled-edit first in apply-settled, and passes on any request that is not a delegated release", async () => {
-    const plan = (await loadBuiltInPlans()).find((each) => each.route === "apply-settled");
-    const implement = plan?.stages.find((stage) => stage.id === "implement");
-    expect(implement?.steps[0]).toMatchObject({
-      name: "implement-settled-edit",
-      passThrough: true,
-    });
+  it("runs implement-settled-edit before the scaffold for a delegated release's edit, and passes on any other request", async () => {
+    const names = (await changeSteps()).map((step) => step.name);
+    expect(names).toContain("implement-settled-edit");
+    expect(names.indexOf("implement-settled-edit")).toBeLessThan(
+      names.indexOf("implement-scaffold"),
+    );
     const text = await readShipped("step/implement-settled-edit/STEP.md");
     expect(frontMatterOf(text).owner).toBe("qfai-implement");
     expect(flat(text)).toMatch(
       /The step acts only for a delegated release\. Every other request, however exact its values, goes through the flow's examples and tests/,
     );
     expect(await passesWhen("implement-settled-edit")).toMatch(
-      /Read first: the extraction the run planned from, and the work order's request\. The step passes when the request names no hand-made release edit of a delegated release: the extraction does not name both the `release` artifact and the `release-delegated` qualifier, or the request names no file, field and value to set\. The pass names the extraction and request it read/,
+      /Read first: the request\. The step passes when the request names no hand-made release edit of a delegated release: it quotes no release instruction of the user's, or names no file, field and value to set\. The pass names the request it read/,
     );
   });
 
@@ -395,7 +389,7 @@ describe("a step that may pass with evidence", () => {
     for (const step of ["implement-scaffold", "implement-tdd"]) {
       const text = await passesWhen(step);
       expect(text, step).toMatch(
-        /The step also passes when the work order names no flow because it carries only a delegated release's hand-made edit: the extraction names the `release` artifact and the `release-delegated` qualifier, and `implement-settled-edit` made the edit in files the release documents name\..*The pass names the edit\. Any other work order that names no flow/,
+        /The step also passes when the work order names no flow because it carries only a delegated release's hand-made edit, and `implement-settled-edit` made the edit in files the release documents name\..*The pass names the edit\. Any other work order that names no flow/,
       );
     }
     expect(await passesWhen("implement-scaffold")).toMatch(
@@ -421,7 +415,7 @@ describe("a step that may pass with evidence", () => {
   });
 });
 
-describe("the verify steps a route adds", () => {
+describe("the verify steps a plan adds", () => {
   it("publishes, tags and sends nothing", async () => {
     const advisory = flat(await readShipped("step/verify-advisory/STEP.md"));
     expect(advisory).toMatch(/nothing was published, requested or sent/i);
@@ -434,9 +428,8 @@ describe("the verify steps a route adds", () => {
   });
 });
 
-describe("what the routes ask of sdd-triage and the review cycle", () => {
+describe("what the plans ask of sdd-triage and the review cycle", () => {
   // QFAI:AC-0001-0215-02
-  // QFAI:EX-0001-0215-08
   it("has sdd-triage decide the owner, wire or retire, and stop outside a settled record", async () => {
     const text = await readShipped("step/sdd-triage/STEP.md");
     const owner = flat(sectionOf(text, "## Which surface owns the truth"));
@@ -445,13 +438,21 @@ describe("what the routes ask of sdd-triage and the review cycle", () => {
     );
     expect(owner).toMatch(/the surface that does not own the truth is the one that changes/i);
     const inert = flat(sectionOf(text, "## A mechanism nothing runs"));
-    expect(inert).toMatch(/report `branch: \{ outcome: retire \}`/);
+    expect(inert).toMatch(
+      /report that it is retired; the run's `implement-retire` step removes it/,
+    );
     const settled = flat(sectionOf(text, "## Settled mode"));
-    expect(settled).toMatch(/`mode: settled`/);
-    expect(settled).toMatch(/write nothing, and report `branch: \{ outcome: outside-record \}`/i);
-    const point = flat(sectionOf(text, "## At a decision point"));
-    expect(point).toMatch(/`adopted` as `\{ step, decision, reason \}`/);
-    expect(point).toMatch(/return `awaiting_input` and change nothing/i);
-    expect(point).toMatch(/raises `gate:user` through `raise`/i);
+    expect(settled).toMatch(
+      /Where the request cites a decision already recorded and approved, the step applies that decision/,
+    );
+    expect(settled).toMatch(
+      /write nothing, and report that the instruction lies outside the record: settling it is `decide` work/i,
+    );
+    const decisions = flat(sectionOf(text, "## Decisions"));
+    expect(decisions).toMatch(/A critical decision goes to the operator as a question/);
+    expect(decisions).toMatch(/return `awaiting_input` and change nothing/i);
+    expect(decisions).toMatch(
+      /Take every other decision, write it with its reason as an Agent decisions row of the run's deliberation record/,
+    );
   });
 });

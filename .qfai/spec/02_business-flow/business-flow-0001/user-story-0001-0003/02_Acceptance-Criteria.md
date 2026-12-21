@@ -13,7 +13,7 @@ Feature: Skill orchestration design contract
 
   # AC-0001-0003-02
   Scenario: The skill order holds within every built-in plan
-    Given the skill order and the built-in route plans
+    Given the skill order and the built-in plans
     When each plan's stages are read against the order
     Then within each plan the stages of `qfai-discussion`, `qfai-sdd`, `qfai-prototyping` and `qfai-verify` run in that order
     And the plan places each `qfai-implement`, `qfai-maintain` and `qfai-triage` stage

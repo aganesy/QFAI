@@ -61,7 +61,7 @@ describe("qfai-verify in a workflow run", () => {
     expect(contract).toContain(
       "`verify-context` selects the scope when `qfai-verify` is invoked by name.",
     );
-    expect(contract).toContain("A route runs its verify gates at `full` scope.");
+    expect(contract).toContain("A workflow run runs its verify gates at `full` scope.");
     expect(contract).toContain(
       "The verdict format includes `atdd` for an acceptance-only gate set",
     );
@@ -176,8 +176,8 @@ describe("acceptance scaffold evidence in the human report", () => {
       "files",
       "owner",
       "completion criteria",
-      "next route",
-      "write-acceptance-tests",
+      "next step",
+      "implement-acceptance",
     ]) {
       expect(remaining).toContain(term);
     }
@@ -194,7 +194,7 @@ describe("acceptance scaffold evidence in the human report", () => {
     expect(bodies).toMatch(/UNKNOWN, not zero.*inspection did not establish/u);
     const remaining = rowOf(report, "| Remaining work");
     expect(remaining).toMatch(/actual owner or UNASSIGNED/u);
-    expect(remaining).toMatch(/BF\/AC bodies and files.*completion criteria.*next route/u);
+    expect(remaining).toMatch(/BF\/AC bodies and files.*completion criteria.*next step/u);
     const unknowns =
       report
         .split(/\r?\n\s*\r?\n/u)
@@ -247,7 +247,7 @@ describe("acceptance scaffold evidence in the human report", () => {
     expect(report).toMatch(/optional `verify\.json` summary.*one or two short sentences/u);
     expect(report).toMatch(/remaining work.*owner or UNASSIGNED.*detailed report reference/u);
     expect(report).toMatch(
-      /table in the human report, without new JSON fields, statuses, scopes, gates or routes/u,
+      /table in the human report, without new JSON fields, statuses, scopes or gates/u,
     );
 
     const contract = await readShipped(outputContract);

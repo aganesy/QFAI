@@ -8,8 +8,7 @@ requires: []
 # triage-owned-cleanup
 
 This step carries out an authorized cleanup of specific temporary directories
-the current task owns. It is not a general filesystem executor. The planner
-only names this step; it never deletes anything.
+the current task owns. It is not a general filesystem executor.
 
 ## Reads
 

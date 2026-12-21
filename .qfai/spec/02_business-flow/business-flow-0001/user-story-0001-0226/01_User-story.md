@@ -2,4 +2,4 @@
 
 ## User Story
 
-As a developer, I want a route that writes the bodies of the empty acceptance tests implementation left, so that the quality phase has its own entry once the system's shape has settled.
+As a developer, I want a plan that writes the bodies of the empty acceptance tests implementation left, so that the quality phase has its own entry once the system's shape has settled.

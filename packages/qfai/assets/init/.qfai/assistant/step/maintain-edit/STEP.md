@@ -14,7 +14,7 @@ agent does: wording, a typo, a code comment, prose in a document.
 
 ## Non-goals
 
-- A behaviour change of any size. That is another route's work.
+- A behaviour change of any size. That is another type of work.
 - A story-tree file, a contract, or a row of `decisions.md` or `open-questions.md`,
   except as [Resolving conflicts](#resolving-conflicts) allows.
 - A file outside the write scope the request or the work order gives.
@@ -39,7 +39,7 @@ changes.
 
 ## Resolving conflicts
 
-In the `resolve-conflicts` route, the step merges the named base into the
+Where the request is to resolve merge conflicts, the step merges the named base into the
 branch and keeps every record's meaning. `verify-commit` concludes the merge.
 
 1. Fetch the base (`git fetch`).
@@ -72,7 +72,7 @@ of these:
   carried in by an earlier merge, is a semantic effect: stop.
 - A conflict in code, or in a file listed under
   [Never a maintenance edit](#never-a-maintenance-edit), such as a generated
-  file or a lockfile, stops: its owner route resolves or regenerates it.
+  file or a lockfile, stops: its owner resolves or regenerates it.
 - A conflict in a pin or digest file, or in a file with an owner marker or a
   CODEOWNERS entry, stops.
 - After the merge, check each union-merged register for an ID declared twice.
@@ -84,7 +84,7 @@ of these:
 ### Several branches
 
 When the user names several branches to take one base into, each branch is its
-own run of this route, one branch at a time, with every rule above.
+own run, one branch at a time, with every rule above.
 
 - Take the base in by merge, never by rebase. Never force-push a branch.
 - On a stop, abort that branch's merge with `git merge --abort`, or keep each
@@ -92,8 +92,8 @@ own run of this route, one branch at a time, with every rule above.
   and go on with the next branch.
 - The verify block repairs no failure on such a branch: a failing gate undoes
   the merge and holds the branch.
-- The route pushes nothing. A push the user's instruction names is planned
-  after the run as an order. A branch with a failed or UNRUN gate is not
+- The run pushes nothing. A push the user's instruction names is carried out
+  after the run, as an operation. A branch with a failed or UNRUN gate is not
   pushed. A gate DELEGATED to CI may be pushed under the user's push
   instruction once every gate that runs locally has passed, and the branch is
   not merged until that CI check is green.
@@ -125,7 +125,7 @@ A change to a file listed under [Never a maintenance edit](#never-a-maintenance-
 or a planned edit with a semantic effect, is not a maintenance edit. Nothing is
 edited: stop, and report that the change is not a maintenance edit.
 
-In a workflow run, report `needs_repair`: no stage of the route serves the finding's owner,
+In a workflow run, report `needs_repair`: no stage of the plan serves the finding's owner,
 so the run is `blocked`, naming the finding and the owner skill to invoke by name.
 The session report records:
 
@@ -133,9 +133,9 @@ The session report records:
 - that nothing was edited and this run binds no flow;
 - the owner skill to invoke by name: `qfai-implement` for code or configuration,
   or `qfai-sdd` for a story or contract;
-- the authorized owner route needed before work can resume.
+- the owner's work needed before work can resume.
 
-Do not treat a stage of this route's plan as the owner of this repair.
+Do not treat a stage of this run's plan as the owner of this repair.
 
 ## Passes when
 
@@ -154,7 +154,7 @@ edit changes none. Any other entry under
 - The no-behaviour-change judgement, with its reason.
 - The independent review's verdict and who gave it.
 - The lint and link checks run, and their results.
-- In the `resolve-conflicts` route: the base, each renumber as old → new, and
+- When resolving conflicts: the base, each renumber as old → new, and
   the combined diff of each resolved path, taken with `git diff` before it is
   staged, and `git diff` of every path the renumbers touched. Every added line
   is inside one side's text, except the ID changes that list names.
@@ -164,8 +164,8 @@ edit changes none. Any other entry under
 The diff stays inside the write scope, the no-behaviour-change judgement names
 its reason, and every check run over the changed files exited 0. The review that
 follows (`implementation-reviewer`) confirms the diff changes no behaviour; the
-reviewer is never the agent that made the edit. In the `resolve-conflicts`
-route, that review runs as `common-review-cycle` says: a resolution that
+reviewer is never the agent that made the edit. When resolving conflicts,
+that review runs as `common-review-cycle` says: a resolution that
 touches no story-tree file or contract gets no reviewer, and the union merge of
 the registers adds none. The
 combined diff passes the added-line check before `verify-commit` commits.

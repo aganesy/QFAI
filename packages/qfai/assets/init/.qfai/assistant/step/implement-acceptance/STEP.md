@@ -82,7 +82,7 @@ annotation and gains none.
    syntax error, a deleted export or a bare throw is not a discriminating
    mutation.
 5. A test that fails because the product is wrong is not repaired here: report
-   it as a defect for `implement-tdd` or a fix route. A test that cannot be
+   it as a defect for `implement-tdd` or `fix` work. A test that cannot be
    written because the story or contract is wrong is a specification change under
    `.qfai/assistant/rule/drift-protocol.md`.
 

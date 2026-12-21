@@ -37,7 +37,7 @@ When unsure, read inputs in this order:
 Run the steps in this order, as
 `.qfai/assistant/rule/shared-skill-operating-baseline.md#a-parent-skill-invoked-by-name`
 states: read `.qfai/assistant/step/<id>/STEP.md` for the current step only, run
-it, then move to the next. A work order runs the steps it names, as
+it, then move to the next. A workflow run runs the steps its plan names, as
 `.qfai/assistant/rule/shared-skill-operating-baseline.md#a-plans-steps`
 states.
 
@@ -61,7 +61,7 @@ step writes `DESIGN.md` from it later.
 ## Review
 
 None. The output is a memo, so the skill runs no review after its last step,
-invoked by name or in a route.
+invoked by name or in a workflow run.
 
 ## Completion
 

@@ -1,7 +1,7 @@
 ---
 name: triage-operate
 owner: qfai-triage
-purpose: "Carry out and observe an operation the user named on finished work. Tracked changes are limited to the run's records, changes brought in by an authorized base merge, and the restored question-row deletion permitted only in run-operation."
+purpose: "Carry out and observe an operation the user named on finished work. Tracked changes are limited to the run's records, changes brought in by an authorized base merge, and the restored question-row deletion permitted only outside a release."
 requires: []
 ---
 
@@ -92,16 +92,16 @@ matched or created.
 
 An operation that needs a tracked file to change, such as a conflict outside the
 registers to resolve or a failing check to fix, stops here. Use the test handoff
-below when it applies. For any other change, report `needs-change` with an
-extraction naming the artifacts that change, so the decision rules route it
-again. Change nothing to make the operation pass. List each follow-up in the
+below when it applies. For any other change, report `needs-change` naming the
+files that change: the change is a request of its own, whose work type the
+session picks. Change nothing to make the operation pass. List each follow-up in the
 final report, since no close step follows.
 
 Apply this handoff to a single-branch operation and to each affected branch in
-a multi-branch operation. When every conflicting path on a branch belongs to
-the `tests` artifact, report `needs-change` and hand the conflict to the owner
+a multi-branch operation. When every conflicting path on a branch is a test
+file, report `needs-change` and hand the conflict to the owner
 of the affected tests. Give the branch, its pre-merge commit, the fetched base
-commit and the conflicting paths. Emit no conflict-resolution extraction for
+commit and the conflicting paths. Report no conflict resolution to run for
 that branch.
 
 For a request to take one base change into several branches, first check each
@@ -110,11 +110,9 @@ refs, the index and the working tree unchanged. A branch that merges cleanly, or
 `decisions.md`, its pages or `open-questions.md`, is a branch update the user
 asked for: update it here as an operation, merged and pushed only as the
 instruction names. Use the test handoff above for a branch with only test
-conflicts. For each other conflicted branch, report `needs-change` with one
-extraction,
-`{ intent: order, qualifiers: [meaning-preserving] }` naming the artifacts of
-its conflicting paths, so the decision rules plan `resolve-conflicts` for
-each. The session runs them one after another, and a blocked run does not stop
+conflicts. For each other conflicted branch, report `needs-change` naming its
+conflicting paths: resolving them is `upkeep` work, one run for each branch.
+The session runs them one after another, and a blocked run does not stop
 the next.
 
 ## A delegated release
@@ -135,17 +133,15 @@ request, or the version edit alone.
    sets the version and opens the release pull request. An instruction that
    covers only the version edit stops once that edit is made. A release-notes
    or changelog edit the documents make by hand is a tracked change: report
-   `needs-change` with an extraction of it as an `order` naming the `release`
-   artifact and the `release-notes` signal, and carry the quoted instruction
-   and the named version into that extraction's request, so the next plan
+   `needs-change` naming the edit, and carry the quoted instruction
+   and the named version into the request for it, so the next run
    makes the edit under the same instruction. A version edit the documents
    make by hand, such as a version bump the preparation does not make, is a
-   tracked change too: report `needs-change` with an extraction of it as an
-   `order` naming the `release` artifact and the `release-delegated`
-   qualifier. Its request carries the quoted instruction with its source, the
+   tracked change too: report `needs-change` for it. Its request carries the
+   quoted instruction with its source, the
    approval row `qfai-run` wrote in `decisions.md` before this step, the named
    version, and each file and field the documents name for the edit, as they
-   name them, so the next plan's `implement-settled-edit` makes exactly that
+   name them, so the next run's `implement-settled-edit` makes exactly that
    edit. Any other hand-made release edit is reported the same way, its
    request naming each file, field and value the documents give for it.
    Before the report, collect every value the documents need for the edit:
@@ -155,7 +151,7 @@ request, or the version edit alone.
    - A value the documents leave to judgement is asked of the user before the
      report, and the request names the answer. Under a no-question mode, write
      it as an `open-questions.md` row instead and stop before the report, as
-     for a release point.
+     for a release approval.
 
    A version edit has landed when each field the documents name already
    holds the named version, and each value a rule computes already holds the
@@ -188,11 +184,11 @@ request, or the version edit alone.
 
 - No file git tracks changes except the run's deliberation record and its
   `open-questions.md` rows, changes brought in by an authorized base merge,
-  and the restored question-row deletion described in step 4. In
-  `run-operation` only, delete an open-question row the union merge restored
+  and the restored question-row deletion described in step 4. Outside a
+  release only, delete an open-question row the union merge restored
   after one side deleted it. Commit only that deletion in a separate commit
   before pushing.
-- As the route's last step, after the operation, commit locally only the run's deliberation record
+- As the run's last step, after the operation, commit locally only the run's deliberation record
   and the `open-questions.md` rows the run wrote, and push nothing. If neither
   was written, skip that final commit.
 - The operation, its result and any `needs-change` outcome, in the report.
@@ -202,7 +198,7 @@ request, or the version edit alone.
 The stage worker confirms the operation was one the user named, its result is
 recorded as observed, and no tracked file changed beyond the run's deliberation
 record and its `open-questions.md` rows, changes brought in by an authorized
-base merge, or the separate `run-operation` commit that deletes only an
+base merge, or the separate commit, outside a release, that deletes only an
 open-question row the union merge restored after one side deleted it.
 Other register rows and IDs remain as merged.
 For a release, it also confirms the delegation is quoted with its source, and

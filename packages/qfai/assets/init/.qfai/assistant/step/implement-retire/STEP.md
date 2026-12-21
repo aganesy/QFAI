@@ -30,13 +30,13 @@ This step carries it out.
 4. Where a story or contract of the project still states the mechanism, the
    step does not edit it. Return `needs_repair` and name the file in the stage
    report, with `qfai-sdd` as its owner. Resume after that owner resolves the
-   story or contract through its own route.
+   story or contract.
 5. Run the relevant suite. It passes.
 
 ## Retiring a feature
 
-In the `retire-feature` route, the user asked to remove a feature, or a concept
-across the project's surfaces, and the specification stage before this step
+Where the user asked to remove a feature, or a concept
+across the project's surfaces, the specification stage before this step
 already removed or rewrote the stories, examples and contract rules that stated
 it. That rewritten specification is the recorded decision. When a contract rule
 still cites an example that stage removed, the step changes nothing: it returns
@@ -44,7 +44,7 @@ still cites an example that stage removed, the step changes nothing: it returns
 
 The step removes the feature from code, configuration and documents as the
 procedure says, and rewords what still names it to match the specification.
-In this route, step 2 of the procedure is narrowed:
+For such a request, step 2 of the procedure is narrowed:
 
 - A test is deleted only when every example its example annotations name was
   removed in the specification stage's diff. The stage report lists each

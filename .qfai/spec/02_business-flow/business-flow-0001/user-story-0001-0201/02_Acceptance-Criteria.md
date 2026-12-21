@@ -8,7 +8,7 @@ Feature: Diagnose a reported defect without changing product code
   Scenario: A diagnosis returns one verdict and what supports it
     Given a diagnose stage
     When it returns
-    Then it reports exactly one verdict: a missing test, a defective test, a regression, an expectation that differs from the request, or one of the verdicts that end the work or move it to another route
+    Then it reports exactly one verdict: a missing test, a defective test, a regression, an expectation that differs from the request, or one of the verdicts that end the work or move it to another work type
     And it names the BF, AC or EX IDs of the flow that the next stage acts on
     And the reproduction, the cause candidates and the impact are in the record it names
 

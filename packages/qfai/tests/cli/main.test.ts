@@ -336,12 +336,7 @@ describe("cli usage errors", () => {
 
   // QFAI:EX-0001-0222-07 QFAI:EX-0001-0222-20
   it("identifies the running installation while keeping an unknown workflow operation's refusal JSON", async () => {
-    const { stdout, stderr, exitCode } = await captureRun([
-      "workflow",
-      "go",
-      "--in",
-      "tmp/request.json",
-    ]);
+    const { stdout, stderr, exitCode } = await captureRun(["workflow", "go", "--type", "fix"]);
 
     expect(exitCode).toBe(2);
     const refusal = JSON.parse(stdout) as { message: string };

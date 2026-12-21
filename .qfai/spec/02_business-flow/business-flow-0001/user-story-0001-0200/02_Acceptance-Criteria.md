@@ -3,13 +3,13 @@
 ## Criteria
 
 ```gherkin
-Feature: Implement as a stage of a route
+Feature: Implement as a stage of a plan
   # AC-0001-0200-01
   Scenario: The implement stage follows the stage-skill handover
     Given workflow mode active
-    When /qfai-implement is selected not by name and outside a route
+    When /qfai-implement is selected not by name and outside a plan
     Then it edits nothing and passes the request to qfai-run
-    And as a stage of a route it runs only the steps the plan names
+    And as a stage of a plan it runs only the steps the plan names
 
   # AC-0001-0200-02
   Scenario: qfai-implement lists the steps the plans and seam requests run

@@ -194,11 +194,13 @@ describe("a record is a memo", () => {
   });
 
   // QFAI:EX-0001-0301-03
-  it("leaves a closed run's record unchanged when the request is re-routed to a run of its own", async () => {
-    const close = flat(sectionOf(await readShipped("step/triage-close/STEP.md"), "## Re-routing"));
-    expect(close).toMatch(/report the outcome `adopted`, naming the route that builds it/i);
+  it("leaves a closed run's record unchanged when the request is sent on to a run of its own", async () => {
+    const close = flat(
+      sectionOf(await readShipped("step/triage-close/STEP.md"), "## Sending the request on"),
+    );
+    expect(close).toMatch(/report the outcome `adopted`, naming the work type that builds it/i);
     expect(close).toMatch(
-      /the run that route starts writes a record of its own; this run's record stays as this step committed it/i,
+      /the run that follows writes a record of its own; this run's record stays as this step committed it/i,
     );
   });
 });

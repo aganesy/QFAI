@@ -168,7 +168,7 @@ describe("reviewer depth and completion", () => {
     );
     const run = await readFlat(assistant, "skill", "qfai-run", "SKILL.md");
     expect(run).toContain(
-      "Fix or answer each finding once; a behaviour fix gets one re-review, as `common-review-cycle` says.",
+      "`common-review-cycle` says who else joins and when no reviewer is needed. No agent reviews its own work. Fix or answer each finding once.",
     );
     expect(run).not.toContain("with no re-review");
     const research = await readFlat(assistant, "skill", "web-research", "SKILL.md");
