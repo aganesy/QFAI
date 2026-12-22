@@ -3,7 +3,7 @@
 import { expect, it, vi } from "vitest";
 
 import type * as Plans from "../../../src/core/workflow/plans.js";
-import type { PlanLoad } from "../../../src/core/workflow/plans.js";
+import type { PlanLoad } from "../../../src/core/workflow/planFormat.js";
 
 // A shipped plan whose refusal names an empty key: an unknown key `""` in the YAML.
 vi.mock("../../../src/core/workflow/plans.js", async (importOriginal) => ({

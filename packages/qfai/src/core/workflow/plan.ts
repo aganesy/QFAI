@@ -1,8 +1,8 @@
 // `npx qfai workflow plan --type <type>`: the stages of a work type, each with the steps it may
 // run and what is true when it is complete. It starts nothing and writes nothing.
 
-import type { PlanRefusalReason } from "./planFormat.js";
-import { loadInstalledPlan, type PlanRefusal, type WorkflowPlanFile } from "./plans.js";
+import type { PlanRefusal, PlanRefusalReason, WorkflowPlanFile } from "./planFormat.js";
+import { loadInstalledPlan } from "./plans.js";
 import { stepPath } from "./steps.js";
 import { isWorkType, WORK_TYPES, type WorkType } from "./types.js";
 

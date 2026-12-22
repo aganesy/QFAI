@@ -265,14 +265,16 @@ Inside a run, record the authorization for each bucket in the session report:
   Name that answer and its source; an agent's choice is not an operator answer.
 - A `hard-required` input is satisfied by the operator's request, or for the
   flow by what the session settles from it. Name the request that supplies it.
+  Where the session settled the flow, name that flow and the part of the request
+  that settled it.
 - An `auto-decide` item needs no authorization.
 - `--auto` satisfies nothing. It answers no `ask-user` item and supplies no
   `hard-required` input.
 
 A business flow the request names, or the session settles from the request,
-counts as supplied, so the skill does not ask for it. With no bound flow, the flow
-stays `hard-required`: a direct invocation with no flow it can resolve stops
-at preflight.
+is the bound flow. It counts as supplied, so the skill does not ask for it.
+With no bound flow, the flow stays `hard-required`: a direct invocation with
+no flow it can resolve stops at preflight.
 
 ## Deliberation Record
 

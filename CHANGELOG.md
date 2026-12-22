@@ -852,6 +852,11 @@ session-review` command still reads local transcripts only.
 
 ### Fixed
 
+- **An option given an empty value is named in the refusal.** With
+  `--root ""`, `qfai workflow plan` now names `--root` as the `subject` where
+  it named `arguments`, and `qfai catalog components` says the option requires
+  a value where it reported an unknown option with a blank name.
+
 - When a branch has merge conflicts only in test files, the operation reports
   the branch, its pre-merge commit, the fetched base and the conflicting paths
   to the test owner. The report no longer asks the planner to resolve test

@@ -1,12 +1,8 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 
-import {
-  packagePlansDir,
-  parsePlan,
-  WORK_TYPES,
-  type WorkflowPlanFile,
-} from "../../src/core/workflow/plans.js";
+import { parsePlan, type WorkflowPlanFile } from "../../src/core/workflow/planFormat.js";
+import { packagePlansDir, WORK_TYPES } from "../../src/core/workflow/plans.js";
 
 // The package's own plans, in work-type order. A shipped plan that does not load is a defect of
 // the package, so here it throws.

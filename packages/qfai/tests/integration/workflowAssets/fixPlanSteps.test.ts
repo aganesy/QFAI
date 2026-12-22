@@ -369,7 +369,7 @@ describe("fix work from the diagnosis to the commit", () => {
   });
 });
 
-describe("the evidence gates on a fix-intermittent route", () => {
+describe("the evidence gates on an intermittent fix", () => {
   // QFAI:AC-0001-0220-05
   // QFAI:EX-0001-0220-43
   // QFAI:EX-0001-0220-45
@@ -448,10 +448,9 @@ describe("the evidence gates on a fix-intermittent route", () => {
     expect(eligibility).toMatch(/(?:always|still).*check.*diagnosis.*evidence/i);
     const qualifyingProof =
       /Only ([^.]+) can make repetitions unnecessary/i.exec(eligibility)?.[1] ?? "";
-    expect(
-      qualifyingProof,
-      "repeat applicability must be limited to the ordinary fix route",
-    ).toMatch(/fix-intermittent.*diagnosis.*verified ordinary cause/i);
+    expect(qualifyingProof, "repeat applicability must be limited to the ordinary fix").toMatch(
+      /fix-intermittent.*diagnosis.*verified ordinary cause/i,
+    );
     expect(qualifyingProof).toMatch(/(?:prior|previous).*executed.*Red/i);
     expect(qualifyingProof).toMatch(/(?:same|matching).*failure signature/i);
     expect(qualifyingProof).toMatch(

@@ -1,5 +1,5 @@
 /**
- * Integration: what `/qfai-implement` does when a workflow run hands it a work order.
+ * Integration: what `/qfai-implement` does when a workflow run names its steps.
  *
  * Reads the shipped `qfai-implement` steps a run names, and the shared rule every worker follows.
  * The workflow core's checks at `accept` are not this module's.
@@ -30,7 +30,7 @@ async function step(file: string): Promise<string> {
 describe("qfai-implement in a workflow run", () => {
   // QFAI:AC-0001-0200-01
   // QFAI:EX-0001-0200-01
-  it("works only the work order's examples and hands over a request with no work order", async () => {
+  it("runs only the plan's steps and passes on a request no run handed it", async () => {
     const entry = sectionOf(await readShipped(OPERATING), "## Workflow Run Entry Check");
     expect(rowOf(entry, "| `pass-on`")).toMatch(/Edit nothing\. Pass the request to `qfai-run`/);
     expect(rowOf(entry, "| `step`")).toMatch(/Do only that step.s work/);
