@@ -100,7 +100,7 @@ describe("qfai-run", () => {
       "Run `npx qfai workflow plan --type <type>` (or `node_modules/.bin/qfai`). Put no request text on the command line.",
     );
     expect(plan).toContain(
-      "If the launcher is missing or the plan is refused, read `references/operator-screens.md`.",
+      "If the launcher is missing, read `references/operator-screens.md`; a refused plan's `message` says what to do.",
     );
 
     const guide = flat(screens);

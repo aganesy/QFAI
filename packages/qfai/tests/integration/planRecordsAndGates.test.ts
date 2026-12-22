@@ -1,5 +1,5 @@
 /**
- * What a route records and runs outside the discussion stage: no grilling
+ * What a run records and runs outside the discussion stage: no grilling
  * record, the gates once in verify, and the reviews its plan names.
  */
 import { readdir, readFile } from "node:fs/promises";

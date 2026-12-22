@@ -15,7 +15,7 @@ the system's shape has settled.
 ## Reads
 
 - The active flow, one `BF-NNNN`, which the invocation's BF argument or the
-  request names. A flow that cannot be resolved stops this step: report the
+  request names, or which the session settles from the request. A flow that cannot be resolved stops this step: report the
   missing source. One case is not such a stop: a delegated release's
   hand-made edit, which `implement-settled-edit` made. The step passes on it,
   as § Passes when states.
@@ -210,11 +210,11 @@ needs no setup. The pass names the test for each item, and the navigation
 journey's file or the reason the app has none, and the role-to-screen mapping
 it used.
 
-The step also passes when the work order names no flow because it carries
+The step also passes when the request names no flow because it carries
 only a delegated release's hand-made edit, and `implement-settled-edit`
 made the edit in files the release documents name. That edit has no business
-flow and owes no test. The pass names the edit. Any other work order that
-names no flow still stops this step.
+flow and owes no test. The pass names the edit. Any other request that
+names no flow still stops this step when its flow cannot be resolved.
 
 ## Gate
 

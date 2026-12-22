@@ -219,7 +219,7 @@ describe("shipped assistant docs invoke qfai through the canonical launcher", ()
         "Run `npx qfai workflow plan --type <type>` (or `node_modules/.bin/qfai`).",
       );
       expect(run).toContain(
-        "If the launcher is missing or the plan is refused, read `references/operator-screens.md`.",
+        "If the launcher is missing, read `references/operator-screens.md`; a refused plan's `message` says what to do.",
       );
       expect(run).not.toContain("shared-skill-operating-baseline.md#canonical-qfai-launcher");
 

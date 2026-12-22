@@ -18,7 +18,8 @@ import { fileURLToPath } from "node:url";
 
 import { expect, it } from "vitest";
 
-import { loadBuiltInPlans, type WorkflowPlanFile } from "../../../src/core/workflow/plans.js";
+import type { WorkflowPlanFile } from "../../../src/core/workflow/plans.js";
+import { loadBuiltInPlans } from "../../helpers/builtInPlans.js";
 
 const PACKAGE_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
 

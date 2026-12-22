@@ -541,7 +541,9 @@ describe("report ownership after workflow record retirement", () => {
     expect(policy).toMatch(/\b(?:answer|approval|authorization|authority)\b/iu);
     expect(policy).toMatch(/\b(?:source|provenance|instruction|authority)\b/iu);
     expect(policy).toMatch(/\b(?:user|project)\b/iu);
-    expect(policy).toMatch(/work order.*target.*flow/iu);
+    expect(policy).toMatch(
+      /business flow the request names, or the session settles from the request, counts as supplied/iu,
+    );
     expect(policy).toMatch(/(?:no binding|no bound flow).*hard-required/iu);
     expect(policy).toMatch(/\x60--auto\x60 satisfies nothing/iu);
     expect(policy).toMatch(

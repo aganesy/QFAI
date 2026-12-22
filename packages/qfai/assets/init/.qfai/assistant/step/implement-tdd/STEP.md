@@ -9,8 +9,9 @@ requires:
 # implement-tdd
 
 Work within one `BF-NNNN` flow. An EX is the unit of implementation review;
-the BF is the unit of scoped completion. Inside a workflow run, a work order
-whose `target` binds a flow supplies the flow, and no question asks which flow.
+the BF is the unit of scoped completion. Inside a plan `qfai-run`
+follows, the flow is the business flow the request names, or the one the
+session settles from the request, and no question asks which flow.
 Otherwise the invocation's BF argument names it. A flow that cannot be
 resolved stops this step: report the missing source.
 
@@ -22,10 +23,10 @@ Green and Refactor cycle, and, for a UI-affecting flow, its screens are already
 assembled and captured as `## Assemble the flow's screens` says. The pass names
 the examples and their tests.
 
-The step also passes when the work order names no flow because it carries
+The step also passes when the request names no flow because it carries
 only a delegated release's hand-made edit, and `implement-settled-edit`
 made the edit in files the release documents name. That edit has no example
-to take through a cycle. The pass names the edit. Any other work order that
+to take through a cycle. The pass names the edit. Any other request that
 names no flow resolves its flow as this step says, or stops.
 
 ## Reads
@@ -233,7 +234,7 @@ neither names nor excludes with a reason as drift under
 `.qfai/assistant/rule/drift-protocol.md` instead of building it. A component test carries only
 `QFAI:EX` annotations: a UI acceptance criterion's `QFAI:AC` annotation goes in
 an integration or API test, and a flow's `QFAI:BF` annotation in an E2E test, as
-`.qfai/assistant/rule/test-layers.md#annotation-routing` states. The route's
+`.qfai/assistant/rule/test-layers.md#annotation-routing` states. The run's
 code review reads the recorded Red and Green results, and reads each
 `ci-deferred` test against the code before the fix. Classify its findings as
 `.qfai/assistant/skill/qfai-implement/references/finding-classification.md`

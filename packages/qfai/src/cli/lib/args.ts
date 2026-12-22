@@ -604,6 +604,8 @@ export function parseArgs(argv: string[], cwd: string): ParsedArgs {
         const next = consumeOptionValue();
         if (next === null) {
           markInvalid(missingValue("--type"));
+          // An empty value is the refused value, not a stray argument of its own.
+          if (args[i + 1] === "") i += 1;
           break;
         }
         if (command === "workflow") {

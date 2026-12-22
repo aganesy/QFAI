@@ -29,7 +29,7 @@ A question, an investigation or an operation such as a push gets no plan: answer
 
    Slowness, an intermittent failure and a vulnerability are `fix`. A decision to record is `decide` even when it is asked as a question.
 
-2. **Plan.** Run `npx qfai workflow plan --type <type>` (or `node_modules/.bin/qfai`). Put no request text on the command line. If the launcher is missing or the plan is refused, read `references/operator-screens.md`.
+2. **Plan.** Run `npx qfai workflow plan --type <type>` (or `node_modules/.bin/qfai`). Put no request text on the command line. If the launcher is missing, read `references/operator-screens.md`; a refused plan's `message` says what to do.
 3. **Announce** the goal, the stages in plain words and the kinds of file the work may change. The announcement asks nothing. Then search once for open work on the same problem, as `references/operator-screens.md` says, and wait for the user only on a match. Then run `common-policy-check`.
 4. **Run the stages** in plan order. A step's file is at the plan's `stepPath`, as are `common-policy-check` and `common-review-cycle`.
    - A step with `when` runs only where its condition holds: judge it when the step is reached, and run the step later if a later step's result makes the condition hold. A `passThrough` step always runs and may show it has nothing to write. Every other step runs. Add and reorder nothing.

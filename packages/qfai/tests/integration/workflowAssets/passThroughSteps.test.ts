@@ -389,14 +389,14 @@ describe("a step that may pass with evidence", () => {
     for (const step of ["implement-scaffold", "implement-tdd"]) {
       const text = await passesWhen(step);
       expect(text, step).toMatch(
-        /The step also passes when the work order names no flow because it carries only a delegated release's hand-made edit, and `implement-settled-edit` made the edit in files the release documents name\..*The pass names the edit\. Any other work order that names no flow/,
+        /The step also passes when the request names no flow because it carries only a delegated release's hand-made edit, and `implement-settled-edit` made the edit in files the release documents name\..*The pass names the edit\. Any other request that names no flow/,
       );
     }
     expect(await passesWhen("implement-scaffold")).toMatch(
-      /Any other work order that names no flow still stops this step/,
+      /Any other request that names no flow still stops this step/,
     );
     expect(await passesWhen("implement-tdd")).toMatch(
-      /Any other work order that names no flow resolves its flow as this step says, or stops/,
+      /Any other request that names no flow resolves its flow as this step says, or stops/,
     );
     expect(flat(await readShipped("step/implement-tdd/STEP.md"))).toMatch(
       /A flow that cannot be resolved stops this step: report the missing source/,

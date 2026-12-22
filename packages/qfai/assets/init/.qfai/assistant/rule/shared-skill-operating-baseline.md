@@ -178,8 +178,9 @@ the policy check. The mode is `workflow.mode` in `qfai.config.yaml`. An absent k
   what the plan's steps do.
 - A decision a skill's `Default Autopilot Policy` lists under `ask-user` still
   needs the operator's answer.
-- A QFAI work order binds the stage to its target: one business flow, or one
-  new-story slot. The stage works on that target and no other.
+- Where the request names a business flow, or the session settles one from
+  the request, a stage works on one such flow at a time and on no other flow.
+  A run whose work has no flow names none.
 - The session report names the agent instance that authored the work and
   each independent reviewer. The author never counts as the work's
   independent reviewer.
@@ -262,16 +263,16 @@ Inside a run, record the authorization for each bucket in the session report:
 
 - An `ask-user` item is satisfied only by the operator's answer to it.
   Name that answer and its source; an agent's choice is not an operator answer.
-- A `hard-required` input is satisfied by the operator's request or by the
-  run's binding. Name the request or work order that supplies it.
+- A `hard-required` input is satisfied by the operator's request, or for the
+  flow by what the session settles from it. Name the request that supplies it.
 - An `auto-decide` item needs no authorization.
 - `--auto` satisfies nothing. It answers no `ask-user` item and supplies no
   `hard-required` input.
 
-A business flow that a run's valid binding supplies counts as supplied: the
-work order's target names the flow, so the skill does not ask for it. With no
-binding, the flow stays `hard-required`: a direct invocation with no flow it
-can resolve stops at preflight.
+A business flow the request names, or the session settles from the request,
+counts as supplied, so the skill does not ask for it. With no bound flow, the flow
+stays `hard-required`: a direct invocation with no flow it can resolve stops
+at preflight.
 
 ## Deliberation Record
 

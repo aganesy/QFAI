@@ -7,9 +7,10 @@ requires: [common-gate-run]
 
 # implement-diagnose
 
-Reproduce the failure, find its cause and decide what it needs. The flow is
-the work order's `target` inside a workflow run, and the invocation's BF
-argument otherwise.
+Reproduce the failure, find its cause and decide what it needs. Inside a plan
+`qfai-run` follows, the flow is the business flow the request names, or
+the one the session settles from the request. Otherwise it is the
+invocation's BF argument.
 
 ## Reads
 

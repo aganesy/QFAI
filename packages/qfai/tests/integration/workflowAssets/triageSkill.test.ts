@@ -460,7 +460,7 @@ describe("a request closed without a change", () => {
       /A release-notes or changelog edit the documents make by hand is a tracked change: report `needs-change`/,
     );
     expect(release).toMatch(
-      /A version edit the documents make by hand, such as a version bump the preparation does not make, is a tracked change too: report `needs-change` for it\. Its request carries the quoted instruction with its source, the approval row `qfai-run` wrote in `decisions\.md` before this step, the named version, and each file and field the documents name for the edit, as they name them, so the next run's `implement-settled-edit` makes exactly that edit/,
+      /A version edit the documents make by hand, such as a version bump the preparation does not make, is a tracked change too: report `needs-change` for it\. Its request carries the quoted instruction with its source, the approval row `qfai-run` wrote in `decisions\.md` before this step, the named version, and each file and field the documents name for the edit, as they name them, so the next run, which takes the `change` plan, has `implement-settled-edit` make exactly that edit/,
     );
     expect(release).toMatch(
       /Before the report, collect every value the documents need for the edit: - A value the documents fix by a stated rule, such as "increment versionCode by 1", is computed by that rule and named with the rule quoted\. - A value the documents leave to judgement is asked of the user before the report, and the request names the answer/,

@@ -119,7 +119,7 @@ Each step names the common steps it runs in `requires`; read those when the
 step reaches them.
 
 Inside an `npx qfai workflow` run, the plan's stage lists the steps to run, and
-the work order names the flow; this file adds nothing.
+the request names the flow or the session settles it; this file adds nothing.
 
 ### Reviewer Gate
 

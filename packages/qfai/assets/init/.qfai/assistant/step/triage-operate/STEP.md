@@ -141,8 +141,8 @@ request, or the version edit alone.
    quoted instruction with its source, the
    approval row `qfai-run` wrote in `decisions.md` before this step, the named
    version, and each file and field the documents name for the edit, as they
-   name them, so the next run's `implement-settled-edit` makes exactly that
-   edit. Any other hand-made release edit is reported the same way, its
+   name them, so the next run, which takes the `change` plan, has
+   `implement-settled-edit` make exactly that edit. Any other hand-made release edit is reported the same way, its
    request naming each file, field and value the documents give for it.
    Before the report, collect every value the documents need for the edit:
    - A value the documents fix by a stated rule, such as "increment

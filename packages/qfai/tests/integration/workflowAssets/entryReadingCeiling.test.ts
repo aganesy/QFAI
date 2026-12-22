@@ -5,7 +5,7 @@
 import { describe, expect, it } from "vitest";
 
 import { planned } from "../../../src/core/workflow/plan.js";
-import { loadBuiltInPlans } from "../../../src/core/workflow/plans.js";
+import { loadBuiltInPlans } from "../../helpers/builtInPlans.js";
 import { readShipped } from "../../helpers/shippedAssistant.js";
 
 const RUN = "skill/qfai-run/SKILL.md";
