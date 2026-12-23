@@ -4,7 +4,8 @@
  */
 import { expect, it } from "vitest";
 
-import { parsePlan } from "../../../src/core/workflow/plans.js";
+import { parsePlan } from "../../../src/core/workflow/planFormat.js";
+import type { WorkType } from "../../../src/core/workflow/types.js";
 
 // A plan file's content, with `changes` laid over a plan that loads. JSON is YAML.
 function planText(changes: Record<string, unknown> = {}): string {
@@ -27,7 +28,7 @@ function withStage(stage: Record<string, unknown>): string {
 }
 
 // Each refusal of the text as `reason:subject`, read as the plan of `expected`.
-function refusals(text: string, expected = "fix"): string[] {
+function refusals(text: string, expected: WorkType = "fix"): string[] {
   const load = parsePlan(text, expected);
   return load.ok ? [] : load.refusals.map((each) => `${each.reason}:${each.subject}`);
 }

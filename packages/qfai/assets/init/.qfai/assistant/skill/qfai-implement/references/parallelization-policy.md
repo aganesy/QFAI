@@ -3,7 +3,7 @@
 ## Default
 
 Process one open EX at a time in ascending ID order within the selected BF
-flow. The session agent does the work itself. Work orders for several flows run
+flow. The session agent does the work itself. A run over several flows takes them
 one at a time, in ascending flow ID order; the stage's review runs once, after
 the last.
 

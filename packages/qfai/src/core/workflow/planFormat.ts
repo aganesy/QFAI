@@ -2,7 +2,7 @@ import { parse as parseYaml } from "yaml";
 
 import { isRecord } from "./parse.js";
 import { SEAM_STEP } from "./steps.js";
-import { isWorkType, type WorkType } from "./types.js";
+import type { WorkType } from "./types.js";
 
 // One step of a stage. A step with `when` runs only where that condition holds; a pass-through
 // step always runs and may show it has nothing to write.
@@ -107,7 +107,7 @@ function stageOf(value: unknown, index: number): PlanStage | Fault[] {
 
 // The plan a file holds, or every reason it is not one. `expected` is the work type the file is
 // named for.
-export function parsePlan(text: string, expected: string): PlanLoad {
+export function parsePlan(text: string, expected: WorkType): PlanLoad {
   const refuse = (faults: readonly Fault[]): PlanLoad => ({
     ok: false,
     refusals: faults.map((fault) => ({ type: expected, ...fault })),
@@ -121,7 +121,7 @@ export function parsePlan(text: string, expected: string): PlanLoad {
   if (!isRecord(parsed)) return refuse([{ reason: "not-mapping", subject: expected }]);
   const { type, summary, releasePoint } = parsed;
   const faults = unknownKeys(parsed, PLAN_KEYS);
-  if (!isWorkType(type) || type !== expected) faults.push({ reason: "type-name", subject: "type" });
+  if (type !== expected) faults.push({ reason: "type-name", subject: "type" });
   if (!isText(summary)) faults.push({ reason: "shape", subject: "summary" });
   const listed = Array.isArray(parsed.stages) ? parsed.stages : [];
   if (listed.length === 0) faults.push({ reason: "shape", subject: "stages" });
@@ -138,9 +138,9 @@ export function parsePlan(text: string, expected: string): PlanLoad {
   if (releasePoint !== undefined && !(isText(releasePoint) && ids.includes(releasePoint))) {
     faults.push({ reason: "point", subject: "releasePoint" });
   }
-  if (faults.length > 0 || !isText(summary) || !isWorkType(type)) return refuse(faults);
+  if (faults.length > 0 || !isText(summary)) return refuse(faults);
   return {
     ok: true,
-    plan: { type, summary, stages, ...(isText(releasePoint) ? { releasePoint } : {}) },
+    plan: { type: expected, summary, stages, ...(isText(releasePoint) ? { releasePoint } : {}) },
   };
 }

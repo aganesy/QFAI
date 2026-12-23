@@ -1,7 +1,7 @@
 /**
- * Integration: which steps `/qfai-verify` runs when a route plans it.
+ * Integration: which steps `/qfai-verify` runs when a plan names it.
  *
- * Reads the shipped operating baseline that states the skill's behaviour inside a route.
+ * Reads the shipped operating baseline that states the skill's behaviour inside a run.
  */
 import { readFile, readdir } from "node:fs/promises";
 import path from "node:path";
@@ -70,7 +70,7 @@ describe("qfai-verify in a workflow run", () => {
 
   // QFAI:AC-0001-0208-06
   // QFAI:EX-0001-0208-07
-  it("runs only the work order's gates and hands over a request with no work order", async () => {
+  it("runs only the plan's steps and passes on a request no run handed it", async () => {
     const entry = sectionOf(await readShipped(OPERATING), "## Workflow Run Entry Check");
     expect(rowOf(entry, "| `pass-on`")).toMatch(/Edit nothing\. Pass the request to `qfai-run`/);
     expect(rowOf(entry, "| `step`")).toMatch(/Do only that step.s work/);

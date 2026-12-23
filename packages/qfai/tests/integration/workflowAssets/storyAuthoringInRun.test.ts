@@ -1,5 +1,5 @@
 /**
- * Integration: how a fix route's implement stage seeds a diagnosed example, and how `/qfai-sdd`
+ * Integration: how a fix plan's implement stage seeds a diagnosed example, and how `/qfai-sdd`
  * changes the story tree.
  *
  * Reads the shipped `implement-tdd` step, the `qfai-sdd` skill, its steps and the triage reference.

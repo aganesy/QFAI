@@ -8,7 +8,6 @@ import { stepPath } from "./steps.js";
 import { WORK_TYPES, type WorkType } from "./types.js";
 
 export { WORK_TYPES, type WorkType } from "./types.js";
-export { parsePlan, type PlanLoad, type PlanRefusal, type WorkflowPlanFile } from "./planFormat.js";
 
 // Where the plans sit: in the installed package, never in a project.
 export function packagePlansDir(): string {
