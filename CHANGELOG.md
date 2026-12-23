@@ -114,6 +114,13 @@ This changelog follows Keep a Changelog and Semantic Versioning.
   `QFAI-STORY-006` error is an ordinary gate failure: `verify-repo-gate`
   repairs it and `verify-commit` stops on it.
 
+### Fixed
+
+- **An option given an empty value is named in the refusal.** With
+  `--root ""`, `qfai workflow plan` now names `--root` as the `subject` where
+  it named `arguments`, and `qfai catalog components` says the option requires
+  a value where it reported an unknown option with a blank name.
+
 ## [2.6.0] - 2026-11-30
 
 ### Added
@@ -851,11 +858,6 @@ session-review` command still reads local transcripts only.
   refresh the workflow, or leave it: the removed branch never ran. Closes #4670.
 
 ### Fixed
-
-- **An option given an empty value is named in the refusal.** With
-  `--root ""`, `qfai workflow plan` now names `--root` as the `subject` where
-  it named `arguments`, and `qfai catalog components` says the option requires
-  a value where it reported an unknown option with a blank name.
 
 - When a branch has merge conflicts only in test files, the operation reports
   the branch, its pre-merge commit, the fetched base and the conflicting paths
