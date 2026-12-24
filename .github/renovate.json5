@@ -142,6 +142,23 @@
       groupName: "mdschema checker",
     },
     {
+      // One package reached by two names: the dependency itself and a `pnpm-workspace.yaml`
+      // override keyed `<parent>@<version>><name>`. Left apart, each name gets a pull request of
+      // its own, and both add the same entry to `pnpm-lock.yaml`. Two such pull requests turned
+      // green together and automerged seconds apart: git joined them without a conflict and left
+      // the entry in the lockfile twice, which pnpm refuses, so every check on every open pull
+      // request failed until the default branch was repaired by hand.
+      //
+      // `matchDepNames`, because the override's dependency name is its whole key.
+      matchDepNames: ["markdown-it", "/>markdown-it$/"],
+      groupName: "markdown-it",
+    },
+    {
+      // The same shape with no direct dependency: two overrides that pin one package.
+      matchDepNames: ["/>katex$/"],
+      groupName: "katex overrides",
+    },
+    {
       // The shipped workflows under `assets/init/root/.github/workflows/**` are what `qfai init`
       // writes into an adopter's repository. They move with this repository's own — an adopter
       // should not inherit a deprecation the maintainers already fixed for themselves — so they
