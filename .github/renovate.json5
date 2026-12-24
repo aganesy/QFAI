@@ -238,5 +238,10 @@
     schedule: null,
     minimumReleaseAge: null,
     prCreation: "immediate",
+    // Renovate's default for this block is no group at all, which would undo the pairing rules
+    // above on this path: a package and its pnpm override would again arrive apart and add one
+    // lockfile entry twice. The override's `packageName` is the package it pins, so both names
+    // resolve to one group. A package reached by one name is a group of one.
+    groupName: "{{{packageName}}} security",
   },
 }
