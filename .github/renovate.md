@@ -117,18 +117,18 @@ running the bot the same way keeps it inside that.
 
 ## What gets opened, when, and what merges it
 
-|               |                                                                                     |
-| ------------- | ----------------------------------------------------------------------------------- |
-| Schedule      | Daily, 04:41 Asia/Tokyo (`41 19 * * *`) — the workflow's cron, and nothing else     |
-| At most       | 10 open pull requests, 5 opened per hour                                            |
-| Age floor     | A release must be 3 days old before it is offered                                   |
-| Commit style  | `chore(deps): …`                                                                    |
-| Grouping      | Every GitHub Action in one pull request, monorepo packages by monorepo              |
-| Automerged    | **Everything** — patch, minor, major, digest, lockfile, `engines`, `packageManager` |
-| Merge gate    | `ci-pass`, and nothing else. No review, no approval, no dashboard tick              |
-| Merged when   | As soon as the checks pass — not on the next scheduled run                          |
-| Not held back | Vulnerability alerts: no schedule, no age floor, opened immediately                 |
-| Held back     | `vitest`, which the filter would freeze and CI cannot judge                         |
+|               |                                                                                                           |
+| ------------- | --------------------------------------------------------------------------------------------------------- |
+| Schedule      | Daily, 04:41 Asia/Tokyo (`41 19 * * *`) — the workflow's cron, and nothing else                           |
+| At most       | 10 open pull requests, 5 opened per hour                                                                  |
+| Age floor     | A release must be 3 days old before it is offered                                                         |
+| Commit style  | `chore(deps): …`                                                                                          |
+| Grouping      | Every GitHub Action in one pull request, monorepo packages by monorepo, a package with its pnpm overrides |
+| Automerged    | **Everything** — patch, minor, major, digest, lockfile, `engines`, `packageManager`                       |
+| Merge gate    | `ci-pass`, and nothing else. No review, no approval, no dashboard tick                                    |
+| Merged when   | As soon as the checks pass — not on the next scheduled run                                                |
+| Not held back | Vulnerability alerts: no schedule, no age floor, opened immediately                                       |
+| Held back     | `vitest`, which the filter would freeze and CI cannot judge                                               |
 
 Nothing is held back for approval any more. `engines.node` and `packageManager` used to sit on the
 dashboard until someone ticked a box; they still get their own pull request rather than riding
