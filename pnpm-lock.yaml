@@ -183,7 +183,7 @@ settings:
 
 overrides:
   markdownlint-cli2@0.22.1>js-yaml: 4.3.3
-  markdownlint-cli2@0.22.1>markdown-it: 15.1.1
+  markdownlint-cli2@0.22.1>markdown-it: 15.2.0
   markdownlint-cli2@0.22.1>smol-toml: 1.9.1
   mermaid@11.17.2>katex: 0.19.1
   micromark-extension-math@3.1.0>katex: 0.19.1
@@ -273,7 +273,7 @@ importers:
         version: 8.20.0
       markdown-it:
         specifier: ^15.0.0
-        version: 15.1.1
+        version: 15.2.0
       smol-toml:
         specifier: ^1.6.0
         version: 1.9.1
@@ -1919,8 +1919,8 @@ packages:
   magic-string@0.30.21:
     resolution: {integrity: sha512-vd2F4YUyEXKGcLHoq+TEyCjxueSeHnFxyyjNp80yg0XV4vUhnDer/lvvlqM/arB5bXQN5K2/3oinyCRyx8T2CQ==}
 
-  markdown-it@15.1.1:
-    resolution: {integrity: sha512-WFl3qzM6UE+l16RsKrMG36JkOZKNiKWqnhDvw5ImDyMyqsxYET5IZa8sl1q2I3kal99j+9MKi8xmvIaQ4DG2xg==}
+  markdown-it@15.2.0:
+    resolution: {integrity: sha512-VNZbudCJJe79woBxhGjMtsUuJ3tyh+G7hG0HQRv5QpXx0CgoprqUuGsgeFPF5SjDe1IREN5OchFqx9YWVLk3NQ==}
     hasBin: true
 
   markdownlint-cli2-formatter-default@0.0.6:
@@ -3806,7 +3806,7 @@ snapshots:
     dependencies:
       '@jridgewell/sourcemap-codec': 1.6.0
 
-  markdown-it@15.1.1:
+  markdown-it@15.2.0:
     dependencies:
       argparse: 3.0.4
       entities: 8.1.0
@@ -3825,7 +3825,7 @@ snapshots:
       js-yaml: 4.3.3
       jsonc-parser: 3.3.1
       jsonpointer: 5.0.1
-      markdown-it: 15.1.1
+      markdown-it: 15.2.0
       markdownlint: 0.40.0
       markdownlint-cli2-formatter-default: 0.0.6(markdownlint-cli2@0.22.1)
       micromatch: 4.0.8
