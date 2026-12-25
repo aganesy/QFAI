@@ -199,8 +199,8 @@ importers:
         specifier: ^10.0.1
         version: 10.0.1(eslint@10.15.0)
       '@jackchuka/mdschema':
-        specifier: 0.17.1
-        version: 0.17.1
+        specifier: 0.17.2
+        version: 0.17.2
       '@types/node':
         specifier: ^26.0.0
         version: 26.6.12
@@ -238,8 +238,8 @@ importers:
   packages/qfai:
     dependencies:
       '@jackchuka/mdschema':
-        specifier: 0.17.1
-        version: 0.17.1
+        specifier: 0.17.2
+        version: 0.17.2
       fast-glob:
         specifier: ^3.3.2
         version: 3.3.3
@@ -587,44 +587,44 @@ packages:
   '@isaacs/nonrecursive-glob-match@1.1.0':
     resolution: {integrity: sha512-GPm/Dbvk5RLmhRnxXIa7nTpK0xtl4E0wj0MslsuNiJ1FIROU+2+9lgUC/dgF7Ey4QCWhfEsgxilMRMCdHPfDfw==}
 
-  '@jackchuka/mdschema-darwin-arm64@0.17.1':
-    resolution: {integrity: sha512-c9fKUQqgXSCQkUhUx6O9jbXDVAyXerhCvjIgJ4AxMHnnjCjbH1SfAahMj7HJrPdCv01z0CGcgfA2JNb9gpkW4Q==}
+  '@jackchuka/mdschema-darwin-arm64@0.17.2':
+    resolution: {integrity: sha512-sylxyrwzJGqCYF1BI6HDl2vwgedO/SkrUzEKx9nK9A92fc17OHl+Q4XlvUiBS1AB5xNQWVBYyio3wQ6Fox7/ig==}
     cpu: [arm64]
     os: [darwin]
     hasBin: true
 
-  '@jackchuka/mdschema-darwin-x64@0.17.1':
-    resolution: {integrity: sha512-j2duACsV5LbKSif0rqMdbz3k8DildzPoHBkLoIIGvbWWYi0Dgn/XJFPIPPlqHadTjKqNMWoZ0dfGcUFhKfOUsQ==}
+  '@jackchuka/mdschema-darwin-x64@0.17.2':
+    resolution: {integrity: sha512-gvXhCHt6UlNiTwyXmI2DvRhUDFPn88WWbLmbFsBqIsBUBF33ZZvQDZzpP96WCEZani5mxovsUI0+aNBCzfIB2w==}
     cpu: [x64]
     os: [darwin]
     hasBin: true
 
-  '@jackchuka/mdschema-linux-arm64@0.17.1':
-    resolution: {integrity: sha512-mdJwfJwE10pNBIt6Yb0W2/OMohnjITETrKGY2bA47oOQpo0SW8OM3SRq2OM5SBR8m2Y8kVl6Pm1czPqL4PbX4w==}
+  '@jackchuka/mdschema-linux-arm64@0.17.2':
+    resolution: {integrity: sha512-9Y1k4l2iXLCRpPT4LvVEvX+4KB5kisoj2SvpARAGqfnvMjQzEioxLBkGpTNeCFd7kN0XBpbgxiBXd883a/Ze1Q==}
     cpu: [arm64]
     os: [linux]
     hasBin: true
 
-  '@jackchuka/mdschema-linux-x64@0.17.1':
-    resolution: {integrity: sha512-REzu1TxdLgJa5YN2kwM6GHAgcL9T9V+B7FLL/tK/wGsriQ2fzL+5fDRVtjdRvtYe3BhdvF4IUKJJm5zwPLN2XQ==}
+  '@jackchuka/mdschema-linux-x64@0.17.2':
+    resolution: {integrity: sha512-jzYd4ynQn6xDmn2wuZW9ybLjG9DaYa6Jl7YZBJHAjC0Xai0A9t8qz/dy2Nr2u+aiVcBzTFqufvxg8aqya8NhpA==}
     cpu: [x64]
     os: [linux]
     hasBin: true
 
-  '@jackchuka/mdschema-windows-arm64@0.17.1':
-    resolution: {integrity: sha512-o9O2v82foTA5NXzLH2rPfidfKow/afJOPz6JFQ70kh+GlJc+QM0d1NFOSMLc5G5cH8A+xxLQqcsOdOz4l9GsfA==}
+  '@jackchuka/mdschema-windows-arm64@0.17.2':
+    resolution: {integrity: sha512-KTATZ6ga78TC9OYr1Cffa60ixMcfWtcuni+YKY7N3GilzL7bQQkZr+hY7M5BcIMktm520gd5JmskFhSvHT/Hgg==}
     cpu: [arm64]
     os: [win32]
     hasBin: true
 
-  '@jackchuka/mdschema-windows-x64@0.17.1':
-    resolution: {integrity: sha512-fvSKyZtJHN9DZ+ueutdgL6gVxPMrjnG0KYTzXWlFpa1rkBkWpWC+etRztfFyvKGl6fnD8NNoiZIddBwmNOgHKA==}
+  '@jackchuka/mdschema-windows-x64@0.17.2':
+    resolution: {integrity: sha512-+5VehvQolSsVdUHOb+IJvMYLpLIU32eyUGI+8uwl2bMG5Z5s3qFi8oULnn0WJzNe5XuLX04P5MQWpfJ7T3UiRA==}
     cpu: [x64]
     os: [win32]
     hasBin: true
 
-  '@jackchuka/mdschema@0.17.1':
-    resolution: {integrity: sha512-ikcUWtmpoeQBsyZtBGeMua9wQW5kRsZJy1oTnLoYepx7GQuhpr5kayEmWgaYlKRxdEi8i+4PvKW9TjFcQtP17w==}
+  '@jackchuka/mdschema@0.17.2':
+    resolution: {integrity: sha512-68kbrxawQxnjWo/3EjNLlVK07BoN5EUSFD7oBbtHaWhRt7YS0hMEk7bZj96A5/TFzidACA+najEctKaPa/0ClQ==}
     engines: {node: '>=14'}
     hasBin: true
 
@@ -2711,32 +2711,32 @@ snapshots:
 
   '@isaacs/nonrecursive-glob-match@1.1.0': {}
 
-  '@jackchuka/mdschema-darwin-arm64@0.17.1':
+  '@jackchuka/mdschema-darwin-arm64@0.17.2':
     optional: true
 
-  '@jackchuka/mdschema-darwin-x64@0.17.1':
+  '@jackchuka/mdschema-darwin-x64@0.17.2':
     optional: true
 
-  '@jackchuka/mdschema-linux-arm64@0.17.1':
+  '@jackchuka/mdschema-linux-arm64@0.17.2':
     optional: true
 
-  '@jackchuka/mdschema-linux-x64@0.17.1':
+  '@jackchuka/mdschema-linux-x64@0.17.2':
     optional: true
 
-  '@jackchuka/mdschema-windows-arm64@0.17.1':
+  '@jackchuka/mdschema-windows-arm64@0.17.2':
     optional: true
 
-  '@jackchuka/mdschema-windows-x64@0.17.1':
+  '@jackchuka/mdschema-windows-x64@0.17.2':
     optional: true
 
-  '@jackchuka/mdschema@0.17.1':
+  '@jackchuka/mdschema@0.17.2':
     optionalDependencies:
-      '@jackchuka/mdschema-darwin-arm64': 0.17.1
-      '@jackchuka/mdschema-darwin-x64': 0.17.1
-      '@jackchuka/mdschema-linux-arm64': 0.17.1
-      '@jackchuka/mdschema-linux-x64': 0.17.1
-      '@jackchuka/mdschema-windows-arm64': 0.17.1
-      '@jackchuka/mdschema-windows-x64': 0.17.1
+      '@jackchuka/mdschema-darwin-arm64': 0.17.2
+      '@jackchuka/mdschema-darwin-x64': 0.17.2
+      '@jackchuka/mdschema-linux-arm64': 0.17.2
+      '@jackchuka/mdschema-linux-x64': 0.17.2
+      '@jackchuka/mdschema-windows-arm64': 0.17.2
+      '@jackchuka/mdschema-windows-x64': 0.17.2
 
   '@jridgewell/gen-mapping@0.3.13':
     dependencies:
