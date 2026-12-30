@@ -185,8 +185,8 @@ overrides:
   markdownlint-cli2@0.22.1>js-yaml: 4.3.3
   markdownlint-cli2@0.22.1>markdown-it: 15.2.1
   markdownlint-cli2@0.22.1>smol-toml: 1.9.1
-  mermaid@11.17.2>katex: 0.19.2
-  micromark-extension-math@3.1.0>katex: 0.19.2
+  mermaid@11.17.2>katex: 0.19.4
+  micromark-extension-math@3.1.0>katex: 0.19.4
 
 importers:
 
@@ -1809,8 +1809,8 @@ packages:
     resolution: {integrity: sha512-p/nXbhSEcu3pZRdkW1OfJhpsVtW1gd4Wa1fnQc9YLiTfAjn0312eMKimbdIQzuZl9aa9xUGaRlP9T/CJE/ditQ==}
     engines: {node: '>=0.10.0'}
 
-  katex@0.19.2:
-    resolution: {integrity: sha512-4r4PIvWU9ocypqm5oshBhZlpaXLcZe0Xij7w8bdryFC0XPpa2iBt6RrojtnrcpeWMQeMKTjscLRzsMnj6LMl3g==}
+  katex@0.19.4:
+    resolution: {integrity: sha512-A6BFAST8DIJsneMOcyX59AYfUi7CMul1Mr37YVBLGtXNaSvhY0LBLZPffzlrLtWz2eAtV2DYrR6RkK1rvq2aXw==}
     hasBin: true
 
   keyv@5.6.0:
@@ -3724,7 +3724,7 @@ snapshots:
 
   jsonpointer@5.0.1: {}
 
-  katex@0.19.2:
+  katex@0.19.4:
     dependencies:
       commander: 15.1.0
 
@@ -3960,7 +3960,7 @@ snapshots:
     dependencies:
       '@types/katex': 0.16.8
       devlop: 1.1.0
-      katex: 0.19.2
+      katex: 0.19.4
       micromark-factory-space: 2.0.1
       micromark-util-character: 2.1.1
       micromark-util-symbol: 2.0.1
