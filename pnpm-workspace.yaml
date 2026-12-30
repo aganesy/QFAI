@@ -5,8 +5,8 @@ overrides:
   "markdownlint-cli2@0.22.1>js-yaml": "4.3.3"
   "markdownlint-cli2@0.22.1>markdown-it": "15.2.1"
   "markdownlint-cli2@0.22.1>smol-toml": "1.9.1"
-  "mermaid@11.17.2>katex": "0.19.2"
-  "micromark-extension-math@3.1.0>katex": "0.19.2"
+  "mermaid@11.17.2>katex": "0.19.4"
+  "micromark-extension-math@3.1.0>katex": "0.19.4"
 
 # What may run its own install scripts. `pnpm rebuild` refuses a package this does not name.
 #
